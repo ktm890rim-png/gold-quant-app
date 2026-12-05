@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+WORKDIR /opt/goldquant/backend
+
+# Build context is backend/. Copy only dependencies and application source;
+# never COPY the context root, .env files, MT5 credentials, or reference data.
+COPY requirements.txt ./requirements.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+    && groupadd --gid 10001 goldquant \
+    && useradd --uid 10001 --gid goldquant --no-create-home goldquant \
+    && mkdir -p /var/lib/goldquant /opt/goldquant/backend/data \
+    && chown -R goldquant:goldquant /var/lib/goldquant /opt/goldquant/backend/data
+COPY app/ ./app/
+
+USER goldquant
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
