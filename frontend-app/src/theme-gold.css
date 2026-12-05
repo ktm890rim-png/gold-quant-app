@@ -1,0 +1,222 @@
+/*
+ * Night Desk compatibility palette. Import after styles.css.
+ * Existing --gq-gold* names and .gq-gold-theme selectors remain public aliases
+ * for electric cyan so existing pages inherit the black / cyan skin.
+ */
+
+/* ------------------------------------------------------------------ */
+/* 主题变量                                                            */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --gq-bg: #05060a; /* 蓝黑：页面底 */
+  --gq-bg-deep: #05060a; /* 蓝黑：最深底（顶栏外 / 页面外围） */
+  --gq-surface: #0b0e17; /* 蓝黑：卡片面 */
+  --gq-surface-2: #0e1220; /* 蓝黑：抬升面 / 输入框 */
+  --gq-gold: #43d9ff; /* 电光青：主色 */
+  --gq-gold-bright: #43d9ff; /* 电光青兼容别名：高光 / 悬停 */
+  --gq-gold-dim: rgba(67, 217, 255, 0.22); /* 青色：徽标底 / 填充 */
+  --gq-text: #e9ecf5; /* 冷白：正文 */
+  --gq-muted: #8b93a7; /* 冷灰：次要文字 */
+  --gq-up: #2ee6a8; /* 涨 / 做多（青绿） */
+  --gq-down: #ff5e7a; /* 跌 / 做空（玫红） */
+  --gq-border: rgba(200, 237, 255, 0.08); /* 冷色描边 */
+  --gq-border-strong: rgba(200, 237, 255, 0.12);
+}
+
+/* ------------------------------------------------------------------ */
+/* 作用域换肤：根节点加 .gq-gold-theme 后整站生效                        */
+/* ------------------------------------------------------------------ */
+
+:root,
+.gq-gold-theme {
+  /* 新变量 */
+  --bg: var(--gq-bg);
+  --bg-deep: var(--gq-bg-deep);
+  --surface: var(--gq-surface);
+  --surface-2: var(--gq-surface-2);
+  --surface-muted: #0b0e17;
+  --border: var(--gq-border);
+  --border-strong: var(--gq-border-strong);
+  --text: var(--gq-text);
+  --text-strong: #e9ecf5;
+  --muted: var(--gq-muted);
+  --accent: var(--gq-gold);
+  --accent-soft: var(--gq-gold-dim);
+  --green: var(--gq-up);
+  --green-soft: rgba(46, 230, 168, 0.15);
+  --red: var(--gq-down);
+  --red-soft: rgba(255, 94, 122, 0.15);
+  --blue: #a06bff;
+
+  background: var(--gq-bg-deep);
+  color: var(--gq-text);
+  color-scheme: dark;
+}
+
+/* 页面底与文本 */
+.gq-gold-theme body,
+body.gq-gold-theme {
+  background: var(--gq-bg-deep);
+  color: var(--gq-text);
+}
+
+/* 标题与链接走电光青 */
+.gq-gold-theme h1,
+.gq-gold-theme h2,
+.gq-gold-theme h3 {
+  color: var(--gq-text);
+}
+
+.gq-gold-theme a {
+  color: var(--gq-gold-bright);
+}
+
+.gq-gold-theme a:hover {
+  color: var(--gq-gold);
+}
+
+/* 卡片 / 面板（兼容 styles.css 的通用类名） */
+.gq-gold-theme .card,
+.gq-gold-theme .panel {
+  background: var(--gq-surface);
+  border-color: var(--gq-border);
+  color: var(--gq-text);
+}
+
+.gq-gold-theme .card:hover,
+.gq-gold-theme .panel:hover {
+  border-color: var(--gq-border-strong);
+}
+
+/* 按钮：主按钮电光青填充，普通按钮蓝黑面 */
+.gq-gold-theme .btn-primary,
+.gq-gold-theme button.primary {
+  background: var(--gq-gold);
+  border-color: var(--gq-gold);
+  color: #05060a;
+  font-weight: 700;
+}
+
+.gq-gold-theme .btn-primary:hover,
+.gq-gold-theme button.primary:hover {
+  background: var(--gq-gold-bright);
+  border-color: var(--gq-gold-bright);
+}
+
+.gq-gold-theme .btn,
+.gq-gold-theme button {
+  border-color: var(--gq-border);
+}
+
+.gq-gold-theme .btn:hover,
+.gq-gold-theme button:hover {
+  border-color: var(--gq-gold-dim);
+}
+
+/* 表格：表头青色底，行分隔冷色 */
+.gq-gold-theme table {
+  border-color: var(--gq-border);
+}
+
+.gq-gold-theme th {
+  background: var(--gq-surface-2);
+  color: var(--gq-gold-bright);
+  border-color: var(--gq-border);
+}
+
+.gq-gold-theme td {
+  border-color: var(--gq-border);
+  color: var(--gq-text);
+}
+
+/* 表单控件 */
+.gq-gold-theme input,
+.gq-gold-theme select,
+.gq-gold-theme textarea {
+  background: var(--gq-surface-2);
+  border-color: var(--gq-border);
+  color: var(--gq-text);
+}
+
+.gq-gold-theme input:focus,
+.gq-gold-theme select:focus,
+.gq-gold-theme textarea:focus {
+  border-color: var(--gq-gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gq-gold-dim);
+}
+
+.gq-gold-theme input[type='range'] {
+  accent-color: var(--gq-gold);
+}
+
+/* 徽标与涨跌语义色 */
+.gq-gold-theme .badge {
+  border-color: var(--gq-border);
+  color: var(--gq-muted);
+}
+
+.gq-gold-theme .badge-gold,
+.gq-gold-theme .badge-accent {
+  background: var(--gq-gold-dim);
+  border-color: var(--gq-gold);
+  color: var(--gq-gold-bright);
+}
+
+.gq-gold-theme .up,
+.gq-gold-theme .long,
+.gq-gold-theme .buy {
+  color: var(--gq-up);
+}
+
+.gq-gold-theme .down,
+.gq-gold-theme .short,
+.gq-gold-theme .sell {
+  color: var(--gq-down);
+}
+
+.gq-gold-theme .muted {
+  color: var(--gq-muted);
+}
+
+/* 选中文本与滚动条也跟着换 */
+.gq-gold-theme ::selection {
+  background: var(--gq-gold);
+  color: #05060a;
+}
+
+.gq-gold-theme ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.gq-gold-theme ::-webkit-scrollbar-thumb {
+  background: var(--gq-border-strong);
+  border-radius: 5px;
+}
+
+.gq-gold-theme ::-webkit-scrollbar-track {
+  background: var(--gq-bg);
+}
+
+/* Override literal warm defaults in the read-only base stylesheet. */
+.gq-gold-theme .mock-badge {
+  background: rgba(160, 107, 255, 0.12);
+  border-color: var(--gq-border-strong);
+  color: #a06bff;
+}
+
+.gq-gold-theme .btn-primary:active,
+.gq-gold-theme button.primary:active {
+  background: var(--gq-gold);
+  border-color: var(--gq-gold);
+  color: var(--gq-bg-deep);
+}
+
+.gq-gold-theme .btn-danger,
+.gq-gold-theme .btn-danger:active {
+  background: var(--gq-down);
+  border-color: var(--gq-down);
+  color: var(--gq-bg-deep);
+}

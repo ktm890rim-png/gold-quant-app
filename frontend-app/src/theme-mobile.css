@@ -1,0 +1,249 @@
+/*
+ * theme-mobile.css — mobile / PWA polish layer.
+ * Import AFTER theme-future.css (styles → gold → future → mobile).
+ * Integration owns the import; this file does not change main.tsx.
+ * Uses the existing --gq-* palette. Layout rules reuse the app shell.
+ * Opt-in helpers:
+ *   table.gq-stack-table: use <th scope="col"> and data-label on body cells.
+ *   .gq-manual-desk / .gq-manual-actions: manual ticket / action group.
+ *   .gq-chart-height: chart host whose chart observes container resizing.
+ */
+
+/* The shell owns side insets; header and tabs own top / bottom insets.
+ * Keep these separate so installed mode never applies the notch twice. */
+.app-shell {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.app-header {
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.tab-bar {
+  min-height: calc(60px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  scroll-padding-inline: 12px;
+}
+
+.app-main {
+  min-width: 0;
+  scroll-padding-block: 16px;
+}
+
+/* Include coarse pointers on tablets and narrow browser windows alike. */
+@media (pointer: coarse), (max-width: 768px) {
+  .app-shell :is(button, .btn, .tab-item, [role='button'], input, select, textarea) {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-shell :is(button, .btn, .tab-item, [role='button'], a) {
+    touch-action: manipulation;
+  }
+
+  /* Inline text links retain their text flow; navigation links get a box. */
+  .app-shell :is(nav a, a.btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-shell :is(input, select, textarea) {
+    /* Override inline 15px ticket fields to prevent iOS focus zoom. */
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+
+  .app-shell :is(input[type='checkbox'], input[type='radio']) {
+    flex-shrink: 0;
+    accent-color: var(--gq-gold);
+  }
+
+  .app-shell :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gq-gold-bright);
+    outline-offset: 3px;
+  }
+
+  .table-scroll {
+    overscroll-behavior-x: contain;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-main {
+    padding: 10px 10px 16px;
+  }
+
+  .page {
+    gap: 10px;
+  }
+
+  .card,
+  .panel {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .grid,
+  .grid-3,
+  .stat-grid,
+  .gq-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  :is(.grid, .grid-3, .stat-grid, .gq-stat-grid) > * {
+    min-width: 0;
+  }
+
+  .stat-value,
+  .fx-price-lg {
+    font-size: clamp(18px, 5vw, 22px);
+    overflow-wrap: anywhere;
+  }
+
+  .stat-label {
+    overflow-wrap: anywhere;
+  }
+
+  /* Explicit filters also override the future theme's fixed 18px bars. */
+  .fx-glass,
+  .fx-glass-border,
+  .fx-glass-bar,
+  .gq-future :is(.card, .panel, .app-header, .tab-bar, .mode-badge) {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Applies to existing inline-styled manual controls as well as helpers. */
+  .app-main button,
+  .gq-manual-desk :is(button, .btn) {
+    min-height: 48px;
+    white-space: normal;
+  }
+
+  .gq-manual-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .gq-manual-actions > :is(button, .btn) {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 12px;
+  }
+
+  .gq-manual-actions > .btn-danger {
+    grid-column: 1 / -1;
+  }
+
+  /* Opt-in card rows. Keep column headers available to assistive tech. */
+  table.gq-stack-table,
+  .gq-stack-table :is(tbody, tr, td, th) {
+    display: block;
+  }
+
+  .gq-stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .gq-stack-table tbody > tr {
+    margin-bottom: 10px;
+    padding: 8px;
+    border: 1px solid var(--gq-border);
+    border-radius: 10px;
+    background: var(--gq-surface);
+  }
+
+  .gq-stack-table tbody > tr > :is(td, th) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 4px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: var(--gq-border);
+  }
+
+  .gq-stack-table tbody > tr > :is(td, th)::before {
+    content: attr(data-label);
+    flex: 0 1 45%;
+    color: var(--gq-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .gq-stack-table tbody > tr > :last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (display-mode: standalone) {
+  .app-shell,
+  .gq-future.app-shell,
+  .gq-future .app-shell,
+  .fx-aurora-shell.app-shell {
+    max-width: none;
+    /* theme-future adds a shell inset; the header already supplies it. */
+    padding-top: 0;
+  }
+
+  .app-main {
+    overscroll-behavior-y: contain;
+  }
+
+  .tab-bar {
+    background-color: var(--gq-bg-deep);
+  }
+}
+
+/* Helpers intentionally avoid the inline-sized chart canvas: its owner
+ * must observe host resizing. Keep enough chart area in short landscapes. */
+.gq-chart-height {
+  height: 52vh;
+  height: 52dvh;
+  min-height: 240px;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .chart-container,
+  .gq-chart-height {
+    height: 65vh;
+    height: 65dvh;
+    min-height: 180px;
+  }
+
+  .tab-bar {
+    min-height: calc(44px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tab-item {
+    flex-direction: row;
+    gap: 6px;
+    padding-block: 4px;
+    min-height: 44px;
+  }
+}

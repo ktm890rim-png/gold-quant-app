@@ -1,0 +1,132 @@
+/* Night Desk owns its palette; no root variables, global reset or scanlines. */
+.gq-nightdesk {
+  --nd-bg: #05060a;
+  --nd-panel: #0b0e17;
+  --nd-violet: #a06bff;
+  --nd-magenta: #ff5ea8;
+  --nd-cyan: #43d9ff;
+  --nd-gold: var(--nd-cyan); /* Compatibility alias. */
+  --nd-text: #e9ecf5;
+  --nd-muted: #8b93a7;
+  --nd-border: rgba(200, 237, 255, .10);
+  --gq-surface: #0b0e17;
+  --gq-muted: #8b93a7;
+  --nd-font-mono: var(--fx-font-mono, 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace);
+  color-scheme: dark;
+  color: var(--nd-text);
+  background: radial-gradient(ellipse at 52% 17%, rgba(160, 107, 255, .055), transparent 50%), var(--nd-bg);
+  padding: clamp(12px, 2vw, 26px);
+  border: 1px solid rgba(200, 237, 255, .12);
+  border-radius: 16px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+}
+.gq-nightdesk *, .gq-nightdesk *::before, .gq-nightdesk *::after { box-sizing: border-box; }
+.gq-nightdesk .nd-mono { font-family: var(--nd-font-mono); font-variant-numeric: tabular-nums; }
+.gq-nightdesk .nd-label { font-family: var(--nd-font-mono); font-size: 10px; font-weight: 500; line-height: 1.6; letter-spacing: 1.45px; text-transform: uppercase; color: var(--nd-muted); }
+.gq-nightdesk h1, .gq-nightdesk h2, .gq-nightdesk h3, .gq-nightdesk p { margin: 0; }
+.gq-nightdesk button { font: inherit; color: inherit; cursor: pointer; background: transparent; border: 1px solid var(--nd-border); border-radius: 5px; padding: 7px 10px; transition: border-color 160ms ease, background 160ms ease; }
+.gq-nightdesk button:hover { border-color: var(--nd-violet); background: rgba(160, 107, 255, .08); }
+.gq-nightdesk button:focus-visible { outline: 2px solid var(--nd-cyan); outline-offset: 3px; }
+.gq-nightdesk button:disabled { cursor: wait; opacity: .5; }
+.gq-nightdesk .nd-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 0 0 20px; }
+.gq-nightdesk .nd-brand { display: flex; align-items: center; gap: 12px; }
+.gq-nightdesk .nd-brand-icon { display: grid; place-items: center; color: var(--nd-gold); width: 42px; height: 42px; font-size: 30px; border: 1px solid rgba(200, 237, 255, .12); border-radius: 11px; box-shadow: 0 0 24px rgba(67, 217, 255, .08); }
+.gq-nightdesk h1 { font-size: clamp(18px, 2vw, 24px); font-weight: 600; letter-spacing: -.6px; line-height: 1.6; }
+.gq-nightdesk h1 span { color: var(--nd-violet); }
+.gq-nightdesk .nd-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: var(--nd-muted); font-size: 10px; }
+.gq-nightdesk .nd-source { display: inline-block; border: 1px solid rgba(200, 237, 255, .12); border-radius: 3px; padding: 1px 4px; font: 9px/1.5 var(--nd-font-mono); letter-spacing: .5px; color: var(--nd-cyan); white-space: nowrap; vertical-align: middle; }
+.gq-nightdesk .nd-source-mock { color: var(--nd-violet); border-color: rgba(200, 237, 255, .12); background: rgba(160, 107, 255, .08); }
+.gq-nightdesk .nd-ticker { display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)) minmax(185px, 1.6fr) minmax(125px, 1.1fr); border: 1px solid var(--nd-border); border-radius: 8px; background: rgba(11, 14, 23, .9); overflow-x: auto; }
+.gq-nightdesk .nd-metric { padding: 13px 15px; border-right: 1px solid var(--nd-border); min-width: 0; }
+.gq-nightdesk .nd-metric:last-child { border-right: 0; }
+.gq-nightdesk .nd-metric > .nd-label { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; letter-spacing: .8px; }
+.gq-nightdesk .nd-metric > strong { display: block; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.7; color: var(--nd-gold); font-weight: 500; white-space: nowrap; }
+.gq-nightdesk .nd-metric small { font-size: 10px; color: var(--nd-muted); }
+.gq-nightdesk .nd-metric > .nd-negative { color: var(--gq-down); }
+.gq-nightdesk .nd-provenance, .gq-nightdesk .nd-error { padding: 9px 2px 0; color: var(--nd-muted); font: 10px/1.7 var(--nd-font-mono); }
+.gq-nightdesk .nd-error { color: var(--nd-magenta); }
+.gq-nightdesk .nd-workspace { display: grid; grid-template-columns: minmax(210px, .88fr) minmax(380px, 2.1fr) minmax(205px, .8fr); gap: 12px; margin-top: 16px; }
+.gq-nightdesk .nd-panel { min-width: 0; background: var(--nd-panel); border: 1px solid var(--nd-border); border-radius: 9px; overflow: hidden; box-shadow: 0 0 20px rgba(160, 107, 255, .025), inset 0 1px 0 rgba(255, 255, 255, .025); display: flex; flex-direction: column; }
+.gq-nightdesk .nd-panel-head { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--nd-border); }
+.gq-nightdesk h2 { font-size: 12px; font-weight: 600; letter-spacing: .8px; }
+.gq-nightdesk .nd-caption { font: 9px var(--nd-font-mono); color: var(--nd-muted); letter-spacing: .6px; }
+.gq-nightdesk .nd-panel-foot { padding: 9px 12px; border-top: 1px solid var(--nd-border); margin-top: auto; font-size: 9px; letter-spacing: .6px; }
+.gq-nightdesk .nd-log, .gq-nightdesk .nd-roster { height: 560px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #263449 transparent; }
+.gq-nightdesk .nd-log-row { padding: 13px 12px; border-bottom: 1px solid rgba(200, 237, 255, .08); border-left: 2px solid transparent; font-size: 10px; line-height: 1.85; overflow-wrap: anywhere; }
+.gq-nightdesk .nd-log-alert { border-left-color: var(--nd-magenta); background: rgba(255, 94, 168, .025); }
+.gq-nightdesk .nd-log-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; color: var(--nd-muted); }
+.gq-nightdesk .nd-log-meta button { color: var(--nd-cyan); padding: 0; border: 0; font-size: 10px; }
+.gq-nightdesk .nd-log-row p { color: #e9ecf5; }
+.gq-nightdesk .nd-network-panel { border-color: rgba(200, 237, 255, .12); background: radial-gradient(ellipse at center, rgba(160, 107, 255, .065), transparent 70%), var(--nd-panel); }
+.gq-nightdesk .nd-network-stage { display: grid; align-items: center; flex: 1; min-width: 0; padding: 10px; }
+.gq-nightdesk .nd-network-placeholder { min-height: 520px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px; color: var(--nd-muted); text-align: center; }
+.gq-nightdesk .nd-network-placeholder > span { color: var(--nd-violet); font-size: 70px; font-weight: 200; text-shadow: 0 0 40px rgba(160, 107, 255, .3); }
+.gq-nightdesk .nd-network-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 10px 12px 14px; font-size: 9px; }
+.gq-nightdesk .nd-network-legend > span { display: flex; align-items: center; gap: 6px; }
+.gq-nightdesk .nd-dot { display: inline-block; width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: #8b93a7; }
+.gq-nightdesk .nd-dot.is-working { background: var(--nd-cyan); box-shadow: 0 0 7px rgba(67, 217, 255, .45); }
+.gq-nightdesk .nd-dot.is-idle { background: var(--nd-violet); }
+.gq-nightdesk .nd-dot.is-awaiting_approval { background: var(--nd-gold); box-shadow: 0 0 7px rgba(67, 217, 255, .4); }
+.gq-nightdesk .nd-dot.is-abstain { background: var(--nd-muted); }
+.gq-nightdesk .nd-roster { padding: 5px 6px; }
+.gq-nightdesk .nd-agent { display: flex; width: 100%; align-items: center; text-align: left; gap: 9px; padding: 10px 7px; border: 1px solid transparent; border-radius: 5px; }
+.gq-nightdesk .nd-agent.is-selected { background: rgba(160, 107, 255, .09); border-color: rgba(200, 237, 255, .12); }
+.gq-nightdesk .nd-agent-name { min-width: 0; flex: 1; font-size: 11px; }
+.gq-nightdesk .nd-agent-name small { display: block; margin-top: 3px; color: var(--nd-muted); font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 125px; }
+.gq-nightdesk .nd-agent-state { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; font-size: 9px; color: var(--nd-muted); flex-shrink: 0; }
+.gq-nightdesk .nd-detail { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; border: 1px solid rgba(200, 237, 255, .12); border-left: 2px solid var(--nd-violet); border-radius: 5px; background: rgba(160, 107, 255, .035); padding: 13px 16px; margin: 12px 0; font-size: 11px; }
+.gq-nightdesk .nd-detail strong { color: var(--nd-violet); }
+.gq-nightdesk .nd-detail p { flex: 1 1 250px; color: #e9ecf5; font: 11px/1.8 var(--nd-font-mono); overflow-wrap: anywhere; }
+.gq-nightdesk .nd-bottom { display: grid; grid-template-columns: 1fr 1fr 1.18fr; gap: 12px; }
+.gq-nightdesk .nd-curve { padding: 7px 4px; min-height: 190px; }
+.gq-nightdesk .nd-sparkline { display: block; width: 100%; height: 160px; color: var(--nd-muted); }
+.gq-nightdesk .nd-bars, .gq-nightdesk .nd-queue { min-height: 190px; max-height: 250px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #263449 transparent; padding: 13px; }
+.gq-nightdesk .nd-bar-row { margin-bottom: 14px; }
+.gq-nightdesk .nd-bar-label { display: flex; align-items: center; gap: 7px; color: #e9ecf5; font-size: 10px; margin-bottom: 7px; }
+.gq-nightdesk .nd-bar-label > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gq-nightdesk .nd-bar-label strong { color: var(--nd-gold); font-size: 11px; }
+.gq-nightdesk .nd-bar-track { height: 3px; background: rgba(160, 107, 255, .09); border-radius: 2px; overflow: hidden; }
+.gq-nightdesk .nd-bar-track > span { display: block; height: 100%; opacity: .8; transition: width 240ms ease; }
+.gq-nightdesk .nd-queue-panel { border-color: rgba(200, 237, 255, .12); }
+.gq-nightdesk .nd-queue-count { color: var(--nd-gold); font-size: 17px; }
+.gq-nightdesk .nd-queue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.gq-nightdesk .nd-approval { border: 1px solid rgba(200, 237, 255, .12); border-radius: 5px; background: rgba(67, 217, 255, .035); padding: 10px; min-width: 0; }
+.gq-nightdesk .nd-approval-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.gq-nightdesk .nd-approval h3 { font-size: 10px; font-weight: 500; line-height: 1.7; color: var(--nd-gold); overflow-wrap: anywhere; }
+.gq-nightdesk .nd-approval p { color: var(--nd-muted); font: 9px/1.7 var(--nd-font-mono); overflow-wrap: anywhere; margin-top: 4px; }
+.gq-nightdesk .nd-empty { padding: 24px 12px; color: var(--nd-muted); font: 11px/1.8 var(--nd-font-mono); grid-column: 1 / -1; }
+.gq-nightdesk .nd-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 14px; color: var(--nd-muted); font-size: 9px; line-height: 1.8; }
+@media (min-width: 1500px) {
+  .gq-nightdesk .nd-workspace { grid-template-columns: minmax(245px, .9fr) minmax(480px, 2.4fr) minmax(230px, .8fr); }
+}
+@media (max-width: 1100px) {
+  .gq-nightdesk .nd-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .gq-nightdesk .nd-roster-panel { grid-column: 1 / -1; }
+  .gq-nightdesk .nd-roster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: auto; max-height: 220px; }
+  .gq-nightdesk .nd-bottom { grid-template-columns: 1fr 1fr; }
+  .gq-nightdesk .nd-queue-panel { grid-column: 1 / -1; }
+  .gq-nightdesk .nd-queue { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .gq-nightdesk { padding: 12px; border-radius: 10px; }
+  .gq-nightdesk .nd-controls { gap: 8px; }
+  .gq-nightdesk .nd-ticker { grid-template-columns: repeat(7, minmax(105px, 1fr)); }
+  .gq-nightdesk .nd-equity-metric { min-width: 175px; }
+  .gq-nightdesk .nd-workspace { grid-template-columns: minmax(0, 1fr); }
+  .gq-nightdesk .nd-network-panel { grid-row: 1; }
+  .gq-nightdesk .nd-log { height: 280px; }
+  .gq-nightdesk .nd-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 265px; }
+  .gq-nightdesk .nd-bottom { grid-template-columns: minmax(0, 1fr); }
+  .gq-nightdesk .nd-queue { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gq-nightdesk .nd-network-stage { padding: 4px; }
+  .gq-nightdesk .nd-caption { display: none; }
+}
+@media (max-width: 370px) {
+  .gq-nightdesk .nd-queue { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gq-nightdesk *, .gq-nightdesk *::before, .gq-nightdesk *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
