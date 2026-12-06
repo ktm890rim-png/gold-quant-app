@@ -6,9 +6,21 @@ import { SignalBus, signalBus } from './signalBus';
 export interface AgentPaperPosition extends PaperPosition {
   strategyKey: string;
   paperOnly: true;
+  entryReason: string;
+  entryEquity: number;
+}
+export interface ClosedPaperTrade extends AgentPaperPosition {
+  exit_price: number;
+  close_time: string;
+  exitReason: string;
 }
 export interface PaperState {
   mode: 'paper';
+  initialBalance: number;
+  wins: number;
+  losses: number;
+  /** Bounded local history; aggregate account counters remain lifetime totals. */
+  closedTrades: ClosedPaperTrade[];
   account: PaperAccount;
   positions: AgentPaperPosition[];
   dayStartEquity: number;
@@ -29,7 +41,7 @@ export class PaperTrader {
     initialBalance = 10_000, private readonly now: () => number = Date.now) {
     if (!Number.isFinite(initialBalance) || initialBalance <= 0) throw new Error('Invalid paper balance');
     this.state = {
-      mode: 'paper', dayStartEquity: initialBalance, dayKey: this.day(), consecutiveLosses: 0, atrPercentile: null,
+      mode: 'paper', initialBalance, wins: 0, losses: 0, closedTrades: [], dayStartEquity: initialBalance, dayKey: this.day(), consecutiveLosses: 0, atrPercentile: null,
       positions: [], account: { balance: initialBalance, equity: initialBalance, margin: 0,
         free_margin: initialBalance, currency: 'USD', realized_pnl: 0, closed_trades: 0, source: 'MOCK', mock: true },
     };
@@ -37,7 +49,7 @@ export class PaperTrader {
     this.unsubscribe = bus.subscribe(event => { if (isAgentEvent(event)) this.handleEvent(event); }, 100);
   }
   getState(): PaperState {
-    return { ...this.state, account: { ...this.state.account }, positions: this.state.positions.map(p => ({ ...p })) };
+    return { ...this.state, account: { ...this.state.account }, positions: this.state.positions.map(p => ({ ...p })), closedTrades: this.state.closedTrades.map(p => ({ ...p })) };
   }
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -54,6 +66,11 @@ export class PaperTrader {
       const closing = this.state.positions.filter(p => p.strategyKey === event.strategyKey);
       for (const p of closing) {
         const pnl = this.profit(p, event.price);
+        this.state.closedTrades.push({ ...p, current_price: event.price, profit: pnl,
+          exit_price: event.price, close_time: new Date(this.now()).toISOString(), exitReason: event.reason });
+        if (this.state.closedTrades.length > 300) this.state.closedTrades.shift();
+        if (pnl > 0) this.state.wins++;
+        if (pnl < 0) this.state.losses++;
         this.state.account.balance += pnl;
         this.state.account.realized_pnl += pnl;
         this.state.account.closed_trades = (this.state.account.closed_trades ?? 0) + 1;
@@ -65,7 +82,8 @@ export class PaperTrader {
       this.state.positions.push({ ticket: this.nextTicket++, symbol: 'XAUUSD', action: event.type === 'SIGNAL_LONG' ? 'buy' : 'sell',
         lot: event.suggestedSize, entry_price: event.price, current_price: event.price, sl: event.stopLoss ?? null,
         tp: event.takeProfit ?? null, profit: 0, magic: 0, open_time: new Date(this.now()).toISOString(),
-        source: 'MOCK', strategyKey: event.strategyKey, paperOnly: true });
+        source: 'MOCK', strategyKey: event.strategyKey, paperOnly: true,
+        entryReason: event.reason, entryEquity: this.state.account.equity });
       this.bus.log('paper-open', `${event.strategyKey} ${event.type} ${event.suggestedSize} lots at ${event.price}`);
     }
     this.revalue();

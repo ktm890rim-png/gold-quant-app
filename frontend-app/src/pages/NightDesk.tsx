@@ -1,288 +1,239 @@
-import { workEngine } from '../Strategy/workEngine';
-import { TweenNumber, useMotionAllowed } from '../components/LivingMotion';
-import LivePricePanel from '../components/LivePricePanel';
-import DualPrice, { PrimaryPrice } from '../components/DualPrice';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
-import { fetchWorkers, fetchActivity, fetchOutbox, WORKER_STATUS_LABELS,
-  type WorkersResult, type ActivityResult, type OutboxResult } from '../services/agentWorkers';
-import { fetchTeamSnapshot, COLLEAGUE_STATUS, type TeamSnapshot } from '../services/agentTeam';
-import { fetchAutoStatus, fetchDecisions, STAGE_LABELS, type AutoStatus, type AutoDecision } from '../services/auto';
-import { fetchPaperAccount, fetchPending, type PaperAccount, type PendingSignal } from '../services/manual';
-import type { DataSource } from '../services/api';
-import '../theme-nightdesk.css';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import DualPrice, { useDualQuotes } from '../components/DualPrice';
+import { useMotionAllowed } from '../components/LivingMotion';
+import { retainSample } from '../components/livingSamples';
+import { workEngine, CREW_ROLES, type CrewRole } from '../Strategy/workEngine';
+import { paperTrader } from '../Strategy/paperTrader';
+import { signalBus } from '../Strategy/signalBus';
+import { riskEngine } from '../Risk/riskEngine';
+import { isAgentEvent, type AgentEvent } from '../types/events';
+import { createMockTeam, fetchTeamSnapshot, type TeamSnapshot } from '../services/agentTeam';
+import { getPrimaryPrice, getQuotes, subscribe, type QuoteSnapshot } from '../services/quotes';
+import { buildTerminalLog, exposure, notionalPct } from './nightDeskModel';
 
-// Vite expands these to imports from ../components/AgentNetwork and EquityCurve
-// when present; an absent component produces an empty map, never a broken import.
-interface MeshProps {
-  agents: { key: string; name: string; color: string; status: string }[];
-  events: { agentKey: string; kind: string; ts: string | number }[];
-  onSelect?: (key: string) => void;
-  motion?: boolean;
-}
-interface CurveProps { points: { ts: number | string; equity: number }[]; height?: number; live?: boolean }
-const meshModules = import.meta.glob<{ default: ComponentType<MeshProps> }>('../components/AgentNetwork.tsx', { eager: true });
-const curveModules = import.meta.glob<{ default: ComponentType<CurveProps> }>('../components/EquityCurve.tsx', { eager: true });
-const AgentNetwork = meshModules['../components/AgentNetwork.tsx']?.default;
-const EquityCurve = curveModules['../components/EquityCurve.tsx']?.default;
-const ALIASES: Record<string, string> = {
-  sentinel: 'sentinel', risk: 'risk_officer', manager: 'strategy_manager', hunter: 'strategy_hunter',
-  news: 'news_officer', macro: 'macro_economist', structure: 'structure_analyst',
-  sentiment: 'sentiment_analyst', volatility: 'volatility_analyst', liquidity: 'liquidity_analyst',
-  quality: 'data_qa', positions: 'position_manager', portfolio: 'correlation_analyst', review: 'review_learner',
-};
-const canonical = (key: string) => ALIASES[key] || key;
-const COLORS = ['#a06bff', '#43d9ff', '#ff5ea8', '#c9a227'];
-const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const epoch = (value: string) => Number.isFinite(Date.parse(value)) ? Date.parse(value) : 0;
-const time = (value: string | number) => {
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toISOString().slice(11, 19) : '—';
-};
-interface LogRow { id: string; key: string; name: string; ts: string; text: string; kind: string; source: DataSource }
-interface DeskAgent { key: string; name: string; role: string; status: string; label: string; output: string | null; lastRun: string | null; source: DataSource }
-interface Approval { id: string; title: string; text: string; owner: string; source: DataSource }
-interface Snapshot {
-  workers: WorkersResult; activity: ActivityResult; outbox: OutboxResult; team: TeamSnapshot;
-  auto: AutoStatus; decisions: AutoDecision[]; paper: PaperAccount;
-  pending: { pending: PendingSignal[]; source: DataSource }; at: number;
-}
-interface EquitySession { source: DataSource; base: number; points: { ts: number; equity: number }[] }
-function Source({ source }: { source?: DataSource | null }) {
-  return <span className={`nd-source ${source === 'MOCK' ? 'nd-source-mock' : ''}`}>{source === 'MOCK' ? 'MOCK' : source === 'api' ? 'API' : '连接中'}</span>;
-}
-function MiniCurve({ points }: CurveProps) {
-  if (!points.length) return <p className="nd-empty">等待模拟盘净值快照</p>;
-  const values = points.map(p => p.equity);
-  const low = Math.min(...values), spread = Math.max(...values) - low;
-  const coords = values.map((v, i) => `${12 + (i / Math.max(1, values.length - 1)) * 456},${110 - (spread ? (v - low) / spread : 0.5) * 86}`).join(' ');
-  const last = coords.split(' ').pop()!.split(',');
-  return <svg className="nd-sparkline" viewBox="0 0 480 130" role="img" aria-label={`模拟盘净值，本页采样 ${points.length} 点，最新 ${money(values[values.length - 1])}`}>
-    {[24, 67, 110].map(y => <line key={y} x1="12" x2="468" y1={y} y2={y} stroke="currentColor" opacity=".12" />)}
-    <polyline points={coords} fill="none" stroke="#c9a227" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-    <circle cx={last[0]} cy={last[1]} r="3" fill="#c9a227" />
-  </svg>;
+const fmt = (n: number | null | undefined, digits = 2) => n == null || !Number.isFinite(n) ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const signed = (n: number | null | undefined, suffix = '') => n == null ? '—' : `${n >= 0 ? '+' : ''}${fmt(n)}${suffix}`;
+const time = (ts: number | string) => new Date(ts).toISOString().slice(11, 19);
+const today = (ts: number) => new Date(ts).toISOString().slice(0, 10);
+const SYMBOLS = ['XAUUSD', 'XAGUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'US30', 'NAS100'];
+// Eight pipeline views of the existing roster, not eight new trading agents.
+const ROLES: { role: string; id: string; crew?: CrewRole; color: string; icon: string; anchor?: string }[] = [
+  { role: 'SCANNER', id: 'sentinel', crew: 'scout', color: '#e6db69', icon: '⌕', anchor: 'chart' },
+  { role: 'VOLATILITY', id: 'volatility', color: '#6caaff', icon: '◈' },
+  { role: 'PRICER', id: 'analyst', crew: 'analyst', color: '#b894ff', icon: '▣', anchor: 'signals' },
+  { role: 'RANKER', id: 'strategist', crew: 'analyst', color: '#f19bdf', icon: '▰' },
+  { role: 'SKEPTIC', id: 'risk', crew: 'risk_officer', color: '#ff5289', icon: '△', anchor: 'risk' },
+  { role: 'RISK', id: 'portfolio', crew: 'manager', color: '#bba0f4', icon: '◇' },
+  { role: 'EXECUTOR', id: 'executor', crew: 'executor', color: '#51efba', icon: '↗', anchor: 'positions' },
+  { role: 'LOGGER', id: 'review', crew: 'sentinel', color: '#48dfdc', icon: '▤', anchor: 'log' },
+];
+const funnelDots = Array.from({ length: 7 }, (_, row) => Array.from({ length: 23 - row * 2 }, (_, col) => ({ x: 28 + row * 8 + col * 8, y: 9 + row * 9, row }))).flat();
+
+function MarketTape({ quotes }: { quotes: QuoteSnapshot }) {
+  return <div className="gt-ticker" role="marquee" aria-label="市场行情带，百分比为首个实时 tick 以来变化，MOCK 为无日期静态参考">
+    <div className="gt-tape-track">{[0, 1].map(copy => <div className="gt-tape-copy" key={copy} aria-hidden={copy === 1 || undefined}>
+      {SYMBOLS.map(symbol => { const q = quotes.find(q => q.symbol === symbol); return <span className="gt-tick" key={symbol}>
+        <b>{symbol}</b><span className={q && q.change_pct < 0 ? 'gt-down' : 'gt-up'}>{q ? signed(q.change_pct, '%') : '—'}</span>
+        <small>{!q ? 'NO FEED' : q.source === 'reference' ? 'MOCK · UNDATED' : q.stale ? 'STALE' : 'SINCE LIVE'}</small>
+      </span>; })}
+    </div>)}</div>
+  </div>;
 }
 
 export default function NightDesk() {
-  const motion = useMotionAllowed();
   const crew = useSyncExternalStore(workEngine.subscribe, workEngine.getSnapshot, workEngine.getSnapshot);
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [live, setLive] = useState(true);
-  const [refresh, setRefresh] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [selected, setSelected] = useState('commander');
-  const [session, setSession] = useState<EquitySession | null>(null);
-  const [scans, setScans] = useState<{ source: DataSource; cycles: string[] } | null>(null);
+  const dual = useDualQuotes();
+  const motion = useMotionAllowed();
+  const [paper, setPaper] = useState(() => paperTrader.getState());
+  const [quotes, setQuotes] = useState<QuoteSnapshot>(getQuotes);
+  const [team, setTeam] = useState<TeamSnapshot>(() => createMockTeam());
+  const [teamError, setTeamError] = useState('');
+  const [busLog, setBusLog] = useState(() => signalBus.getLog());
+  const [signal, setSignal] = useState<AgentEvent | null>(null);
+  const [alert, setAlert] = useState<AgentEvent | null>(null);
+  const [now, setNow] = useState(Date.now);
+  const [visible, setVisible] = useState(() => !document.hidden);
+  const started = useRef(Date.now());
   const logRef = useRef<HTMLDivElement>(null);
-  const followRef = useRef(true);
+  const following = useRef(true);
+  const [follow, setFollow] = useState(true);
+  const price = getPrimaryPrice(dual), primary = dual[dual.primarySource];
+  const source = `${dual.primarySource}:${primary.status}`;
+  const [series, setSeries] = useState<{ source: string; points: { ts: number; value: number }[] }>({ source, points: [] });
 
   useEffect(() => {
-    let disposed = false;
-    let busy = false;
-    const load = async () => {
-      if (busy || disposed || document.hidden) return;
-      busy = true;
-      setLoading(true);
-      try {
-        const [workers, activity, outbox, team, auto, decisions, paper, pending] = await Promise.all([
-          fetchWorkers().catch(() => fetchWorkers('MOCK')),
-          fetchActivity().catch(() => fetchActivity('MOCK')),
-          fetchOutbox().catch(() => fetchOutbox('MOCK')),
-          fetchTeamSnapshot(), fetchAutoStatus(), fetchDecisions(100), fetchPaperAccount(), fetchPending(),
-        ]);
-        if (disposed || document.hidden) return;
-        const at = Date.now();
-        const accountSource: DataSource = paper.mock ? 'MOCK' : paper.source;
-        if (!Number.isFinite(paper.equity)) throw new Error('模拟盘净值无效');
-        setSnapshot({ workers, activity, outbox, team, auto, decisions, paper: { ...paper, source: accountSource }, pending, at });
-        setSession(previous => {
-          const point = { ts: at, equity: paper.equity };
-          // A provenance change or currency change starts a fresh baseline; never splice demo into API equity.
-          if (!previous || previous.source !== accountSource) return { source: accountSource, base: paper.equity, points: [point] };
-          return { ...previous, points: [...previous.points.slice(-179), point] };
-        });
-        setScans(previous => {
-          const cycles = previous?.source === auto.source ? previous.cycles : [];
-          return { source: auto.source, cycles: auto.last_cycle_at && !cycles.includes(auto.last_cycle_at)
-            ? [...cycles.slice(-9999), auto.last_cycle_at] : cycles };
-        });
-        setError('');
-      } catch (cause) {
-        if (!disposed) setError(`刷新失败，当前保留上一快照：${cause instanceof Error ? cause.message : '未知错误'}`);
-      } finally {
-        busy = false;
-        if (!disposed) setLoading(false);
+    const unsubscribePaper = paperTrader.subscribe(() => setPaper(paperTrader.getState()));
+    const unsubscribeQuotes = subscribe(setQuotes);
+    const unsubscribeBus = signalBus.subscribe(event => {
+      if (isAgentEvent(event)) {
+        if (event.type === 'RISK_ALERT') setAlert(event);
+        else setSignal(event);
       }
-    };
-    const resume = () => { if (!document.hidden && live) void load(); };
-    document.addEventListener('visibilitychange', resume);
-    void load();
-    const interval = live ? window.setInterval(() => { void load(); }, 5000) : undefined;
-    return () => { disposed = true; document.removeEventListener('visibilitychange', resume); if (interval !== undefined) window.clearInterval(interval); };
-  }, [live, refresh]);
-
-  const logs = useMemo<LogRow[]>(() => {
-    if (!snapshot) return [];
-    const rows: LogRow[] = [
-      ...snapshot.team.messages.map(m => ({ id: `team:${m.id}`, key: canonical(m.from),
-        name: snapshot.team.profiles.find(p => p.id === m.from)?.name || m.from,
-        ts: m.created_at, text: m.text, kind: m.kind, source: snapshot.team.source })),
-      ...snapshot.activity.activity.map(a => ({ id: `worker:${a.id}`, key: canonical(a.worker_key),
-        name: a.worker_name, ts: a.timestamp, text: a.message,
-        kind: a.level === 'warning' ? 'alert' : 'report', source: snapshot.activity.source })),
-    ];
-    return [...new Map(rows.map(row => [row.id, row])).values()]
-      .sort((a, b) => epoch(a.ts) - epoch(b.ts) || a.id.localeCompare(b.id)).slice(-200);
-  }, [snapshot]);
-
-  const agents = useMemo<DeskAgent[]>(() => {
-    if (!snapshot) return [];
-    const result = new Map<string, DeskAgent>();
-    for (const w of snapshot.workers.workers) result.set(canonical(w.key), {
-      key: canonical(w.key), name: w.name, role: w.job, status: w.status,
-      label: WORKER_STATUS_LABELS[w.status], output: w.last_result, lastRun: w.last_run, source: snapshot.workers.source,
-    });
-    for (const p of snapshot.team.profiles) {
-      const key = canonical(p.id), worker = result.get(key);
-      // Keep differently sourced service records separate rather than hiding live workers behind demo profiles.
-      if (worker && worker.source !== snapshot.team.source) continue;
-      result.set(key, { key, name: p.name, role: p.role, status: p.status,
-        label: COLLEAGUE_STATUS[p.status], output: worker?.output || null,
-        lastRun: worker?.lastRun || null, source: snapshot.team.source });
-    }
-    return [...result.values()];
-  }, [snapshot]);
-  const chosen = agents.find(a => a.key === selected);
-  const lastLog = [...logs].reverse().find(l => l.key === selected && l.source === chosen?.source);
-  const lastOutput = lastLog && (!chosen?.lastRun || epoch(lastLog.ts) >= epoch(chosen.lastRun))
-    ? lastLog.text : chosen?.output || lastLog?.text;
-  const crewRoles: Record<string, string> = { strategy_hunter: 'scout', structure_analyst: 'analyst', position_manager: 'manager', strategy_manager: 'manager' };
-  const meshAgents = agents.map((a, i) => ({ key: a.key, name: a.name, status: a.status,
-    hasTask: !crew.paused && crew.running.some(task => task.role === (crewRoles[a.key] || a.key)), color: COLORS[i % COLORS.length] }));
-  const meshEvents = logs.map(l => ({ agentKey: l.key, kind: l.kind === 'question' ? 'proposal' : l.kind, ts: l.ts }));
-  const sources = snapshot ? [snapshot.workers.source, snapshot.activity.source, snapshot.outbox.source, snapshot.team.source,
-    snapshot.auto.source, snapshot.paper.source, snapshot.pending.source, ...snapshot.decisions.map(d => d.source)] : [];
-  const hasMock = sources.includes('MOCK');
-  const pnl = session && snapshot ? snapshot.paper.equity - session.base : null;
-  const approvals: Approval[] = snapshot ? [
-    ...snapshot.pending.pending.filter(p => epoch(p.expires_at) > snapshot.at).map(p => ({ id: `signal:${p.id}`,
-      title: `${p.symbol} · ${p.action.toUpperCase()} · ${p.lot} LOT`, text: p.reason,
-      owner: p.strategy_name || p.strategy, source: p.source === 'MOCK' ? p.source : snapshot.pending.source })),
-    ...snapshot.outbox.outbox.filter(p => p.status === 'pending').map(p => ({ id: `proposal:${p.id}`,
-      title: p.title, text: p.summary, owner: p.worker_name, source: snapshot.outbox.source })),
-    ...snapshot.team.permissions.filter(p => p.status === 'pending').map(p => ({ id: `permission:${p.id}`,
-      title: '团队权限申请', text: p.rule,
-      owner: snapshot.team.profiles.find(a => a.id === p.agent_id)?.name || p.agent_id, source: snapshot.team.source })),
-  ] : [];
-  const blocks = useMemo(() => {
-    const groups = new Map<string, { stage: string; reason: string; count: number; source: DataSource }>();
-    for (const d of snapshot?.decisions || []) {
-      if (d.outcome !== 'block') continue;
-      const key = `${d.source}:${d.stage}:${d.reason}`;
-      const previous = groups.get(key);
-      groups.set(key, { stage: STAGE_LABELS[d.stage], reason: d.reason, count: (previous?.count || 0) + 1, source: d.source });
-    }
-    return [...groups.values()].sort((a, b) => b.count - a.count);
-  }, [snapshot]);
-  const maxBlocks = Math.max(1, ...blocks.map(b => b.count));
-  const councilCount = snapshot?.decisions.filter(d => d.stage === 'ai' && /议会|council/i.test(d.reason)).length;
-  const decisionsSource: DataSource | null = snapshot?.decisions.some(d => d.source === 'MOCK') ? 'MOCK' : snapshot ? 'api' : null;
-  const scrollSignature = logs.map(l => `${l.id}:${l.ts}`).join('|');
+      setBusLog(signalBus.getLog());
+    }, -500);
+    return () => { unsubscribePaper(); unsubscribeQuotes(); unsubscribeBus(); };
+  }, []);
   useEffect(() => {
-    if (followRef.current && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [scrollSignature]);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const tick = () => {
+      setNow(Date.now());
+      const entries = signalBus.getLog();
+      setBusLog(previous => {
+        const a = previous[previous.length - 1], b = entries[entries.length - 1];
+        return previous.length === entries.length && a?.ts === b?.ts && a?.summary === b?.summary ? previous : entries;
+      });
+    };
+    const visibility = () => {
+      setVisible(!document.hidden);
+      if (timer) clearInterval(timer);
+      if (!document.hidden) { tick(); timer = setInterval(tick, 1000); }
+    };
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    return () => { if (timer) clearInterval(timer); document.removeEventListener('visibilitychange', visibility); };
+  }, []);
+  useEffect(() => {
+    let disposed = false, busy = false;
+    const load = async () => {
+      if (disposed || busy || document.hidden) return;
+      busy = true;
+      try {
+        const result = await fetchTeamSnapshot();
+        if (!disposed) { setTeam(result); setTeamError(result.source === 'MOCK' ? 'ROSTER MOCK · 本地工作状态单独观测' : ''); }
+      } catch { if (!disposed) setTeamError('ROSTER STALE · 保留最近名册'); }
+      finally { busy = false; }
+    };
+    const resume = () => { if (!document.hidden) void load(); };
+    void load();
+    const timer = setInterval(() => void load(), 15000);
+    document.addEventListener('visibilitychange', resume);
+    return () => { disposed = true; clearInterval(timer); document.removeEventListener('visibilitychange', resume); };
+  }, []);
+  useEffect(() => {
+    if (document.hidden) return;
+    setSeries(previous => retainSample(previous, source,
+      price !== null && primary.ts !== null && !primary.stale && primary.status !== 'disconnected'
+        ? { ts: primary.ts, value: price } : null, 180));
+  }, [source, price, primary.ts, primary.stale, primary.status]);
 
-  return <main className="gq-nightdesk ld-desk" data-motion={motion && live} data-feed-live={live && !!snapshot && !error} aria-label="夜盘台智能体作战中心">
-    <header className="nd-topbar" data-agent-anchor="risk">
-      <div className="nd-brand"><span className="nd-brand-icon" aria-hidden="true">✦</span><div>
-        <p className="nd-label">GROKBOT / OPERATIONS CENTER</p><h1>GOLD / <span>#night-desk</span></h1>
-      </div></div>
-      <div className="nd-controls nd-mono">
-        <span className={`nd-dot ${live ? 'is-working' : 'is-idle'}`} aria-hidden="true" />
-        <span>{live ? 'LIVE FEED / 5s' : 'FEED PAUSED'}</span>
-        <span className={`nd-source ${hasMock ? 'nd-source-mock' : ''}`}>{snapshot ? hasMock ? 'MOCK · 含演示数据' : 'API · 已连接' : '连接中'}</span>
-        <button type="button" onClick={() => setLive(v => !v)} aria-pressed={live}>{live ? '暂停刷新' : '恢复刷新'}</button>
-        <button type="button" disabled={loading} onClick={() => setRefresh(v => v + 1)}>{loading ? '同步中…' : '刷新'}</button>
-      </div>
+  const rows = useMemo(() => buildTerminalLog(crew.log, busLog, paper), [crew.log, busLog, paper]);
+  const logSignature = `${rows.length}:${rows[rows.length - 1]?.id}:${rows[rows.length - 1]?.reason}`;
+  useEffect(() => { if (following.current && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [logSignature, visible]);
+  const day = today(now), risk = riskEngine.getDailyStats(), used = exposure(paper);
+  const recentRisk = [...busLog].reverse().find(e => e.kind === 'risk-alert');
+  const riskBlocked = riskEngine.emergencyStopped || paper.atrPercentile === null || paper.atrPercentile > riskEngine.config.maxAtrPercentile
+    || paper.consecutiveLosses >= riskEngine.config.maxConsecutiveLosses
+    || paper.account.equity <= paper.dayStartEquity * (1 - riskEngine.config.maxDailyLossPct / 100)
+    || paper.positions.length >= riskEngine.config.maxPositions;
+  const closed = paper.closedTrades[paper.closedTrades.length - 1];
+  const trade = paper.positions[paper.positions.length - 1] ?? closed;
+  const tradeClosed = !!trade && 'exit_price' in trade;
+  const latest = rows[rows.length - 1];
+  const latestTask = [...crew.running, ...crew.queued][0];
+  const statusText = latest && (!latestTask || latest.ts >= (latestTask.startedAt ?? latestTask.queuedAt))
+    ? `${latest.tag === 'ENTER' ? 'EXECUTOR · ENTERED' : latest.tag === 'EXIT' ? 'EXECUTOR · EXITED' : latest.tag} ${latest.symbol} · ${latest.reason}`
+    : latestTask ? `${latestTask.role.toUpperCase()} · ${latestTask.title} · ${latestTask.detail}` : 'CREW · 等待行情与本地任务';
+  const elapsed = Math.floor((now - started.current) / 1000);
+  const sessionClock = `${String(Math.floor(elapsed / 3600)).padStart(2, '0')}:${String(Math.floor(elapsed / 60) % 60).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+  const hour = new Date(now).getUTCHours(), weekDay = new Date(now).getUTCDay();
+  const sessionName = weekDay === 0 || weekDay === 6 ? 'WEEKEND' : hour < 7 ? 'ASIA' : hour < 13 ? 'LONDON' : hour < 17 ? 'LONDON / NY' : hour < 22 ? 'NEW YORK' : 'ROLLOVER';
+  const dayPnl = paper.dayKey === day ? paper.account.equity - paper.dayStartEquity : null;
+  const points = series.source === source ? series.points : [];
+  const sampleChange = points.length > 1 ? (points[points.length - 1].value / points[0].value - 1) * 100 : null;
+  const low = Math.min(...points.map(p => p.value)), high = Math.max(...points.map(p => p.value));
+  const path = points.map((p, i) => `${8 + i / Math.max(1, points.length - 1) * 384},${88 - (high === low ? .5 : (p.value - low) / (high - low)) * 68}`).join(' ');
+  const scanSymbols = quotes.filter(q => q.source === 'live' && !q.stale).map(q => q.symbol);
+  if (primary.status !== 'disconnected' && !primary.stale && !scanSymbols.includes('XAUUSD')) scanSymbols.unshift('XAUUSD');
+  const allTrades = paper.account.closed_trades ?? 0;
+  const passCount = risk.passed;
+
+  function agentState(config: typeof ROLES[number]) {
+    const task = config.crew ? crew.running.find(t => t.role === config.crew) : undefined;
+    const queued = config.crew ? crew.queued.find(t => t.role === config.crew) : undefined;
+    const result = config.crew ? [...crew.log].reverse().find(t => t.role === config.crew) : undefined;
+    const remote = team.source === 'api' ? team.tasks.find(t => t.agent_id === config.id && t.state !== 'done') : undefined;
+    if (crew.paused) return { chip: 'PAUSED', text: task?.detail ?? '页面隐藏 · 本地工作引擎暂停', scope: 'LOCAL' };
+    if (config.role === 'EXECUTOR' && paper.positions.length) return { chip: 'LIVE', text: `${paper.positions.length} PAPER open · ${trade?.symbol} ${trade?.action === 'buy' ? 'LONG' : 'SHORT'} · ${fmt(trade?.lot)} lots`, scope: 'PAPER MOCK' };
+    if (config.role === 'SKEPTIC' && riskEngine.emergencyStopped) return { chip: 'VETO', text: 'Emergency stop active · 禁止入场', scope: 'LOCAL RISK' };
+    if (task) return { chip: task.status === 'travelling' ? 'EN ROUTE' : config.role === 'SCANNER' ? 'SCAN' : config.role === 'LOGGER' ? 'WRITE' : 'WORK', text: task.detail, scope: `CREW · ${CREW_ROLES[task.role].name}` };
+    if (queued) return { chip: 'QUEUED', text: queued.detail, scope: 'LOCAL CREW' };
+    if (remote) return { chip: remote.state === 'blocked' ? 'VETO' : remote.state === 'working' ? 'WORK' : remote.state === 'awaiting_approval' ? 'WAIT' : 'QUEUED', text: remote.text, scope: 'ROSTER API' };
+    const profile = team.source === 'api' ? team.profiles.find(p => p.id === config.id) : undefined;
+    if (profile && profile.status !== 'idle' && !['SKEPTIC', 'EXECUTOR'].includes(config.role)) {
+      return { chip: profile.status === 'awaiting_approval' ? 'WAIT' : 'WORK',
+        text: profile.status === 'awaiting_approval' ? '同事服务：等待审批 · 未提供当前任务内容' : '同事服务：工作中 · 未提供当前任务内容', scope: 'ROSTER API' };
+    }
+    switch (config.role) {
+      case 'SCANNER': return { chip: scanSymbols.length ? 'WATCH' : 'IDLE', text: scanSymbols.length ? `观察 ${scanSymbols.join(' · ')} · 不生成交易` : '等待有效行情 · 不使用静态参考扫描', scope: 'FEED' };
+      case 'VOLATILITY': return { chip: paper.atrPercentile === null ? 'UNKNOWN' : 'WATCH', text: `ATR percentile ${fmt(paper.atrPercentile, 1)} / cap ${riskEngine.config.maxAtrPercentile} · 缺失时禁止入场`, scope: 'PAPER RISK' };
+      case 'PRICER': return { chip: price !== null && !primary.stale ? 'WATCH' : 'IDLE', text: `XAUUSD ${fmt(price)} · ${dual.primarySource.toUpperCase()} ${primary.stale ? 'STALE' : primary.status.toUpperCase()}`, scope: 'QUOTE · 非估值模型' };
+      case 'RANKER': return { chip: signal ? 'WATCH' : 'IDLE', text: signal ? `${signal.strategyKey} · confidence ${fmt(signal.confidence * 100, 1)}% · ${signal.reason}` : '等待 signalBus 候选 · 尚无排名输出', scope: 'SIGNAL BUS' };
+      case 'SKEPTIC': return { chip: riskBlocked ? 'VETO' : recentRisk ? 'WATCH' : 'IDLE', text: riskBlocked ? `入场闸门未满足 · ATR ${fmt(paper.atrPercentile, 1)} · losses ${paper.consecutiveLosses}/${riskEngine.config.maxConsecutiveLosses}` : alert?.reason ?? recentRisk?.summary ?? '等待候选核验 · 当前状态不等于放行', scope: 'LOCAL RISK' };
+      case 'RISK': return { chip: paper.positions.length ? 'WATCH' : 'IDLE', text: `止损风险 ${fmt(used.stopRiskPct)}% eq · lot cap ${fmt(riskEngine.config.hardMaxLot)} · 连亏 ${paper.consecutiveLosses}`, scope: 'PAPER EXPOSURE' };
+      case 'EXECUTOR': return { chip: 'FLAT', text: result?.detail ?? '无 PAPER 持仓 · 等待风控通过的信号', scope: 'PAPER MOCK' };
+      default: return { chip: 'IDLE', text: result?.detail ?? `${crew.log.length} 条本地任务结果 · 等待归档`, scope: 'WORK LOG' };
+    }
+  }
+
+  return <main className="gold-terminal" data-motion={motion && visible} aria-label="GOLD TERMINAL 交易工作台">
+    <MarketTape quotes={quotes} />
+    <header className="gt-header">
+      <div className="gt-brand"><div className="gt-mark" aria-hidden="true">Au<span>79</span></div><div><p className="gt-eyebrow">PRECISION OVER PREDICTION</p><h1><span>GOLD</span> TERMINAL</h1><div className="gt-running"><i className={crew.paused ? '' : 'gt-live-dot'} />{crew.paused ? 'paused' : 'running'} <time>{sessionClock}</time><span className="gt-badge">PAPER / MOCK</span></div></div></div>
+      <div className="gt-account" data-agent-exclude="true"><span className="gt-eyebrow">BALANCE · {paper.account.currency}</span><strong>${fmt(paper.account.balance)}</strong><div className="gt-record"><span><b>{allTrades}</b> trades</span><span className="gt-up"><b>{paper.wins}</b> wins</span><span className="gt-down"><b>{paper.losses}</b> losses</span></div></div>
+      <div className="gt-status" role="status"><span className="gt-status-label">DESK /</span><span>{statusText}</span></div>
     </header>
-    <div className="nd-ticker" aria-label="夜盘台实时计数" style={{ gridTemplateColumns: 'minmax(170px, 1.4fr) repeat(5, minmax(90px, 1fr)) minmax(185px, 1.6fr) minmax(125px, 1.1fr)' }}>
-      <div className="nd-metric"><PrimaryPrice /></div>
-      {[
-        { label: '扫描K线', value: scans?.cycles.length || '—', note: '本页观察到的不同闭合K线轮次；服务未提供累计扫描数', source: snapshot?.auto.source },
-        { label: '信号', value: snapshot?.auto.counters.signals ?? '—', note: '闭环服务累计信号数', source: snapshot?.auto.source },
-        { label: '议会裁决', value: councilCount ?? '—', note: '最近100条决策中明确标记议会的AI阶段记录数', source: decisionsSource },
-        { label: '风控拦截', value: snapshot?.auto.counters.risk_blocks ?? '—', note: '闭环服务累计硬风控拦截数', source: snapshot?.auto.source },
-        { label: '待确认', value: snapshot ? approvals.length : '—', note: '未过期交易信号 + worker提案 + 团队权限申请；仅展示', source: hasMock ? 'MOCK' as const : snapshot ? 'api' as const : null },
-      ].map(item => <div className="nd-metric" data-agent-anchor={item.label === '信号' ? 'signals' : undefined} key={item.label} title={item.note}><span className="nd-label">{item.label} <Source source={item.source} /></span><strong className="nd-mono">{typeof item.value === 'number' ? <TweenNumber value={item.value} active={live} /> : item.value}</strong></div>)}
-      <div className="nd-metric nd-equity-metric"><span className="nd-label">PAPER 净值 <Source source={snapshot?.paper.source} /></span>
-        <strong className="nd-mono">{snapshot ? <TweenNumber value={snapshot.paper.equity} digits={2} active={live} /> : '—'} <small>{snapshot?.paper.currency || 'USD'}</small></strong></div>
-      <div className="nd-metric" title="以本页首次收到的同来源模拟盘净值为基准，包含浮动盈亏；切换来源时重置">
-        <span className="nd-label">SESSION PnL</span><strong className={`nd-mono ${pnl !== null && pnl < 0 ? 'nd-negative' : ''}`}>{pnl === null ? '—' : <TweenNumber value={pnl} digits={2} signed active={live} />}</strong>
+
+    <DualPrice spotAnchor="chart" />
+    <div className="gt-provenance"><span>MOCK · {day} UTC · 本地 PAPER 账户；持仓与计数来自 paperTrader</span><span>{teamError || (team.source === 'api' ? 'ROSTER API' : 'ROSTER MOCK')} · 静态参考无日期</span></div>
+
+    <div className="gt-workspace">
+      <section className="gt-agents" aria-labelledby="gt-agents-title">
+        <div className="gt-zone-head"><h2 id="gt-agents-title">AGENTS</h2><span>8 PIPELINE VIEWS</span></div>
+        <div className="gt-agent-list">{ROLES.map(config => {
+          const profile = team.profiles.find(p => p.id === config.id), state = agentState(config);
+          return <article key={config.role} className="gt-agent" data-agent-anchor={config.anchor} style={{ '--agent-color': config.color } as CSSProperties} data-state={state.chip}>
+            <div className="gt-agent-head"><span className="gt-agent-icon" aria-hidden="true">{config.icon}</span><h3>{config.role}<small>{profile?.name ?? config.id}</small></h3><span className="gt-chip">{state.chip}</span></div>
+            <p title={state.text}>{state.text}</p><div className="gt-agent-foot"><span>{config.id} · {team.source === 'MOCK' ? '名册 MOCK' : '名册 API'}</span><span>{state.scope}</span></div>
+          </article>;
+        })}</div>
+      </section>
+
+      <div className="gt-desk-main">
+        <section className="gt-panel gt-funnel" data-agent-anchor="signals" aria-labelledby="gt-funnel-title">
+          <div className="gt-panel-head"><h2 id="gt-funnel-title">BOT DESK <span>SCAN → PRICE → RANK → KILL → EXEC → LOG</span></h2><span>checked <b>{risk.checked}</b></span></div>
+          <div className="gt-scan-row"><span className="gt-eyebrow">OBSERVING</span>{scanSymbols.length ? scanSymbols.map(symbol => <span className="gt-symbol" key={symbol}>{symbol}<i className="gt-live-dot" /></span>) : <span className="gt-muted">NO FRESH FEED · 等待源行情</span>}{primary.status === 'demo' && <span className="gt-badge">MOCK FEED</span>}</div>
+          <div className="gt-funnel-body">
+            <div className="gt-node gt-kill" data-agent-anchor="risk"><div className="gt-node-orbit"><span aria-hidden="true">△</span></div><strong>SKEPTIC</strong><span>{riskBlocked ? 'GATE CLOSED' : 'AWAIT CHECK'}</span><b>{risk.killed} KILLED</b></div>
+            <div className="gt-flow"><div className="gt-price-input">XAUUSD <strong>{fmt(price)}</strong><small>{dual.primarySource.toUpperCase()} · {primary.stale ? 'STALE' : primary.status.toUpperCase()}</small></div><div className="gt-flow-line"><i /><i /><i /><i /><i /><i /><i /></div><p>pass → size → enter</p><svg viewBox="0 0 240 74" aria-hidden="true" className="gt-dot-funnel">{funnelDots.map((d, i) => <rect key={i} x={d.x} y={d.y} width="4" height="4" rx=".5" fill={d.row < 2 ? '#48dfb5' : d.row < 4 ? '#a78bfa' : '#ff5289'} opacity={crew.running.length ? .65 : .24} />)}</svg><div className="gt-flow-counts"><span>{passCount} pass</span><span>{trade ? `${fmt(trade.lot)} lot` : '— size'}</span><span>{paper.positions.length} open</span></div></div>
+            <div className="gt-node gt-exec" data-agent-anchor="positions"><div className="gt-node-orbit"><span aria-hidden="true">↗</span></div><strong>EXECUTOR</strong><span>{paper.positions.length ? 'LIVE · PAPER' : 'FLAT'}</span><b>{paper.positions.length} OPEN</b></div>
+          </div>
+          <div className="gt-funnel-stats"><div><span>▤ LOGGER</span><strong>line #{crew.log.length}</strong><small>保留最近 200 任务</small></div><div><span>◇ RISK · EXPOSURE / EQ</span><strong>{fmt(used.notionalPct)}<em>%</em></strong><small>notional · stops {fmt(used.stopRiskPct)}% eq</small></div><div><span>• EQUITY · TODAY</span><strong className={dayPnl !== null && dayPnl < 0 ? 'gt-down' : 'gt-up'}>{signed(dayPnl)}</strong><small>{signed(dayPnl === null ? null : dayPnl / paper.dayStartEquity * 100, '%')} · USD{dayPnl === null ? ' · WAIT DAY ROLL' : ''}</small></div></div>
+          <p className="gt-panel-note">UTC TODAY · checked / pass＝入场风控核验次数（含复核）；KILLED＝去重否决信号数。点阵为流程示意。</p>
+        </section>
+
+        <div className="gt-trade-grid">
+          <section className="gt-panel gt-trade" data-agent-anchor="positions" aria-labelledby="gt-trade-title"><div className="gt-panel-head"><h2 id="gt-trade-title">TRADE <span>ENTRY vs EXIT</span></h2><span className="gt-up">{trade ? tradeClosed ? 'LAST CLOSED' : 'OPEN · PAPER' : 'FLAT'}</span></div>
+            {trade ? <><div className="gt-trade-symbol"><strong>{trade.symbol}</strong><span className={`gt-badge ${trade.action === 'buy' ? 'gt-up' : 'gt-down'}`}>{trade.action === 'buy' ? 'LONG' : 'SHORT'}</span><b className={trade.profit < 0 ? 'gt-down' : 'gt-up'}>{signed(trade.profit)} USD</b></div>
+              <dl className="gt-trade-data"><dt>entry</dt><dd>{fmt(trade.entry_price)}</dd><dt>exit</dt><dd>{tradeClosed ? fmt(closed.exit_price) : 'open'}</dd><dt>lot</dt><dd>{fmt(trade.lot)} lots</dd><dt>size</dt><dd>{fmt(notionalPct(trade))}% notional / entry eq</dd><dt>hard SL / TP</dt><dd>{fmt(trade.sl)} / {fmt(trade.tp)}</dd><dt>strategy</dt><dd>{trade.strategyKey}</dd><dt>reason</dt><dd>{trade.entryReason}</dd><dt>exit reason</dt><dd>{tradeClosed ? closed.exitReason : '—'}</dd></dl></> : <div className="gt-empty"><span>⌁</span><strong>WAITING FOR A FILL</strong><p>尚无本地 PAPER 交易。收到通过风控的信号后显示真实回执。</p></div>}
+          </section>
+          <div className="gt-results-column">
+            <section className="gt-panel gt-result" aria-labelledby="gt-result-title"><div className="gt-panel-head"><h2 id="gt-result-title">RESULT</h2><span>PAPER MOCK</span></div><dl><dt>START</dt><dd>${fmt(paper.initialBalance)}</dd><dt>NOW</dt><dd>${fmt(paper.account.balance)}</dd><dt>EQUITY</dt><dd>${fmt(paper.account.equity)}</dd></dl><div className="gt-result-record"><span><b className="gt-up">{paper.wins} W</b> / <b className="gt-down">{paper.losses} L</b></span><span>{allTrades ? `${fmt(paper.wins / allTrades * 100, 1)}%` : '—'} win rate</span></div></section>
+            <section className="gt-panel gt-chart" aria-labelledby="gt-chart-title"><div className="gt-panel-head"><h2 id="gt-chart-title">XAUUSD <span>{dual.primarySource.toUpperCase()}</span></h2><span className={sampleChange !== null && sampleChange < 0 ? 'gt-down' : 'gt-up'}>{signed(sampleChange, '%')}</span></div>
+              <svg viewBox="0 0 400 100" role="img" aria-label={`XAUUSD 当前来源 ${points.length} 个采样点；首个采样以来变化 ${signed(sampleChange, '%')}`}><path d="M8 24H392 M8 55H392 M8 88H392" stroke="#222735" fill="none" strokeDasharray="2 5" />{points.length > 0 && <polyline points={path} stroke={sampleChange !== null && sampleChange < 0 ? '#ff5289' : '#43d9ff'} strokeWidth="2" fill="none" vectorEffect="non-scaling-stroke" />}{points.length < 2 && <text x="200" y="51" textAnchor="middle" fill="#8b95aa" fontSize="12">等待连续源报价</text>}</svg><div className="gt-chart-note"><span>{primary.status === 'demo' ? 'MOCK · ' : ''}{points.length} TICKS · SINCE FIRST SAMPLE</span><span>24H — 未提供</span></div>
+            </section>
+          </div>
+        </div>
+
+        <section className="gt-network" aria-label="行情网络状态"><strong><i className={!dual.spot.stale && dual.spot.status === 'live' ? 'gt-live-dot' : ''} />NETWORK</strong><span>SPOT <b>{fmt(dual.spot.price)}</b> <small>{dual.spot.status.toUpperCase()}{dual.spot.stale ? ' / STALE' : ''}</small></span><span>SPREAD <b>{fmt(dual.broker.spread)} USD</b></span><span>SESSION <b>{sessionName}</b></span><span className={primary.stale ? 'gt-down' : 'gt-up'}>{primary.status.toUpperCase()} {primary.stale ? 'STALE' : 'FEED'} · {time(now)} UTC</span></section>
+
+        <section className="gt-panel gt-log-panel" data-agent-anchor="log" aria-labelledby="gt-log-title"><div className="gt-panel-head"><h2 id="gt-log-title">LOG <span>WORK ENGINE + PAPER TRADER + SIGNAL BUS</span></h2><span>{rows.length} LINES</span><button type="button" className="gt-follow" onClick={() => { following.current = true; setFollow(true); if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }}>{follow ? '↓ FOLLOWING' : '↓ LATEST'}</button></div>
+          <div className="gt-log" role="log" aria-label="任务与 PAPER 交易日志，最新在底部" aria-live="off" ref={logRef} onScroll={() => { const el = logRef.current; if (el) { following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; setFollow(following.current); } }}>
+            {!rows.length && <div className="gt-log-empty"><span>等待本地任务结果 / PAPER 交易事件…</span><small>事件不会通过演示计时器伪造</small></div>}
+            {rows.map(row => <div key={row.id} className={`gt-log-row gt-log-${row.tag.toLowerCase()}`}><time dateTime={new Date(row.ts).toISOString()}>{time(row.ts)}</time><span className="gt-log-tag">{row.tag}</span><strong>{row.symbol}</strong><span className="gt-log-reason">{row.reason}{row.tag === 'VETO' || row.tag === 'FILTERED' ? <em> · not traded</em> : null}</span><span className="gt-log-size">{row.lot !== undefined ? `${fmt(row.lot)} lot · ${fmt(row.sizePct)}% eq*` : ''}</span>{row.pnl !== undefined && <b className={row.pnl < 0 ? 'gt-down' : 'gt-up'}>{signed(row.pnl)}</b>}</div>)}
+          </div><div className="gt-log-foot"><span>UTC · LOCAL OBSERVATIONS / PAPER MOCK · *notional ÷ entry equity</span><span>最新在底部 · bounded 300 lines</span></div>
+        </section>
       </div>
     </div>
-    <DualPrice spotAnchor="chart" />
-    <LivePricePanel />
-    {hasMock && <p className="nd-provenance" role="status">MOCK / 部分服务使用演示回退，各区与条目标明来源；演示活动不代表真实任务或交易。</p>}
-    {error && <p className="nd-error" role="alert">{error}</p>}
-    <div className="nd-workspace">
-      <section className="nd-panel nd-log-panel" aria-labelledby="nd-log-title">
-        <div className="nd-panel-head"><h2 id="nd-log-title">团队频道</h2><span className="nd-label">{logs.length} EVENTS</span></div>
-        <div className="nd-log nd-mono" ref={logRef} role="log" aria-label="团队消息与活动，最新在底部" aria-live="off"
-          onScroll={() => { const el = logRef.current; if (el) followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }}>
-          {!logs.length && <p className="nd-empty">{loading ? '连接团队频道…' : '频道安静，等待下一次汇报'}</p>}
-          {logs.map(row => <div className={`nd-log-row ${row.kind === 'alert' ? 'nd-log-alert' : ''}`} key={row.id}>
-            <div className="nd-log-meta"><time dateTime={row.ts}>{time(row.ts)}</time><button type="button" onClick={() => setSelected(row.key)}>{row.name}</button><Source source={row.source} /></div>
-            <p>{row.text}</p>
-          </div>)}
-        </div>
-        <div className="nd-panel-foot nd-label">MESSAGES + ACTIVITY / UTC / 最新在底部</div>
-      </section>
-      <section className="nd-panel nd-network-panel" data-agent-anchor="log" aria-labelledby="nd-network-title">
-        <div className="nd-panel-head"><div><span className="nd-label">AGENT ORCHESTRATION</span><h2 id="nd-network-title">协作神经网 <span className="nd-caption">/ GOLD INTELLIGENCE</span></h2></div><span className="nd-label">{agents.length} NODES</span></div>
-        <div className="nd-network-stage">{AgentNetwork ? <AgentNetwork motion={live && !error} agents={meshAgents} events={meshEvents} onSelect={setSelected} /> : <div className="nd-network-placeholder"><span aria-hidden="true">◎</span><p>网络图组件接入中</p><small className="nd-label">AGENT NETWORK / PENDING INTEGRATION</small></div>}</div>
-        <div className="nd-network-legend nd-label"><span><i className="nd-dot is-working" />工作中</span><span><i className="nd-dot is-idle" />待命</span><span><i className="nd-dot is-awaiting_approval" />待批复</span><span><i className="nd-dot is-abstain" />弃权</span></div>
-      </section>
-      <section className="nd-panel nd-roster-panel" aria-labelledby="nd-roster-title">
-        <div className="nd-panel-head"><h2 id="nd-roster-title">智能体名册</h2><span className="nd-label">{agents.filter(a => a.status === 'working').length} ACTIVE</span></div>
-        <div className="nd-roster">{!agents.length && <p className="nd-empty">{loading ? '读取名册…' : '暂无已登记智能体'}</p>}
-          {agents.map(agent => <button type="button" className={`nd-agent ${selected === agent.key ? 'is-selected' : ''}`} key={agent.key} onClick={() => setSelected(agent.key)} aria-pressed={selected === agent.key} title={agent.role}>
-            <span className={`nd-dot is-${agent.status}`} aria-hidden="true" /><span className="nd-agent-name">{agent.name}<small>{agent.role}</small></span>
-            <span className="nd-agent-state nd-mono">{agent.label}<Source source={agent.source} /></span>
-          </button>)}
-        </div><div className="nd-panel-foot nd-label">SELECT AN AGENT / 查看最近输出</div>
-      </section>
-    </div>
-    <section className="nd-detail" aria-label="选中智能体的最近输出" aria-live="polite">
-      <span className="nd-label">LAST OUTPUT</span><strong>{chosen?.name || '选择智能体'}</strong><Source source={chosen?.source} />
-      <p>{lastOutput || (chosen ? '该智能体暂无输出，等待下一次汇报。' : '点击网络节点或右侧名册，查看智能体最近一次输出。')}</p>
-    </section>
-    <div className="nd-bottom">
-      <section className="nd-panel" data-agent-anchor="positions" aria-labelledby="nd-equity-title">
-        <div className="nd-panel-head"><h2 id="nd-equity-title">净值 <span className="nd-caption">/ PAPER EQUITY</span></h2><Source source={session?.source} /></div>
-        <div className="nd-curve">{EquityCurve ? <EquityCurve points={session?.points || []} height={140} live={live && !error} /> : <MiniCurve points={session?.points || []} />}</div>
-        <div className="nd-panel-foot nd-label">本页采样 · 最多180点 · {session?.points.length || 0} POINTS · 不含历史回填</div>
-      </section>
-      <section className="nd-panel" aria-labelledby="nd-block-title">
-        <div className="nd-panel-head"><h2 id="nd-block-title">风控拦截原因</h2><span className="nd-label">LAST 100 DECISIONS</span></div>
-        <div className="nd-bars">{!blocks.length && <p className="nd-empty">{snapshot ? '当前决策窗口暂无拦截' : '等待决策流水…'}</p>}
-          {blocks.map((b, index) => <div className="nd-bar-row" key={`${b.source}:${b.stage}:${b.reason}`} title={b.reason}>
-            <div className="nd-bar-label"><span>{b.stage} / {b.reason}</span><Source source={b.source} /><strong className="nd-mono"><TweenNumber value={b.count} active={live} /></strong></div>
-            <div className="nd-bar-track"><span className="ld-fill" style={{ width: '100%', transform: `scaleX(${b.count / maxBlocks})`, background: COLORS[index % COLORS.length] }} /></div>
-          </div>)}
-        </div><div className="nd-panel-foot nd-label">按阶段 / 原因聚合 · 含新闻与AI确认门</div>
-      </section>
-      <section className="nd-panel nd-queue-panel" aria-labelledby="nd-queue-title">
-        <div className="nd-panel-head"><h2 id="nd-queue-title">待确认队列</h2><strong className="nd-queue-count nd-mono">{snapshot ? <TweenNumber value={approvals.length} active={live} /> : '—'}</strong></div>
-        <div className="nd-queue">{!approvals.length && <p className="nd-empty">{snapshot ? '队列已清空，无待确认事项' : '读取待确认事项…'}</p>}
-          {approvals.map(item => <article className="nd-approval" key={item.id}>
-            <div className="nd-approval-head"><span className="nd-label">{item.owner}</span><Source source={item.source} /></div><h3>{item.title}</h3><p>{item.text}</p>
-          </article>)}
-        </div><div className="nd-panel-foot nd-label">只读监控 · 请在原交易 / 团队页面核验与处理</div>
-      </section>
-    </div>
-    <footer className="nd-footer nd-mono"><span>{snapshot ? `SYNC ${time(snapshot.at)} UTC` : 'AWAITING SERVICES'}{error ? ' · STALE' : ''} · {live ? '5s POLLING' : 'PAUSED'}</span>
-      <span>扫描K线＝本页观察轮次 · 议会＝最近100条流水 · PAPER PnL＝本页净值变化</span>
-      <span>{snapshot?.auto.source === 'api' ? `执行器 ${snapshot.auto.executor.toUpperCase()} / ${snapshot.auto.halted ? '已熔断' : snapshot.auto.running ? '运行中' : '已停止'}` : '执行器状态未核实'} / READ ONLY</span></footer>
+    <footer className="gt-footer"><span>GOLD TERMINAL / PAPER OBSERVATORY</span><span>行情观察 ≠ 下单授权 · 每单硬止损 · MAX {fmt(riskEngine.config.hardMaxLot)} LOT</span><span>{day} · {visible ? 'FOREGROUND' : 'HIDDEN / MOTION PAUSED'}</span></footer>
   </main>;
 }

@@ -12,6 +12,7 @@ import './theme-gold.css';
 import './theme-future.css';
 import './theme-nightdesk.css';
 import './theme-mobile.css';
+import './pages/nightdesk-terminal.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';

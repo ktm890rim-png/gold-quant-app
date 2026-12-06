@@ -21,7 +21,10 @@
  * 绝不冒充真实成交。
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useDualQuotes } from '../components/DualPrice';
+import { getPrimaryPrice, getQuotes, subscribe } from '../services/quotes';
+import './manual-trade-terminal.css';
 import {
   approvePending,
   closeAllPositions,
@@ -56,28 +59,13 @@ const MODE_DEFS: Array<{ key: TradingMode; label: string; desc: string }> = [
   { key: 'manual', label: '手动', desc: '自动下单已关闭，只有你在本页点买入/卖出才会开仓，策略只给信号参考。' },
 ];
 
-const cardStyle: React.CSSProperties = {
-  background: '#111827',
-  border: '1px solid #1f2937',
-  borderRadius: 12,
-  padding: '14px 16px',
-};
-
-const labelStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: '#9ca3af',
-  textTransform: 'uppercase',
-  letterSpacing: 0.6,
-  marginBottom: 6,
-};
-
 const inputStyle: React.CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
-  background: '#0b1220',
-  border: '1px solid #374151',
-  borderRadius: 8,
-  color: '#f9fafb',
+  background: '#05060a',
+  border: '1px solid #303042',
+  borderRadius: 3,
+  color: '#e7e6ee',
   fontSize: 15,
   padding: '9px 10px',
   fontVariantNumeric: 'tabular-nums',
@@ -103,8 +91,8 @@ function fmtMoney(v: number, currency = ''): string {
 }
 
 function pnlColor(v: number): string {
-  if (v > 0) return '#16a34a';
-  if (v < 0) return '#dc2626';
+  if (v > 0) return '#51efba';
+  if (v < 0) return '#ff5289';
   return '#6b7280';
 }
 
@@ -124,6 +112,10 @@ interface Banner {
 // ---------------------------------------------------------------------------
 
 export default function ManualTrade(): JSX.Element {
+  const dual = useDualQuotes();
+  const quotes = useSyncExternalStore(subscribe, getQuotes, getQuotes);
+  const [side, setSide] = useState<'buy' | 'sell'>('buy');
+
   // 模式
   const [mode, setModeState] = useState<TradingMode>('semi');
   const [modeNote, setModeNote] = useState<string | null>(null);
@@ -412,492 +404,114 @@ export default function ManualTrade(): JSX.Element {
     return `未连接${gateway.last_error ? `：${gateway.last_error}` : '（到「设置风控」页用 MT5 登录面板登录）'}`;
   })();
 
+  // Read-only presentation from the shared quote services; never used for execution.
+  const quote = quotes.find(q => q.symbol === symbol);
+  const marketPrice = symbol === 'XAUUSD' ? getPrimaryPrice(dual) : quote?.mid ?? null;
+  const feed = symbol === 'XAUUSD' ? dual[dual.primarySource] : null;
+  const feedLabel = feed ? `${feed.status === 'demo' ? 'MOCK · 演示' : feed.status.toUpperCase()}${feed.stale ? ' / STALE' : ''}`
+    : quote ? quote.source === 'reference' ? 'MOCK · UNDATED' : quote.stale ? 'STALE' : 'LIVE' : 'NO FEED';
+  const spread = symbol === 'XAUUSD' ? dual.broker.spread : quote?.source === 'live' ? quote.ask - quote.bid : null;
+  const date = new Date(nowMs), hour = date.getUTCHours(), day = date.getUTCDay();
+  const session = day === 0 || day === 6 ? 'WEEKEND' : hour < 7 ? 'ASIA' : hour < 13 ? 'LONDON' : hour < 17 ? 'LONDON / NY' : hour < 22 ? 'NEW YORK' : 'ROLLOVER';
+  const displayTime = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toISOString().slice(11, 19) : '—';
+  // Gold uses the same indicative 100 oz/lot convention as the chart terminal.
+  // Other symbols lack contract metadata here, so do not fabricate a cash amount.
+  const riskReadout = (target: number | null) => symbol === 'XAUUSD' && marketPrice !== null && target !== null && lot !== null && lot > 0
+    ? `≈ ${fmtMoney((target - marketPrice) * (side === 'buy' ? 1 : -1) * lot * 100, 'USD')}` : '—';
+  const stateRows = [
+    ...pending.map(p => ({ id: `pending-${p.id}`, ts: p.created_at, tag: 'PENDING', symbol: p.symbol, text: `${p.action.toUpperCase()} · ${p.strategy_name ?? p.strategy} · ${p.lot.toFixed(2)} LOT`, mock: p.source === 'MOCK' })),
+    ...positions.map(p => ({ id: `position-${p.ticket}`, ts: p.open_time, tag: 'POSITION', symbol: p.symbol, text: `#${p.ticket} · ${p.action.toUpperCase()} · ${p.lot.toFixed(2)} LOT`, mock: p.source === 'MOCK' })),
+  ].sort((a, b) => (Date.parse(a.ts) || 0) - (Date.parse(b.ts) || 0)).slice(banner ? -7 : -8);
+
   return (
-    <div style={{ padding: 20, fontFamily: 'system-ui, -apple-system, sans-serif', color: '#e5e7eb' }}>
-      {/* 标题行 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h1 style={{ fontSize: 24, margin: 0, color: '#f9fafb' }}>手动交易台</h1>
-        {usingMock && (
-          <span
-            style={{
-              background: '#f59e0b',
-              color: '#111827',
-              fontWeight: 800,
-              fontSize: 12,
-              padding: '3px 10px',
-              borderRadius: 999,
-              letterSpacing: 1,
-            }}
-            title="后端不可达，当前为 services 层 MOCK 演示数据与演示回执，不是真实账户/成交"
-          >
-            MOCK 演示数据
-          </span>
-        )}
-        <span
-          style={{
-            background: '#1e3a5f',
-            color: '#93c5fd',
-            fontSize: 12,
-            fontWeight: 700,
-            padding: '3px 10px',
-            borderRadius: 999,
-          }}
-        >
-          当前模式：{activeModeDef?.label}
-        </span>
+    <main className="trade-terminal" aria-label="手动交易台">
+      <header className="td-header">
+        <div><span className="td-eyebrow">GOLD TERMINAL / EXECUTION DESK</span><h1>手动交易台 <small>TRADE DESK</small></h1></div>
+        <div className="td-header-chips">
+          {usingMock && <span className="td-chip td-mock" title="后端不可达，当前为 services 层 MOCK 演示数据与演示回执，不是真实账户/成交">MOCK 演示数据</span>}
+          <span className="td-chip">当前模式：{activeModeDef?.label}</span>
+        </div>
+      </header>
+      <div className="td-market" aria-label="交易台行情">
+        <strong>{symbol}</strong><b className="td-price">{fmtPrice(marketPrice, symbol)}</b><span className="td-chip">{feedLabel}</span>
+        <span>SPREAD <b>{fmtPrice(spread, symbol)}</b></span><span>SESSION <b>{session}</b></span><time>{date.toISOString().slice(11, 19)} UTC</time>
+      </div>
+      {loadError && <div className="td-notice td-error">数据加载异常：{loadError}</div>}
+      {banner && <div role={banner.kind === 'error' ? 'alert' : undefined} className={`td-notice td-${banner.kind}`}>
+        {banner.kind === 'mock' ? 'MOCK 演示回执 · ' : ''}{banner.text}
+      </div>}
+
+      <section className="td-panel td-mode">
+        <div className="td-panel-head"><h2>交易模式 <span>TRADING MODE</span></h2><span>MAX 0.03 LOT / HARD SL</span></div>
+        <div className="td-mode-options">{MODE_DEFS.map(d => <button key={d.key} type="button" disabled={modeBusy} aria-pressed={d.key === mode} onClick={() => void handleModeChange(d.key)}>
+          {d.label} <small>{d.key.toUpperCase()}</small>
+        </button>)}</div>
+        <p>{activeModeDef?.desc}</p>{modeNote && <p className="td-muted">{modeNote}</p>}
+      </section>
+
+      <div className="td-accounts">
+        <section className="td-panel">
+          <div className="td-panel-head"><h2>内置模拟盘 <span>Paper（不连 MT5 也能全功能跑）</span></h2></div>
+          {paper ? <div className="td-account-body"><dl className="td-account-numbers">
+            <div><dt>余额</dt><dd>{fmtMoney(paper.balance, paper.currency)}</dd></div>
+            <div><dt>净值</dt><dd>{fmtMoney(paper.equity, paper.currency)}</dd></div>
+            <div><dt>可用保证金</dt><dd>{fmtMoney(paper.free_margin, paper.currency)}</dd></div>
+            <div><dt>已实现盈亏</dt><dd style={{ color: pnlColor(paper.realized_pnl) }}>{fmtMoney(paper.realized_pnl, paper.currency)}</dd></div>
+          </dl><button type="button" className={resetStep === 1 ? 'td-danger' : ''} disabled={resetBusy} onClick={() => void handleReset()}>
+            {resetBusy ? '重置中…' : resetStep === 1 ? '⚠ 再次点击确认重置（清仓+余额归零重开）' : '重置模拟盘'}
+          </button>{resetStep === 1 && <span className="td-down"> 3 秒内再次点击生效</span>}</div> : <p className="td-empty">加载中…</p>}
+        </section>
+        <section className="td-panel">
+          <div className="td-panel-head"><h2>MT5 账户 <span>GATEWAY</span></h2><span className={`td-chip ${gateway?.connected ? 'td-buy' : ''}`}>{gateway?.connected ? 'CONNECTED' : 'OFFLINE'}</span></div>
+          <div className="td-account-body"><p>{gatewayText}</p><p className="td-muted">手动单走当前账户来源：网关已登录时可对接 MT5 账户，未登录时在内置模拟盘成交（仍过同一套风控）。</p></div>
+        </section>
       </div>
 
-      {loadError && (
-        <div
-          style={{
-            marginTop: 12,
-            background: '#451a1a',
-            border: '1px solid #7f1d1d',
-            color: '#fca5a5',
-            borderRadius: 8,
-            padding: '10px 14px',
-            fontSize: 13,
-          }}
-        >
-          数据加载异常：{loadError}
-        </div>
-      )}
+      <div className="td-workspace">
+        <section className="td-panel td-order">
+          <div className="td-panel-head"><h2>手动下单 <span>ORDER TICKET</span></h2><span>01 / EXECUTE</span></div>
+          <div className="td-order-body">
+            <div className="td-side-toggle" aria-label="下单方向">{(['buy', 'sell'] as const).map(action => <button key={action} type="button" className={`td-side td-${action}`} aria-pressed={side === action} onClick={() => setSide(action)}>{action === 'buy' ? '买入 BUY' : '卖出 SELL'}</button>)}</div>
+            <div className="td-fields">
+              <label className="td-wide">品种 Symbol<select value={symbol} onChange={e => setSymbol(e.target.value)}>{SYMBOLS.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
+              <div className="td-wide"><label htmlFor="td-lot">手数 Lot（默认 0.01）</label><div className="td-stepper">
+                <button type="button" aria-label="减少手数" disabled={lot == null || lot <= 0.01} onClick={() => setLotStr(Math.max(0.01, (lot ?? 0.01) - 0.01).toFixed(2))}>−</button>
+                <input id="td-lot" type="number" step="0.01" min="0.01" value={lotStr} aria-invalid={lotInvalid || lotOverCap} onChange={e => setLotStr(e.target.value)} />
+                <button type="button" aria-label="增加手数" disabled={lot == null || lot >= HARD_MAX_LOT} onClick={() => setLotStr(Math.min(HARD_MAX_LOT, (lot ?? 0.01) + 0.01).toFixed(2))}>+</button>
+              </div></div>
+              <label>止损价 SL（必填）<input type="number" step="0.01" placeholder="如 2643.35" value={slStr} onChange={e => setSlStr(e.target.value)} /><small className="td-down">SL P&amp;L {riskReadout(slPrice)}</small></label>
+              <label>止盈价 TP（可选）<input type="number" step="0.01" placeholder="不设止盈可留空" value={tpStr} onChange={e => setTpStr(e.target.value)} /><small className="td-up">TP P&amp;L {riskReadout(tpPrice)}</small></label>
+            </div>
+            <p className="td-muted td-risk-note">金额仅为估算 · XAUUSD 100 oz / lot · 不含费用{feedLabel.includes('MOCK') ? ' · MOCK' : ''}；其他品种未提供合约规格。</p>
+            {lotOverCap && <p className="td-validation">⚠ 手数 {lot?.toFixed(2)} 超过硬上限 {HARD_MAX_LOT.toFixed(2)} 手，系统会直接拒绝这笔订单。</p>}
+            {lotInvalid && !lotOverCap && <p className="td-validation">手数无效：必须大于 0。</p>}
+            {slPrice == null && <p className="td-validation">未填止损价：无止损的单系统会直接拒绝（铁律），先填 SL 才能下单。</p>}
+            <p className="td-muted">按 ATR 设止损：止损距离 ≈ ATR(14) × 1.5 —— 做多 SL = 现价 − 距离，做空 SL = 现价 + 距离；ATR 当前读数可在「图表」页的指标工作室查看后填入。</p>
+            <button type="button" className={`td-execute td-${side}`} disabled={orderBusy != null || orderInvalid} onClick={() => void handleOrder(side)}>{orderBusy ? '下单中…' : `EXECUTE / ${side === 'buy' ? '买入 BUY' : '卖出 SELL'}`}</button>
+            <p className="td-rule">⚠ 铁律：手动单同样必须带止损 —— 无止损的单系统会直接拒绝；单笔手数硬上限 0.03 手；点差过大、触发日亏损熔断时手动单同样会被风控拦下。</p>
+          </div>
+        </section>
 
-      {banner && (
-        <div
-          role={banner.kind === 'error' ? 'alert' : undefined}
-          style={{
-            marginTop: 12,
-            borderRadius: 8,
-            padding: '10px 14px',
-            fontSize: 14,
-            fontWeight: 600,
-            background: banner.kind === 'error' ? '#451a1a' : banner.kind === 'mock' ? '#45300a' : '#052e16',
-            border: `1px solid ${banner.kind === 'error' ? '#7f1d1d' : banner.kind === 'mock' ? '#92400e' : '#166534'}`,
-            color: banner.kind === 'error' ? '#fca5a5' : banner.kind === 'mock' ? '#fcd34d' : '#86efac',
-          }}
-        >
-          {banner.kind === 'mock' ? 'MOCK 演示回执 · ' : ''}
-          {banner.text}
-        </div>
-      )}
-
-      {/* 模式切换 */}
-      <div style={{ ...cardStyle, marginTop: 16 }}>
-        <div style={labelStyle}>交易模式 Trading Mode</div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {MODE_DEFS.map((d) => {
-            const active = d.key === mode;
-            return (
-              <button
-                key={d.key}
-                type="button"
-                disabled={modeBusy}
-                onClick={() => void handleModeChange(d.key)}
-                style={{
-                  flex: '1 1 110px',
-                  padding: '12px 10px',
-                  fontSize: 16,
-                  fontWeight: 800,
-                  borderRadius: 10,
-                  cursor: modeBusy ? 'wait' : 'pointer',
-                  border: active ? '2px solid #f0b90b' : '2px solid #374151',
-                  background: active ? '#3a2f0a' : '#0b1220',
-                  color: active ? '#f0b90b' : '#d1d5db',
-                }}
-              >
-                {d.label}
-                <span style={{ display: 'block', fontSize: 11, fontWeight: 400, color: '#9ca3af', marginTop: 2 }}>
-                  {d.key.toUpperCase()}
-                </span>
-              </button>
-            );
+        <section className="td-panel td-queue">
+          <div className="td-panel-head"><h2>待确认信号 <span>PENDING（半自动）</span></h2><span className={`td-chip ${mode === 'semi' ? 'td-buy' : ''}`}>{mode === 'semi' ? '生效中' : '仅半自动模式生效'}</span><span>每 {POLL_MS / 1000}s 刷新</span></div>
+          <div className="td-queue-labels"><span>UTC / SYMBOL / SIDE</span><span>STRATEGY / CONFIDENCE / ACTION</span></div>
+          {!pending.length ? <p className="td-empty">暂无待确认信号。半自动模式下，策略在新 K 线闭合出信号后会先进入这里，等你确认。</p> : pending.map(p => {
+            const expiresMs = Date.parse(p.expires_at);
+            const secsLeft = Number.isFinite(expiresMs) ? Math.max(0, Math.round((expiresMs - nowMs) / 1000)) : null;
+            const busy = pendingBusy === p.id;
+            return <article className="td-queue-row" key={p.id}>
+              <div className="td-queue-main"><time>{displayTime(p.created_at)}</time><strong>{p.symbol}</strong><span className={`td-chip td-${p.action}`}>{p.action === 'buy' ? '做多 BUY' : '做空 SELL'}</span><strong>{p.strategy_name ?? p.strategy}</strong><span className="td-muted">#{p.magic || '—'}</span><b className="td-confidence">{Math.round(p.confidence * 100)}%</b><span className={secsLeft != null && secsLeft <= 10 ? 'td-down' : 'td-warn'}>{secsLeft != null ? `剩余 ${secsLeft}s` : ''}</span></div>
+              <div className="td-queue-detail"><span>入场 {fmtPrice(p.entry_price, p.symbol)}</span><span>止损 <b className="td-down">{fmtPrice(p.sl_price, p.symbol)}</b></span><span>止盈 <b className="td-up">{fmtPrice(p.tp_price, p.symbol)}</b></span><span>手数 {p.lot.toFixed(2)}</span></div>
+              {p.reason && <p className="td-muted">{p.reason}</p>}
+              <div className="td-queue-actions">{p.source === 'MOCK' && <span className="td-mock">MOCK 演示信号</span>}<button type="button" className="td-approve" disabled={busy || pendingBusy != null} onClick={() => void handlePending(p, true)}>{busy ? '处理中…' : '同意开仓'}</button><button type="button" className="td-danger" disabled={busy || pendingBusy != null} onClick={() => void handlePending(p, false)}>拒绝</button></div>
+            </article>;
           })}
-        </div>
-        <div style={{ fontSize: 13, color: '#d1d5db', marginTop: 10 }}>{activeModeDef?.desc}</div>
-        {modeNote && <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 4 }}>{modeNote}</div>}
+        </section>
       </div>
-
-      {/* 账户来源卡 */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-        <div style={{ ...cardStyle, flex: '1 1 300px' }}>
-          <div style={labelStyle}>内置模拟盘 Paper（不连 MT5 也能全功能跑）</div>
-          {paper ? (
-            <>
-              <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontVariantNumeric: 'tabular-nums' }}>
-                <div>
-                  <div style={{ fontSize: 12, color: '#9ca3af' }}>余额</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#f9fafb' }}>
-                    {fmtMoney(paper.balance, paper.currency)}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 12, color: '#9ca3af' }}>净值</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#f9fafb' }}>
-                    {fmtMoney(paper.equity, paper.currency)}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 12, color: '#9ca3af' }}>可用保证金</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: '#d1d5db', paddingTop: 3 }}>
-                    {fmtMoney(paper.free_margin, paper.currency)}
-                  </div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 12, color: '#9ca3af' }}>已实现盈亏</div>
-                  <div style={{ fontSize: 16, fontWeight: 600, color: pnlColor(paper.realized_pnl), paddingTop: 3 }}>
-                    {fmtMoney(paper.realized_pnl, paper.currency)}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={resetBusy}
-                onClick={() => void handleReset()}
-                style={{
-                  marginTop: 10,
-                  padding: '8px 14px',
-                  fontSize: 13,
-                  fontWeight: 700,
-                  borderRadius: 8,
-                  cursor: resetBusy ? 'wait' : 'pointer',
-                  border: resetStep === 1 ? '2px solid #fca5a5' : '1px solid #4b5563',
-                  background: resetStep === 1 ? '#991b1b' : '#1f2937',
-                  color: '#f9fafb',
-                }}
-              >
-                {resetBusy ? '重置中…' : resetStep === 1 ? '⚠ 再次点击确认重置（清仓+余额归零重开）' : '重置模拟盘'}
-              </button>
-              {resetStep === 1 && (
-                <span style={{ fontSize: 12, color: '#fca5a5', marginLeft: 8 }}>3 秒内再次点击生效</span>
-              )}
-            </>
-          ) : (
-            <div style={{ color: '#9ca3af', fontSize: 14 }}>加载中…</div>
-          )}
-        </div>
-
-        <div style={{ ...cardStyle, flex: '1 1 300px' }}>
-          <div style={labelStyle}>MT5 账户 Gateway</div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <span
-              aria-hidden="true"
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: '50%',
-                marginTop: 5,
-                flexShrink: 0,
-                background: gateway?.connected ? '#4ade80' : '#6b7280',
-                boxShadow: gateway?.connected ? '0 0 8px #4ade80' : 'none',
-              }}
-            />
-            <div style={{ fontSize: 14, color: '#d1d5db', lineHeight: 1.6 }}>{gatewayText}</div>
-          </div>
-          <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 8 }}>
-            手动单走当前账户来源：网关已登录时可对接 MT5 账户，未登录时在内置模拟盘成交（仍过同一套风控）。
-          </div>
-        </div>
-      </div>
-
-      {/* 下单票 + 待确认 并排 */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 12, alignItems: 'flex-start' }}>
-        {/* 下单票 */}
-        <div style={{ ...cardStyle, flex: '1 1 320px' }}>
-          <div style={labelStyle}>手动下单 Order Ticket</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <label style={{ gridColumn: '1 / -1' }}>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>品种 Symbol</span>
-              <select value={symbol} onChange={(e) => setSymbol(e.target.value)} style={inputStyle}>
-                {SYMBOLS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>手数 Lot（默认 0.01）</span>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={lotStr}
-                onChange={(e) => setLotStr(e.target.value)}
-                style={{ ...inputStyle, borderColor: lotOverCap ? '#dc2626' : '#374151' }}
-              />
-            </label>
-            <label>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>止损价 SL（必填）</span>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="如 2643.35"
-                value={slStr}
-                onChange={(e) => setSlStr(e.target.value)}
-                style={{ ...inputStyle, borderColor: slPrice == null && slStr !== '' ? '#dc2626' : '#374151' }}
-              />
-            </label>
-            <label style={{ gridColumn: '1 / -1' }}>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>止盈价 TP（可选）</span>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="不设止盈可留空"
-                value={tpStr}
-                onChange={(e) => setTpStr(e.target.value)}
-                style={inputStyle}
-              />
-            </label>
-          </div>
-
-          {lotOverCap && (
-            <div style={{ fontSize: 13, color: '#f87171', fontWeight: 700, marginTop: 8 }}>
-              ⚠ 手数 {lot?.toFixed(2)} 超过硬上限 {HARD_MAX_LOT.toFixed(2)} 手，系统会直接拒绝这笔订单。
-            </div>
-          )}
-          {lotInvalid && !lotOverCap && (
-            <div style={{ fontSize: 13, color: '#f87171', marginTop: 8 }}>手数无效：必须大于 0。</div>
-          )}
-          {slPrice == null && (
-            <div style={{ fontSize: 13, color: '#f87171', marginTop: 8 }}>
-              未填止损价：无止损的单系统会直接拒绝（铁律），先填 SL 才能下单。
-            </div>
-          )}
-          <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 8, lineHeight: 1.6 }}>
-            按 ATR 设止损：止损距离 ≈ ATR(14) × 1.5 —— 做多 SL = 现价 − 距离，做空 SL = 现价 + 距离；
-            ATR 当前读数可在「图表」页的指标工作室查看后填入。
-          </div>
-
-          <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-            <button
-              type="button"
-              disabled={orderBusy != null || orderInvalid}
-              onClick={() => void handleOrder('buy')}
-              style={{
-                flex: 1,
-                padding: '16px 10px',
-                fontSize: 18,
-                fontWeight: 800,
-                letterSpacing: 1,
-                color: '#fff',
-                background: orderInvalid ? '#14532d' : '#16a34a',
-                opacity: orderInvalid ? 0.55 : 1,
-                border: 'none',
-                borderRadius: 10,
-                cursor: orderBusy != null || orderInvalid ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {orderBusy === 'buy' ? '下单中…' : '买入 BUY'}
-            </button>
-            <button
-              type="button"
-              disabled={orderBusy != null || orderInvalid}
-              onClick={() => void handleOrder('sell')}
-              style={{
-                flex: 1,
-                padding: '16px 10px',
-                fontSize: 18,
-                fontWeight: 800,
-                letterSpacing: 1,
-                color: '#fff',
-                background: orderInvalid ? '#7f1d1d' : '#dc2626',
-                opacity: orderInvalid ? 0.55 : 1,
-                border: 'none',
-                borderRadius: 10,
-                cursor: orderBusy != null || orderInvalid ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {orderBusy === 'sell' ? '下单中…' : '卖出 SELL'}
-            </button>
-          </div>
-
-          <div
-            style={{
-              marginTop: 12,
-              background: '#1c1408',
-              border: '1px solid #92400e',
-              color: '#fcd34d',
-              borderRadius: 8,
-              padding: '9px 12px',
-              fontSize: 13,
-              lineHeight: 1.6,
-            }}
-          >
-            ⚠ 铁律：手动单同样必须带止损 —— 无止损的单系统会直接拒绝；单笔手数硬上限 0.03 手；
-            点差过大、触发日亏损熔断时手动单同样会被风控拦下。
-          </div>
-        </div>
-
-        {/* 待确认信号（半自动） */}
-        <div style={{ ...cardStyle, flex: '1 1 340px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ ...labelStyle, marginBottom: 0 }}>待确认信号 Pending（半自动）</div>
-            <span
-              style={{
-                background: mode === 'semi' ? '#14532d' : '#374151',
-                color: mode === 'semi' ? '#4ade80' : '#d1d5db',
-                fontSize: 11,
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: 999,
-              }}
-            >
-              {mode === 'semi' ? '生效中' : '仅半自动模式生效'}
-            </span>
-            <span style={{ fontSize: 12, color: '#6b7280', marginLeft: 'auto' }}>每 {POLL_MS / 1000}s 刷新</span>
-          </div>
-
-          {pending.length === 0 ? (
-            <div style={{ color: '#9ca3af', fontSize: 14, marginTop: 12 }}>
-              暂无待确认信号。半自动模式下，策略在新 K 线闭合出信号后会先进入这里，等你确认。
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
-              {pending.map((p) => {
-                const expiresMs = Date.parse(p.expires_at);
-                const secsLeft = Number.isFinite(expiresMs)
-                  ? Math.max(0, Math.round((expiresMs - nowMs) / 1000))
-                  : null;
-                const busy = pendingBusy === p.id;
-                return (
-                  <div
-                    key={p.id}
-                    style={{
-                      border: '1px solid #374151',
-                      borderRadius: 10,
-                      padding: '10px 12px',
-                      background: '#0b1220',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <strong style={{ color: '#f9fafb', fontSize: 14 }}>
-                        {p.strategy_name ?? p.strategy}
-                      </strong>
-                      <span style={{ color: '#6b7280', fontSize: 12 }}>#{p.magic || '—'}</span>
-                      <span
-                        style={{
-                          fontWeight: 800,
-                          fontSize: 12,
-                          padding: '2px 8px',
-                          borderRadius: 999,
-                          background: p.action === 'buy' ? '#14532d' : '#7f1d1d',
-                          color: p.action === 'buy' ? '#4ade80' : '#f87171',
-                        }}
-                      >
-                        {p.action === 'buy' ? '做多 BUY' : '做空 SELL'}
-                      </span>
-                      <span style={{ color: '#d1d5db', fontSize: 13 }}>{p.symbol}</span>
-                      <span
-                        style={{
-                          marginLeft: 'auto',
-                          fontSize: 13,
-                          fontWeight: 700,
-                          fontVariantNumeric: 'tabular-nums',
-                          color: secsLeft != null && secsLeft <= 10 ? '#f87171' : '#f0b90b',
-                        }}
-                      >
-                        {secsLeft != null ? `剩余 ${secsLeft}s` : ''}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))',
-                        gap: 6,
-                        marginTop: 8,
-                        fontSize: 13,
-                        color: '#d1d5db',
-                        fontVariantNumeric: 'tabular-nums',
-                      }}
-                    >
-                      <div>入场 {fmtPrice(p.entry_price, p.symbol)}</div>
-                      <div>
-                        止损 <span style={{ color: '#f87171' }}>{fmtPrice(p.sl_price, p.symbol)}</span>
-                      </div>
-                      <div>
-                        止盈 <span style={{ color: '#4ade80' }}>{fmtPrice(p.tp_price, p.symbol)}</span>
-                      </div>
-                      <div>手数 {p.lot.toFixed(2)}</div>
-                    </div>
-
-                    <div style={{ marginTop: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#9ca3af' }}>
-                        <span>置信度</span>
-                        <span>{Math.round(p.confidence * 100)}%</span>
-                      </div>
-                      <div style={{ height: 6, background: '#1f2937', borderRadius: 999, marginTop: 3 }}>
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${Math.round(p.confidence * 100)}%`,
-                            background: 'linear-gradient(90deg, #b8860b, #f0b90b)',
-                            borderRadius: 999,
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {p.reason && (
-                      <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 8, lineHeight: 1.6 }}>{p.reason}</div>
-                    )}
-                    {p.source === 'MOCK' && (
-                      <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 4 }}>
-                        MOCK 演示信号
-                      </div>
-                    )}
-
-                    <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                      <button
-                        type="button"
-                        disabled={busy || pendingBusy != null}
-                        onClick={() => void handlePending(p, true)}
-                        style={{
-                          flex: 1,
-                          padding: '10px 8px',
-                          fontSize: 14,
-                          fontWeight: 800,
-                          color: '#fff',
-                          background: '#16a34a',
-                          border: 'none',
-                          borderRadius: 8,
-                          cursor: pendingBusy ? 'wait' : 'pointer',
-                        }}
-                      >
-                        {busy ? '处理中…' : '同意开仓'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy || pendingBusy != null}
-                        onClick={() => void handlePending(p, false)}
-                        style={{
-                          flex: 1,
-                          padding: '10px 8px',
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: '#fca5a5',
-                          background: 'transparent',
-                          border: '1px solid #7f1d1d',
-                          borderRadius: 8,
-                          cursor: pendingBusy ? 'wait' : 'pointer',
-                        }}
-                      >
-                        拒绝
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* 持仓表 */}
-      <div style={{ marginTop: 20 }}>
+      <section className="td-panel td-positions">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <h2 style={{ fontSize: 17, margin: 0, color: '#f9fafb' }}>持仓 Positions（{positions.length}）</h2>
+          <h2 style={{ fontSize: 17, margin: 0, color: '#e7e6ee' }}>持仓 Positions（{positions.length}）</h2>
           {positions.length > 0 && (
             <button
               type="button"
@@ -911,7 +525,7 @@ export default function ManualTrade(): JSX.Element {
                 color: '#fff',
                 background: closeAllStep === 1 ? '#991b1b' : '#b91c1c',
                 border: closeAllStep === 1 ? '2px solid #fca5a5' : '2px solid transparent',
-                borderRadius: 8,
+                borderRadius: 3,
                 cursor: rowBusy != null ? 'wait' : 'pointer',
               }}
             >
@@ -923,11 +537,11 @@ export default function ManualTrade(): JSX.Element {
         {positions.length === 0 ? (
           <div
             style={{
-              background: '#111827',
-              border: '1px solid #1f2937',
-              borderRadius: 10,
+              background: '#08090f',
+              border: '1px solid #252534',
+              borderRadius: 3,
               padding: '18px 16px',
-              color: '#9ca3af',
+              color: '#9292aa',
               fontSize: 14,
               marginTop: 10,
             }}
@@ -935,18 +549,18 @@ export default function ManualTrade(): JSX.Element {
             当前无持仓。用上方下单票手动开仓，或在半自动模式下同意一笔待确认信号。
           </div>
         ) : (
-          <div style={{ overflowX: 'auto', border: '1px solid #1f2937', borderRadius: 10, marginTop: 10 }}>
+          <div style={{ overflowX: 'auto', border: '1px solid #252534', borderRadius: 3, marginTop: 10 }}>
             <table
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
                 fontSize: 13,
-                background: '#111827',
+                background: '#08090f',
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
               <thead>
-                <tr style={{ color: '#9ca3af', textAlign: 'left', borderBottom: '1px solid #1f2937' }}>
+                <tr style={{ color: '#9292aa', textAlign: 'left', borderBottom: '1px solid #252534' }}>
                   <th style={{ padding: '10px 12px' }}>单号</th>
                   <th style={{ padding: '10px 12px' }}>品种</th>
                   <th style={{ padding: '10px 12px' }}>方向</th>
@@ -964,30 +578,30 @@ export default function ManualTrade(): JSX.Element {
                   const isEditing = editing?.ticket === p.ticket;
                   const busy = rowBusy === p.ticket;
                   return (
-                    <tr key={p.ticket} style={{ borderBottom: '1px solid #1f2937' }}>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>
+                    <tr key={p.ticket} style={{ borderBottom: '1px solid #252534' }}>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>
                         {p.ticket}
                         {p.source === 'MOCK' && (
                           <span style={{ color: '#f59e0b', fontSize: 11, fontWeight: 700, marginLeft: 4 }}>MOCK</span>
                         )}
                       </td>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>{p.symbol}</td>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>{p.symbol}</td>
                       <td
                         style={{
                           padding: '9px 12px',
                           fontWeight: 700,
-                          color: p.action === 'buy' ? '#4ade80' : '#f87171',
+                          color: p.action === 'buy' ? '#51efba' : '#ff5289',
                         }}
                       >
-                        {p.action === 'buy' ? '买多' : '卖空'}
+                        <span className={`td-chip td-${p.action}`}>{p.action === 'buy' ? '买多' : '卖空'}</span>
                         <span style={{ color: '#6b7280', fontWeight: 400, marginLeft: 4 }}>
                           {p.magic ? `Magic #${p.magic}` : '手动单'}
                         </span>
                       </td>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>{p.lot.toFixed(2)}</td>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>{fmtPrice(p.entry_price, p.symbol)}</td>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>{fmtPrice(p.current_price, p.symbol)}</td>
-                      <td style={{ padding: '9px 12px', color: p.sl == null ? '#f87171' : '#d1d5db' }}>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>{p.lot.toFixed(2)}</td>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>{fmtPrice(p.entry_price, p.symbol)}</td>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>{fmtPrice(p.current_price, p.symbol)}</td>
+                      <td style={{ padding: '9px 12px', color: p.sl == null ? '#ff5289' : '#c3c3d2' }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1002,7 +616,7 @@ export default function ManualTrade(): JSX.Element {
                           fmtPrice(p.sl, p.symbol)
                         )}
                       </td>
-                      <td style={{ padding: '9px 12px', color: '#d1d5db' }}>
+                      <td style={{ padding: '9px 12px', color: '#c3c3d2' }}>
                         {isEditing ? (
                           <input
                             type="number"
@@ -1036,10 +650,10 @@ export default function ManualTrade(): JSX.Element {
                                 padding: '6px 10px',
                                 fontSize: 12,
                                 fontWeight: 700,
-                                color: '#111827',
+                                color: '#08090f',
                                 background: '#f0b90b',
                                 border: 'none',
-                                borderRadius: 6,
+                                borderRadius: 3,
                                 cursor: busy ? 'wait' : 'pointer',
                                 marginRight: 6,
                               }}
@@ -1053,10 +667,10 @@ export default function ManualTrade(): JSX.Element {
                               style={{
                                 padding: '6px 10px',
                                 fontSize: 12,
-                                color: '#d1d5db',
+                                color: '#c3c3d2',
                                 background: 'transparent',
                                 border: '1px solid #4b5563',
-                                borderRadius: 6,
+                                borderRadius: 3,
                                 cursor: 'pointer',
                               }}
                             >
@@ -1082,7 +696,7 @@ export default function ManualTrade(): JSX.Element {
                                 color: '#f0b90b',
                                 background: 'transparent',
                                 border: '1px solid #92400e',
-                                borderRadius: 6,
+                                borderRadius: 3,
                                 cursor: 'pointer',
                                 marginRight: 6,
                               }}
@@ -1100,7 +714,7 @@ export default function ManualTrade(): JSX.Element {
                                 color: '#fff',
                                 background: '#b91c1c',
                                 border: 'none',
-                                borderRadius: 6,
+                                borderRadius: 3,
                                 cursor: rowBusy != null ? 'wait' : 'pointer',
                               }}
                             >
@@ -1114,7 +728,7 @@ export default function ManualTrade(): JSX.Element {
                 })}
               </tbody>
               <tfoot>
-                <tr style={{ color: '#9ca3af' }}>
+                <tr style={{ color: '#9292aa' }}>
                   <td colSpan={8} style={{ padding: '9px 12px' }}>
                     合计浮动盈亏（{positions.length} 笔）
                   </td>
@@ -1134,7 +748,18 @@ export default function ManualTrade(): JSX.Element {
             </table>
           </div>
         )}
-      </div>
-    </div>
+      </section>
+
+      <section className="td-panel td-log-panel" aria-label="交易台状态记录">
+        <div className="td-panel-head"><h2>LOG <span>当前回执 / 队列与持仓记录</span></h2><span>UTC · LAST {stateRows.length + (banner ? 1 : 0)} / 8</span></div>
+        <div className="td-log" role="log" aria-live="off">
+          {!stateRows.length && !banner && <p className="td-empty">等待回执、待确认信号或持仓记录…</p>}
+          {stateRows.map(row => <div className="td-log-row" key={row.id}><time>{displayTime(row.ts)}</time><span className="td-log-tag">{row.tag}</span><strong>{row.symbol}</strong><span>{row.text}</span>{row.mock && <span className="td-mock">{row.tag === 'PENDING' ? 'MOCK 演示信号' : 'MOCK'}</span>}</div>)}
+          {banner && <div className={`td-log-row td-${banner.kind}`}><time>—</time><span className="td-log-tag">RECEIPT</span><span>{banner.kind === 'mock' ? 'MOCK 演示回执 · ' : ''}{banner.text}</span></div>}
+        </div>
+        <div className="td-log-foot">现有状态快照 · 按信号 / 开仓时间排列 · 回执无时间戳 · 不保留历史</div>
+      </section>
+      <footer className="td-footer"><span>GOLD TERMINAL / TRADE DESK</span><span>HARD SL REQUIRED · MAX 0.03 LOT</span></footer>
+    </main>
   );
 }

@@ -1,6 +1,7 @@
 import type { IChartApi, ISeriesApi, IPanePrimitive, IPrimitivePaneRenderer, UTCTimestamp } from 'lightweight-charts';
 import type { Bar } from './indicators';
 import { sessionBands } from './terminal';
+import { lightChartColor } from './deskTheme';
 
 export type LayerId = 'sessions' | 'orderBlocks' | 'fvg' | 'structure' | 'liquidity' | 'markers' | 'positions';
 export const LAYER_LABELS: Record<LayerId, string> = { sessions: '交易时段 UTC', orderBlocks: 'Order blocks', fvg: 'FVG', structure: 'BOS / CHoCH', liquidity: '流动性', markers: '信号标记', positions: '持仓价格线' };
@@ -55,7 +56,7 @@ export class TerminalLayers implements IPanePrimitive {
   private zones: Zone[] = [];
   private bars: Bar[] = [];
   private layers = DEFAULT_LAYERS;
-  constructor(private chart: IChartApi, private series: ISeriesApi<'Candlestick'>) {}
+  constructor(private chart: IChartApi, private series: ISeriesApi<'Candlestick'>, private light = false) {}
   attached({ requestUpdate }: Parameters<NonNullable<IPanePrimitive['attached']>>[0]) { this.redraw = requestUpdate; }
   setData(bars: Bar[], layers: Record<LayerId, boolean>) {
     this.bars = bars;
@@ -84,7 +85,7 @@ export class TerminalLayers implements IPanePrimitive {
         sessionBands(Number(bars[0].time), Number(bars[bars.length - 1].time)).forEach(b => {
           const left = x(b.from), right = x(b.to);
           if (left === null || right === null || right < 0 || left > size.width) return;
-          c.fillStyle = b.color; c.fillRect(left, 0, right - left, size.height);
+          c.fillStyle = this.light ? ({ Asia: 'rgba(8,153,201,0.045)', London: 'rgba(124,79,208,0.045)', 'New York': 'rgba(12,156,108,0.045)' }[b.label] ?? b.color) : b.color; c.fillRect(left, 0, right - left, size.height);
           c.fillStyle = '#63718b';
           c.fillText(b.label, Math.max(4, left + 4), 14 + b.row * 12, Math.max(1, Math.min(right, size.width) - Math.max(0, left) - 8));
         });
@@ -93,7 +94,7 @@ export class TerminalLayers implements IPanePrimitive {
         if (!this.layers[z.layer]) continue;
         const left = x(z.from), right = x(z.to), top = this.series.priceToCoordinate(z.high), bottom = this.series.priceToCoordinate(z.low);
         if (left === null || right === null || top === null || bottom === null || right < 0 || left > size.width) continue;
-        c.strokeStyle = z.color; c.fillStyle = z.color; c.globalAlpha = 0.1;
+        c.strokeStyle = this.light ? lightChartColor(z.color) : z.color; c.fillStyle = c.strokeStyle; c.globalAlpha = 0.1;
         if (top !== bottom) c.fillRect(left, top, right - left, Math.max(1, bottom - top));
         c.globalAlpha = 0.55; c.setLineDash([3, 4]);
         c.strokeRect(left, top, right - left, Math.max(0.5, bottom - top));

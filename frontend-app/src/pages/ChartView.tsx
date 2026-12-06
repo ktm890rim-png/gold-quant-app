@@ -24,7 +24,9 @@ import { connectTickStream } from '../services/ws';
 import type { BarMessage, StreamStatus, TickMessage } from '../services/ws';
 import { atr, bollinger, donchian, ema, macd, rsi, sma, vwap, type Bar } from '../chart/indicators';
 import { fetchPaperPositions, fetchPending, modifyPosition, placeManualOrder, type PendingSignal } from '../services/manual';
-import { TECH_BLACK } from '../chart/themes';
+import { DESK_LIGHT, lightChartColor } from '../chart/deskTheme';
+import WheelDesk, { WheelDeskLog } from '../chart/WheelDesk';
+import '../chart/chart-desk.css';
 import { averagePositions, countdown, normalizePositions, type ChartPosition as Position } from '../chart/terminal';
 import { DEFAULT_LAYERS, LAYER_LABELS, TerminalLayers, type LayerId } from '../chart/TerminalLayers';
 import { toLineData } from '../chart/overlays';
@@ -222,36 +224,35 @@ async function fetchEngineSignals(tf: Timeframe, bars: Bar[]): Promise<TradeSign
 }
 
 /* ------------------------------------------------------------------ */
-/* 样式（深色，与 IndicatorStudio / TradingView 暗色主题一致）         */
+/* 样式：仅图表工作台使用的浅色主题                                    */
 /* ------------------------------------------------------------------ */
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { background: '#05060a', color: '#43d9ff', minHeight: '100%', padding: 12, boxSizing: 'border-box', fontSize: 13, colorScheme: 'dark', fontFamily: 'ui-monospace, SFMono-Regular, monospace', fontVariantNumeric: 'tabular-nums' },
   header: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 },
-  title: { fontSize: 16, fontWeight: 700, color: '#43d9ff' },
-  tfGroup: { display: 'flex', gap: 4 },
-  tfBtn: { background: '#05060a', color: '#43d9ff', border: '1px solid rgba(67,217,255,0.45)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
-  tfBtnActive: { background: '#a06bff', color: '#05060a', border: '1px solid #a06bff' },
-  badge: { borderRadius: 10, padding: '2px 8px', fontSize: 11, background: '#05060a', color: '#43d9ff', border: '1px solid rgba(67,217,255,0.45)' },
-  badgeMock: { background: '#05060a', color: '#a06bff', borderColor: '#a06bff' },
-  badgeLive: { background: '#05060a', color: '#43d9ff', borderColor: '#43d9ff' },
-  badgeErr: { background: '#05060a', color: '#a06bff', borderColor: '#a06bff' },
-  spreadBar: { display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', background: '#05060a', border: '1px solid #a06bff', borderRadius: 8, padding: '6px 10px', marginBottom: 8 },
+  title: { fontSize: 16, fontWeight: 700, color: '#0899c9' },
+  tfGroup: { display: 'flex', flexWrap: 'wrap', gap: 4 },
+  tfBtn: { background: '#ffffff', color: '#0899c9', border: '1px solid #e2e7f2', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 12 },
+  tfBtnActive: { background: '#7652c9', color: '#ffffff', border: '1px solid #7652c9' },
+  badge: { borderRadius: 10, padding: '2px 8px', fontSize: 11, background: '#ffffff', color: '#0899c9', border: '1px solid #e2e7f2' },
+  badgeMock: { background: '#ffffff', color: '#7652c9', borderColor: '#7652c9' },
+  badgeLive: { background: '#ffffff', color: '#0899c9', borderColor: '#0899c9' },
+  badgeErr: { background: '#ffffff', color: '#7652c9', borderColor: '#7652c9' },
+  spreadBar: { display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', background: '#ffffff', border: '1px solid #e2e7f2', borderRadius: 10, padding: '6px 10px', marginBottom: 8 },
   spreadNum: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
-  mainRow: { display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' },
-  chartWrap: { flex: '1 1 560px', minWidth: 0, width: '100%', background: '#05060a', border: '1px solid #43d9ff', borderRadius: 8, overflow: 'hidden' },
+  mainRow: { display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'stretch' },
+  chartWrap: { minWidth: 0, width: '100%', background: '#ffffff', border: '1px solid #e2e7f2', borderRadius: 12, overflow: 'hidden', boxShadow: '0 4px 18px #25345c06' },
   chartBox: { width: '100%', height: '72vh', minHeight: 520 },
   sideCol: { flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 },
-  panel: { background: '#05060a', border: '1px solid #a06bff', borderRadius: 8, padding: 10 },
-  panelTitle: { fontSize: 13, fontWeight: 600, color: '#43d9ff', marginBottom: 6 },
-  warn: { fontSize: 11, color: '#a06bff', lineHeight: 1.5 },
-  input: { width: 76, background: '#05060a', color: '#43d9ff', border: '1px solid rgba(67,217,255,0.28)', borderRadius: 4, padding: '3px 6px', fontSize: 12 },
-  buyBtn: { background: '#43d9ff', color: '#05060a', border: 'none', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontWeight: 600 },
-  sellBtn: { background: '#a06bff', color: '#05060a', border: 'none', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontWeight: 600 },
-  ghostBtn: { background: 'rgba(67,217,255,0.28)', color: '#43d9ff', border: '1px solid rgba(160,107,255,0.45)', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12 },
-  dangerBtn: { background: 'transparent', color: '#a06bff', border: '1px solid #a06bff', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12, fontWeight: 600 },
+  panel: { color: '#141a2e', boxShadow: '0 4px 18px #25345c06', background: '#ffffff', border: '1px solid #e2e7f2', borderRadius: 10, padding: 10 },
+  panelTitle: { fontSize: 13, fontWeight: 600, color: '#0899c9', marginBottom: 6 },
+  warn: { fontSize: 11, color: '#7652c9', lineHeight: 1.5 },
+  input: { width: 76, background: '#ffffff', color: '#0899c9', border: '1px solid #edf5fa', borderRadius: 4, padding: '3px 6px', fontSize: 12 },
+  buyBtn: { background: '#0c9c6c', color: '#ffffff', border: 'none', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontWeight: 600 },
+  sellBtn: { background: '#d43e61', color: '#ffffff', border: 'none', borderRadius: 6, padding: '6px 14px', cursor: 'pointer', fontWeight: 600 },
+  ghostBtn: { background: '#edf5fa', color: '#0899c9', border: '1px solid #e2e7f2', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12 },
+  dangerBtn: { background: 'transparent', color: '#7652c9', border: '1px solid #7652c9', borderRadius: 6, padding: '6px 10px', cursor: 'pointer', fontSize: 12, fontWeight: 600 },
   btnDisabled: { opacity: 0.45, cursor: 'not-allowed' },
-  posRow: { display: 'flex', justifyContent: 'space-between', gap: 6, padding: '4px 0', borderBottom: '1px solid rgba(160,107,255,0.25)', fontVariantNumeric: 'tabular-nums' },
+  posRow: { display: 'flex', justifyContent: 'space-between', gap: 6, padding: '4px 0', borderBottom: '1px solid #e2e7f2', fontVariantNumeric: 'tabular-nums' },
   msg: { fontSize: 12, marginTop: 6, lineHeight: 1.5, wordBreak: 'break-word' },
 };
 
@@ -270,7 +271,7 @@ export default function ChartView() {
   const [positions, setPositions] = useState<Position[]>([]);
   const [signals, setSignals] = useState<TradeSignal[]>([]);
   const [maxSpreadPoints, setMaxSpreadPoints] = useState<number>(DEFAULT_MAX_SPREAD_POINTS);
-  const [selection, setSelection] = useState<IndicatorSelectionState>(DEFAULT_INDICATOR_SELECTION);
+  const [selection, setSelection] = useState<IndicatorSelectionState>(() => ({ ...DEFAULT_INDICATOR_SELECTION, indicators: Object.fromEntries(Object.entries(DEFAULT_INDICATOR_SELECTION.indicators).map(([id, config]) => [id, { ...config, params: { ...config.params }, color: lightChartColor(config.color) }])) as IndicatorSelectionState['indicators'] }));
   const [showStudio, setShowStudio] = useState<boolean>(false);
   const [layers, setLayers] = useState({ ...DEFAULT_LAYERS });
   const [volumeVisible, setVolumeVisible] = useState(true);
@@ -423,15 +424,15 @@ export default function ChartView() {
     const el = containerRef.current;
     if (!el) return;
     const chart = createChart(el, {
-      ...TECH_BLACK.chartOptions,
+      ...DESK_LIGHT.chartOptions,
       width: el.clientWidth,
       height: Math.max(el.clientHeight, 520),
-      layout: { ...TECH_BLACK.chartOptions.layout, panes: { separatorColor: '#20283a', separatorHoverColor: '#43d9ff', enableResize: true } },
+      layout: { ...DESK_LIGHT.chartOptions.layout, panes: { separatorColor: '#e2e7f2', separatorHoverColor: '#0899c9', enableResize: true } },
     });
     chartRef.current = chart;
-    const candle = chart.addSeries(CandlestickSeries, { ...TECH_BLACK.candleOptions, priceLineVisible: true, lastValueVisible: true }, 0);
+    const candle = chart.addSeries(CandlestickSeries, { ...DESK_LIGHT.candleOptions, priceLineVisible: true, lastValueVisible: true }, 0);
     candleRef.current = candle;
-    const primitive = new TerminalLayers(chart, candle);
+    const primitive = new TerminalLayers(chart, candle, true);
     chart.panes()[0].attachPrimitive(primitive);
     terminalLayers.current = primitive;
     const watermark = createTextWatermark(chart.panes()[0], { horzAlign: 'center', vertAlign: 'center', lines: [{ text: 'Gold Quant · XAUUSD', color: 'rgba(139,147,167,0.12)', fontSize: 24, fontFamily: 'ui-monospace, monospace' }] });
@@ -579,7 +580,7 @@ export default function ChartView() {
     if (selection.indicators.macd.enabled) {
       paneSeries.current.histogram = chart.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false, title: 'MACD HIST' }, pane);
       paneSeries.current.macd = chart.addSeries(LineSeries, { ...lineOptions, color: selection.indicators.macd.color, title: 'DIF' }, pane);
-      paneSeries.current.signal = chart.addSeries(LineSeries, { ...lineOptions, color: '#f4bd62', title: 'DEA' }, pane++);
+      paneSeries.current.signal = chart.addSeries(LineSeries, { ...lineOptions, color: '#b47b13', title: 'DEA' }, pane++);
     }
     if (selection.indicators.atr.enabled) paneSeries.current.atr = chart.addSeries(LineSeries, { ...lineOptions, color: selection.indicators.atr.color, title: 'ATR' }, pane++);
     const panes = chart.panes();
@@ -605,15 +606,15 @@ export default function ChartView() {
       chart.timeScale().fitContent();
       fittedTimeframe.current = timeframe;
     }
-    candle.applyOptions({ priceLineColor: bars[bars.length - 1].close >= bars[bars.length - 1].open ? '#2ee6a8' : '#ff5e7a' });
+    candle.applyOptions({ priceLineColor: bars[bars.length - 1].close >= bars[bars.length - 1].open ? '#0c9c6c' : '#d43e61' });
     const panes = paneSeries.current;
-    panes.volume?.setData(bars.map(b => ({ time: Number(b.time) as UTCTimestamp, value: b.volume, color: b.close >= b.open ? '#2ee6a866' : '#ff5e7a66' })));
+    panes.volume?.setData(bars.map(b => ({ time: Number(b.time) as UTCTimestamp, value: b.volume, color: b.close >= b.open ? '#0c9c6c66' : '#d43e6166' })));
     panes.rsi?.setData(toLineData(rsi(bars, selection.indicators.rsi.params.period)));
     const m = selection.indicators.macd.params;
     const values = macd(bars, m.fast, m.slow, m.signal);
     panes.macd?.setData(toLineData(values.macd));
     panes.signal?.setData(toLineData(values.signal));
-    panes.histogram?.setData(toLineData(values.histogram).map(p => ({ ...p, color: p.value >= 0 ? '#2ee6a899' : '#ff5e7a99' })));
+    panes.histogram?.setData(toLineData(values.histogram).map(p => ({ ...p, color: p.value >= 0 ? '#0c9c6c99' : '#d43e6199' })));
     panes.atr?.setData(toLineData(atr(bars, selection.indicators.atr.params.period)));
     terminalLayers.current?.setData(bars, layers);
 
@@ -641,7 +642,7 @@ export default function ChartView() {
       .flatMap((signal, index) => {
         const id = `agent-signal-${index}`;
         markerSignalsRef.current.set(id, signal);
-        return buildSignalMarkers([signal]).map(marker => ({ ...marker, id }));
+        return buildSignalMarkers([signal]).map(marker => ({ ...marker, color: lightChartColor(marker.color), id }));
       }).sort((a, b) => Number(a.time) - Number(b.time));
     detachMarkersRef.current = setSignalMarkers(candle, markers);
     return () => {
@@ -670,10 +671,11 @@ export default function ChartView() {
     }
     for (const origin of ['MT5', 'PAPER', 'MOCK'] as const) {
       for (const average of averagePositions(positions.filter(p => p.origin === origin && !p.pending))) {
-        priceLinesRef.current.push(candle.createPriceLine({ price: average.price, color: '#b4bece', lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `${origin} 同品种均价线 ${average.side === 'buy' ? '多' : '空'} ${average.lot.toFixed(2)}手` }));
+        priceLinesRef.current.push(candle.createPriceLine({ price: average.price, color: '#68718c', lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `${origin} 同品种均价线 ${average.side === 'buy' ? '多' : '空'} ${average.lot.toFixed(2)}手` }));
       }
     }
     pending.filter(p => !p.expires_at || Date.parse(p.expires_at) > now * 1000).forEach(p => priceLinesRef.current.push(candle.createPriceLine({ price: p.entry_price, color: '#7b8599', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `${p.source === 'MOCK' ? 'MOCK ' : ''}待确认 #${p.id} ${p.action === 'buy' ? '多' : '空'} ${p.lot}手` })));
+    priceLinesRef.current.forEach(line => line.applyOptions({ color: lightChartColor(line.options().color) }));
     return () => {
       if (candleRef.current) removePositionLines(candleRef.current, priceLinesRef.current);
       priceLinesRef.current = [];
@@ -862,9 +864,12 @@ export default function ChartView() {
   /* ---------------- 渲染 ---------------- */
 
   return (
-    <div style={styles.page}>
+    <div className="chart-desk-light">
+      <WheelDesk />
+      <section aria-label="Professional chart terminal">
+      <div className="dw-chart-heading"><h2>Market workspace</h2><small>XAUUSD / MAIN + VOLUME + RSI + MACD · ALL LAYERS AVAILABLE</small></div>
       <div style={styles.header}>
-        <span style={styles.title}>XAUUSD 图表</span>
+        <span style={styles.title}>XAUUSD / 图表</span>
         <div style={styles.tfGroup} role="group" aria-label="周期切换">
           {TIMEFRAMES.map((tf) => (
             <button
@@ -902,67 +907,65 @@ export default function ChartView() {
           Ask{' '}
           <span style={styles.spreadNum}>{spread ? spread.ask.toFixed(2) : '--'}</span>
         </span>
-        <span style={spreadTooWide ? { color: '#a06bff' } : undefined}>
+        <span style={spreadTooWide ? { color: '#7652c9' } : undefined}>
           点差{' '}
           <span style={styles.spreadNum}>
             {spread ? `${spread.points.toFixed(0)} 点` : '--'}
           </span>
           {spreadTooWide ? `（超上限 ${maxSpreadPoints} 点，禁止开仓）` : ''}
         </span>
-        <span style={{ color: '#a06bff' }}>
+        <span style={{ color: '#7652c9' }}>
           青=成本 · 灰=均价 · 红=SL · 绿=TP · 紫=保本 · 灰虚线=待确认
           {source === 'mock' ? '（信号为 MOCK 的 EMA 交叉演示）' : ''}
         </span>
       </div>
 
+      {showStudio && <div className="dw-studio"><IndicatorStudio value={selection} onChange={setSelection} /></div>}
       <div style={styles.mainRow}>
         <div style={styles.chartWrap}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 8, borderBottom: '1px solid #20283a' }} aria-label="图层图例">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 8, borderBottom: '1px solid #e2e7f2' }} aria-label="图层图例">
             {(['ema', 'sma', 'bollinger', 'vwap', 'donchian'] as const).map(id => <button key={id} type="button" aria-pressed={selection.indicators[id].enabled} style={{ ...styles.tfBtn, opacity: selection.indicators[id].enabled ? 1 : 0.45 }} onClick={() => setSelection(prev => ({ ...prev, activePreset: null, indicators: { ...prev.indicators, [id]: { ...prev.indicators[id], enabled: !prev.indicators[id].enabled } } }))}>{({ ema: 'EMA', sma: 'MA', bollinger: 'BB', vwap: 'VWAP', donchian: 'DC' })[id]}</button>)}
             {(Object.keys(LAYER_LABELS) as LayerId[]).map(id => <button key={id} type="button" aria-pressed={layers[id]} style={{ ...styles.tfBtn, opacity: layers[id] ? 1 : 0.45 }} onClick={() => setLayers(prev => ({ ...prev, [id]: !prev[id] }))}>{LAYER_LABELS[id]}</button>)}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '8px 10px', color: '#aebbd0', fontSize: 11, minHeight: 48 }} aria-label="OHLC 数据窗口">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '8px 10px', color: '#68718c', fontSize: 11, minHeight: 48 }} aria-label="OHLC 数据窗口">
             {dataWindow && <>
               <span>{hoverTime === null ? '最新' : '十字光标'} {new Intl.DateTimeFormat('zh-CN', { timeZone: timezone, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number(dataWindow.bar.time) * 1000))}</span>
-              {(['open', 'high', 'low', 'close'] as const).map((key, i) => <span key={key}>{['O', 'H', 'L', 'C'][i]} <b style={{ color: dataWindow.bar.close >= dataWindow.bar.open ? '#2ee6a8' : '#ff5e7a' }}>{dataWindow.bar[key].toFixed(2)}</b></span>)}
-              <span style={{ color: dataWindow.change >= 0 ? '#2ee6a8' : '#ff5e7a' }}>涨跌 {dataWindow.change >= 0 ? '+' : ''}{dataWindow.change.toFixed(2)}%</span>
+              {(['open', 'high', 'low', 'close'] as const).map((key, i) => <span key={key}>{['O', 'H', 'L', 'C'][i]} <b style={{ color: dataWindow.bar.close >= dataWindow.bar.open ? '#0c9c6c' : '#d43e61' }}>{dataWindow.bar[key].toFixed(2)}</b></span>)}
+              <span style={{ color: dataWindow.change >= 0 ? '#0c9c6c' : '#d43e61' }}>涨跌 {dataWindow.change >= 0 ? '+' : ''}{dataWindow.change.toFixed(2)}%</span>
               {dataWindow.values.map(([key, value]) => <span key={key}>{key} <b>{value == null ? '—' : value.toFixed(2)}</b></span>)}
             </>}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '4px 8px', borderBottom: '1px solid #20283a' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '4px 8px', borderBottom: '1px solid #e2e7f2' }}>
             <button type="button" style={styles.tfBtn} aria-expanded={!mainCollapsed} onClick={() => setMainCollapsed(v => !v)}>主图 {mainCollapsed ? '展开' : '收起'}</button>
             <button type="button" style={styles.tfBtn} aria-pressed={volumeVisible} onClick={() => setVolumeVisible(v => !v)}>VOL {volumeVisible ? '−' : '+'}</button>
             {(['rsi', 'macd', 'atr'] as const).map(id => <button key={id} type="button" style={styles.tfBtn} aria-pressed={selection.indicators[id].enabled} onClick={() => setSelection(prev => ({ ...prev, indicators: { ...prev.indicators, [id]: { ...prev.indicators[id], enabled: !prev.indicators[id].enabled } } }))}>{id.toUpperCase()} {selection.indicators[id].enabled ? '−' : '+'}</button>)}
             <button type="button" style={styles.tfBtn} onClick={() => setTimezone(v => v === 'UTC' ? 'Asia/Shanghai' : 'UTC')}>{timezone} ⇄</button>
-            <span style={{ ...styles.badge, color: tick ? '#2ee6a8' : '#a06bff' }}>{source === 'mock' ? 'MOCK · ' : ''}收盘 {bars.length ? countdown(Number(bars[bars.length - 1].time), TF_SECONDS[timeframe], now) : '—'}</span>
+            <span style={{ ...styles.badge, color: tick ? '#0c9c6c' : '#7652c9' }}>{source === 'mock' ? 'MOCK · ' : ''}收盘 {bars.length ? countdown(Number(bars[bars.length - 1].time), TF_SECONDS[timeframe], now) : '—'}</span>
             <button type="button" style={styles.tfBtn} onClick={() => chartRef.current?.timeScale().scrollToRealTime()}>回到实时</button>
           </div>
           <div ref={containerRef} data-agent-chart="true" style={styles.chartBox} />
           <div style={{ color: '#63718b', fontSize: 10, padding: 6 }}>时段固定 UTC：Asia 00–09 · London 07–16 · New York 13–22（不随夏令时移动）· OB/FVG/结构/流动性为本地价格行为推导</div>
         </div>
 
-        <div style={styles.sideCol}>
-          {showStudio && (
-            <IndicatorStudio value={selection} onChange={setSelection} />
-          )}
+        <div className="dw-support-grid" style={styles.sideCol}>
 
           <div style={styles.panel}>
             <div style={styles.panelTitle}>持仓（{positions.filter(p => !p.pending).length}）</div>
-            {positions.length === 0 && <div style={{ color: '#a06bff' }}>暂无持仓</div>}
+            {positions.length === 0 && <div style={{ color: '#7652c9' }}>暂无持仓</div>}
             {positions.map((p, i) => {
               const id = `${p.origin}:${p.ticket ?? i}`;
               const mark = tick && (p.origin === 'MOCK' || tick.source === 'api') ? (p.side === 'buy' ? tick.bid : tick.ask) : p.origin === 'MOCK' || source === 'live' ? lastClose : null;
               const pnl = mark === null ? p.profit : (mark - p.avgPrice) * (p.side === 'buy' ? 1 : -1) * p.lot * p.contractSize;
-              return <div key={id} style={{ borderBottom: '1px solid #20283a', padding: '8px 0', color: '#aebbd0', fontSize: 11 }}>
+              return <div key={id} style={{ borderBottom: '1px solid #e2e7f2', padding: '8px 0', color: '#68718c', fontSize: 11 }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span style={{ color: p.origin === 'MOCK' ? '#a06bff' : '#43d9ff' }}>{p.origin} #{p.ticket} {p.magic ? `自动 ${p.magic}` : '手动'}</span>
-                  <b style={{ color: p.side === 'buy' ? '#2ee6a8' : '#ff5e7a' }}>{p.side === 'buy' ? '多' : '空'} {p.lot.toFixed(2)}手</b>
+                  <span style={{ color: p.origin === 'MOCK' ? '#7652c9' : '#0899c9' }}>{p.origin} #{p.ticket} {p.magic ? `自动 ${p.magic}` : '手动'}</span>
+                  <b style={{ color: p.side === 'buy' ? '#0c9c6c' : '#d43e61' }}>{p.side === 'buy' ? '多' : '空'} {p.lot.toFixed(2)}手</b>
                   <span>成本 {p.avgPrice.toFixed(2)}</span>
-                  <span style={{ color: pnl !== undefined && pnl >= 0 ? '#2ee6a8' : '#ff5e7a' }}>{p.pending ? '挂单 · 未成交' : pnl === undefined ? '浮盈待报价' : `${mark === null ? '浮盈(快照)' : '浮盈≈'}${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} USD`}</span>
+                  <span style={{ color: pnl !== undefined && pnl >= 0 ? '#0c9c6c' : '#d43e61' }}>{p.pending ? '挂单 · 未成交' : pnl === undefined ? '浮盈待报价' : `${mark === null ? '浮盈(快照)' : '浮盈≈'}${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} USD`}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ color: '#ff5e7a' }}>SL {p.sl?.toFixed(2) ?? '未设置'}</span>
-                  <span style={{ color: '#2ee6a8' }}>TP {p.tp?.toFixed(2) ?? '未设置'}</span>
+                  <span style={{ color: '#d43e61' }}>SL {p.sl?.toFixed(2) ?? '未设置'}</span>
+                  <span style={{ color: '#0c9c6c' }}>TP {p.tp?.toFixed(2) ?? '未设置'}</span>
                   <button type="button" style={styles.tfBtn} disabled={saving || p.origin === 'MT5' || p.pending} title={p.origin === 'MT5' ? 'MT5 请在交易终端修改，图表每秒同步' : undefined} onClick={() => { setEditing(id); setEditSl(p.sl?.toString() ?? ''); setEditTp(p.tp?.toString() ?? ''); }}>改 SL/TP</button>
                 </div>
                 {editing === id && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
@@ -1022,12 +1025,12 @@ export default function ChartView() {
               </label>
             </div>
             {!manualValid && (
-              <div style={{ ...styles.warn, color: '#a06bff' }}>
+              <div style={{ ...styles.warn, color: '#7652c9' }}>
                 手数须在 0.01–{HARD_MAX_LOT} 之间且 SL 距离必须 &gt; 0（无止损不下单）。
               </div>
             )}
             {spreadTooWide && (
-              <div style={{ ...styles.warn, color: '#a06bff' }}>
+              <div style={{ ...styles.warn, color: '#7652c9' }}>
                 当前点差超上限，手动开仓按钮已禁用。
               </div>
             )}
@@ -1069,6 +1072,8 @@ export default function ChartView() {
           </div>
         </div>
       </div>
+      </section>
+      <WheelDeskLog />
     </div>
   );
 }

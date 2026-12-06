@@ -19,9 +19,12 @@ export const DEFAULT_RISK_CONFIG: Readonly<PaperRiskConfig> = Object.freeze({
 export class RiskEngine {
   readonly config: Readonly<PaperRiskConfig>;
   private stopped = false;
+  private auditDay = '';
+  private audit = { checked: 0, passed: 0, killed: 0 };
+  private readonly vetoedIntents = new Set<string>();
   private readonly unsubscribe: () => void;
   get emergencyStopped(): boolean { return this.stopped; }
-  constructor(config: Partial<PaperRiskConfig> = {}, private readonly bus: SignalBus = signalBus) {
+  constructor(config: Partial<PaperRiskConfig> = {}, private readonly bus: SignalBus = signalBus, private readonly now: () => number = Date.now) {
     const merged = { ...DEFAULT_RISK_CONFIG, ...config };
     if (Object.values(merged).some(v => !Number.isFinite(v) || v <= 0)
       || !Number.isInteger(merged.maxPositions) || !Number.isInteger(merged.maxConsecutiveLosses)
@@ -38,8 +41,29 @@ export class RiskEngine {
   setEmergencyStopped(stopped: boolean): void {
     this.bus.emit({ type: stopped ? 'EMERGENCY_STOP' : 'EMERGENCY_RESUME', ts: Date.now() });
   }
+  /** Daily entry-check totals are independent of the bounded behaviour log.
+   * Rechecking an already-vetoed intent cannot inflate the killed count. */
+  getDailyStats(): { day: string; checked: number; passed: number; killed: number } {
+    const day = new Date(this.now()).toISOString().slice(0, 10);
+    if (day !== this.auditDay) {
+      this.auditDay = day;
+      this.audit = { checked: 0, passed: 0, killed: 0 };
+      this.vetoedIntents.clear();
+    }
+    return { day, ...this.audit };
+  }
   evaluate(event: AgentEvent, state: PaperState): RiskVerdict {
     const result = this.check(event, state);
+    this.getDailyStats();
+    if (event.type === 'SIGNAL_LONG' || event.type === 'SIGNAL_SHORT') {
+      this.audit.checked++;
+      if (result.verdict === 'pass') this.audit.passed++;
+      else {
+        const intent = JSON.stringify([event.type, event.strategyKey, event.ts, event.barTime,
+          event.price, event.suggestedSize, event.stopLoss, event.takeProfit, event.confidence]);
+        if (!this.vetoedIntents.has(intent)) { this.vetoedIntents.add(intent); this.audit.killed++; }
+      }
+    }
     this.bus.log('risk-evaluation', JSON.stringify({ strategyKey: event.strategyKey, type: event.type, ...result }));
     return result;
   }

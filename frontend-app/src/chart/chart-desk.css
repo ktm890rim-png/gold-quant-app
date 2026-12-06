@@ -1,0 +1,189 @@
+/* The entire light palette is opt-in to this route. No global theme overrides. */
+.chart-desk-light {
+  --desk-bg: #f4f6fb; --desk-panel: #fff; --desk-border: #e2e7f2;
+  --desk-ink: #141a2e; --desk-muted: #68718c; --desk-green: #0c9c6c; --desk-red: #d43e61;
+  background: var(--desk-bg); color: var(--desk-ink); color-scheme: light;
+  padding: clamp(12px, 2.2vw, 28px); min-height: 100%; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px; font-variant-numeric: tabular-nums; box-sizing: border-box;
+}
+.chart-desk-light *, .chart-desk-light *::before, .chart-desk-light *::after { box-sizing: border-box; }
+.chart-desk-light :is(h1,h2,h3,p,dl,dd) { margin: 0; }
+.chart-desk-light :is(button,input) { font-family: inherit; color-scheme: light; }
+.chart-desk-light button:focus-visible, .chart-desk-light input:focus-visible { outline: 2px solid #7652c9; outline-offset: 3px; }
+.chart-desk-light .dw-positive { color: var(--desk-green); }
+.chart-desk-light .dw-negative { color: var(--desk-red); }
+.chart-desk-light .dw-eyebrow { font: 10px/1.5 ui-monospace, SFMono-Regular, monospace; letter-spacing: .07em; color: var(--desk-muted); }
+.chart-desk-light .dw-mock { display: inline-block; font: 9px/1.5 ui-monospace, monospace; letter-spacing: .04em; border: 1px solid #ded4f4; padding: 1px 5px; border-radius: 4px; background: #f5f1fc; color: #7652c9; white-space: nowrap; }
+.chart-desk-light .dw-masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: 0 0 22px; }
+.chart-desk-light .dw-brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.chart-desk-light .dw-brand-mark { display: grid; place-items: center; flex: 0 0 52px; height: 52px; background: #141a2e; color: #dcb76d; font: 42px/1 system-ui; border-radius: 16px; box-shadow: 0 6px 16px #141a2e14; }
+.chart-desk-light .dw-brand h1 { font-size: clamp(20px, 2.1vw, 29px); line-height: 1.3; font-weight: 750; letter-spacing: -.045em; color: #141a2e; }
+.chart-desk-light .dw-brand em { font-style: normal; color: #7652c9; }
+.chart-desk-light .dw-brand p { color: var(--desk-muted); font-size: 11px; margin-top: 4px; }
+.chart-desk-light .dw-equity { display: grid; gap: 2px; text-align: right; margin-left: auto; }
+.chart-desk-light .dw-equity > strong { color: #141a2e; font-size: clamp(25px, 3vw, 34px); line-height: 1.15; letter-spacing: -.045em; }
+.chart-desk-light .dw-equity small { font: 10px/1.7 ui-monospace, monospace; }
+.chart-desk-light .dw-equity small span { color: var(--desk-muted); }
+.chart-desk-light .dw-overview { display: grid; gap: 16px; margin-bottom: 22px; }
+.chart-desk-light .dw-card { background: #fff; border: 1px solid #e2e7f2; border-radius: 16px; box-shadow: 0 4px 18px #25345c06, 0 1px 3px #25345c03; min-width: 0; }
+.chart-desk-light .dw-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 20px 0; }
+.chart-desk-light .dw-card-head h2 { font: 700 11px/1.5 ui-monospace, SFMono-Regular, monospace; color: #141a2e; letter-spacing: .08em; }
+.chart-desk-light .dw-card-head h2 > span:not(.dw-terminal-dollar) { color: var(--desk-muted); font-size: 9px; font-weight: 400; margin-left: 6px; }
+.chart-desk-light .dw-wheel-status { font: 10px ui-monospace, monospace; color: var(--desk-muted); display: flex; gap: 6px; align-items: center; }
+.chart-desk-light :is(.dw-wheel-status,.dw-wheel-footer,.dw-log-footer) i { display: inline-block; height: 5px; width: 5px; border-radius: 50%; background: #12b981; margin-right: 4px; }
+.chart-desk-light .dw-wheel-layout { display: grid; gap: 12px; padding: 12px 16px 18px; align-items: center; }
+.chart-desk-light .dw-counters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; order: 2; padding: 4px; }
+.chart-desk-light .dw-counters dt { color: var(--desk-muted); font: 8px/1.6 ui-monospace, monospace; letter-spacing: .04em; }
+.chart-desk-light .dw-counters dd { color: #141a2e; font: 600 22px/1.2 ui-monospace, SFMono-Regular, monospace; letter-spacing: -.05em; }
+.chart-desk-light .dw-counters dd.dw-positive { color: #0c9c6c; }
+.chart-desk-light .dw-counters dd.dw-negative { color: #d43e61; }
+.chart-desk-light .dw-counters > small { grid-column: 1 / -1; color: var(--desk-muted); font-size: 9px; line-height: 1.6; }
+.chart-desk-light .dw-counters > small br { display: none; }
+.chart-desk-light .dw-wheel { width: 100%; max-width: 500px; aspect-ratio: 1; position: relative; margin: 0 auto; order: 1; background: radial-gradient(circle, #f5f3fc 0, #fff 68%); }
+.chart-desk-light .dw-wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart-desk-light .dw-ticks { fill: none; stroke: #d3d9e6; stroke-width: 5px; stroke-dasharray: 1 13.33; }
+.chart-desk-light .dw-orbit { fill: none; stroke: #edf0f7; stroke-width: 12px; }
+.chart-desk-light .dw-inner-orbit { fill: none; stroke: #e2e7f2; stroke-width: 1px; stroke-dasharray: 3 8; }
+.chart-desk-light .dw-rotor { transform-origin: 240px 240px; animation: dw-orbit-turn 180s linear infinite; }
+.chart-desk-light .dw-counter-rotor { transform-origin: 0 0; animation: dw-orbit-counter 180s linear infinite; }
+.chart-desk-light .dw-connector { stroke: #e2e7f2; stroke-width: 1px; opacity: .6; }
+.chart-desk-light .dw-connector.is-active { stroke: var(--node-color); stroke-width: 2px; stroke-dasharray: 4 4; opacity: 1; filter: drop-shadow(0 0 3px var(--node-color)); }
+.chart-desk-light .dw-agent { transform-origin: 0 0; transition: transform .35s ease; }
+.chart-desk-light .dw-agent.is-active { transform: scale(1.16); }
+.chart-desk-light .dw-agent-halo { fill: white; stroke: var(--node-color); stroke-width: 1px; opacity: 0; }
+.chart-desk-light .dw-agent.is-active .dw-agent-halo { opacity: .7; filter: drop-shadow(0 0 5px var(--node-color)); }
+.chart-desk-light .dw-agent-disc { fill: #fff; stroke: var(--node-color); stroke-width: 1.5px; }
+.chart-desk-light .dw-agent.is-active .dw-agent-disc { fill: var(--node-color); }
+.chart-desk-light .dw-node-icon { fill: var(--node-color); font: 24px ui-monospace, monospace; }
+.chart-desk-light .dw-agent.is-active .dw-node-icon { fill: #fff; }
+.chart-desk-light .dw-node-dot { fill: #b4bdd0; stroke: #fff; stroke-width: 2px; }
+.chart-desk-light .dw-agent.is-active .dw-node-dot { fill: #12b981; }
+.chart-desk-light .dw-node-label { fill: #141a2e; font: 700 12px ui-monospace, monospace; letter-spacing: .04em; }
+.chart-desk-light .dw-node-state { fill: #68718c; font: 8px ui-monospace, monospace; letter-spacing: .08em; }
+.chart-desk-light .dw-hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 24%; aspect-ratio: 1; border: 1px solid #ddd8ec; border-radius: 50%; background: #fff; box-shadow: 0 8px 35px #7652c916; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.chart-desk-light .dw-core-mark { font: clamp(24px, 5vw, 39px)/1 ui-sans-serif, system-ui; color: #a77920; }
+.chart-desk-light .dw-hub strong { font-size: clamp(10px, 2vw, 15px); color: #141a2e; letter-spacing: .13em; margin-top: 2px; }
+.chart-desk-light .dw-hub small { font: 6px/2 ui-monospace, monospace; color: #68718c; letter-spacing: .04em; }
+.chart-desk-light .dw-transaction { order: 3; border: 1px solid #e2e7f2; border-left: 3px solid var(--node-color); border-radius: 8px; padding: 13px 14px; min-width: 0; background: #fcfcfe; }
+.chart-desk-light .dw-transaction .dw-eyebrow { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 9px; }
+.chart-desk-light .dw-transaction .dw-eyebrow span { color: var(--node-color); }
+.chart-desk-light .dw-transaction h3 { color: var(--node-color); font: 700 14px/1.7 ui-monospace, monospace; margin-top: 5px; }
+.chart-desk-light .dw-transaction h3 small { display: inline-block; color: var(--desk-muted); font: 9px/1.5 system-ui; margin-left: 6px; }
+.chart-desk-light .dw-transaction > strong { display: block; color: #141a2e; font-size: 12px; line-height: 1.7; }
+.chart-desk-light .dw-transaction p { color: #68718c; font: 11px/1.8 ui-monospace, monospace; margin-top: 4px; overflow-wrap: anywhere; }
+.chart-desk-light .dw-wheel-footer { border-top: 1px solid #edf0f6; padding: 12px 20px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #68718c; font: 9px/1.5 ui-monospace, monospace; }
+.chart-desk-light .dw-side-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.chart-desk-light .dw-verdict { padding-bottom: 18px; }
+.chart-desk-light .dw-call { display: flex; justify-content: space-between; align-items: center; color: #68718c; background: #f4f6fb; border: 1px solid #e2e7f2; border-radius: 9px; margin: 16px 18px 12px; padding: 12px 14px; font: 700 28px/1 ui-monospace, monospace; }
+.chart-desk-light .dw-call span { font-weight: 400; }
+.chart-desk-light .dw-verdict-buy .dw-call { background: #edf9f4; border-color: #b7e9d7; color: #0c9c6c; }
+.chart-desk-light .dw-verdict-sell .dw-call { background: #fff0f4; border-color: #f4cad6; color: #d43e61; }
+.chart-desk-light .dw-verdict p { color: #141a2e; font-size: 11px; line-height: 1.8; padding: 0 20px; overflow-wrap: anywhere; }
+.chart-desk-light .dw-verdict > small { display: block; color: #68718c; font: 9px/1.6 ui-monospace, monospace; padding: 7px 20px 0; overflow-wrap: anywhere; }
+.chart-desk-light .dw-flat { display: grid; justify-items: center; gap: 6px; padding: 22px 16px; }
+.chart-desk-light .dw-flat > span { color: #b8c0d2; font: 30px/1 monospace; }
+.chart-desk-light .dw-flat strong { font-size: 14px; color: #141a2e; font-weight: 600; }
+.chart-desk-light .dw-flat p { color: #68718c; font-size: 11px; }
+.chart-desk-light .dw-performance { display: grid; gap: 9px; margin: 0 18px; border-top: 1px solid #e2e7f2; padding: 15px 0 18px; font: 11px/1.5 ui-monospace, monospace; }
+.chart-desk-light .dw-performance > div, .chart-desk-light .dw-open-position dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.chart-desk-light .dw-performance dt, .chart-desk-light .dw-open-position dt { color: #68718c; }
+.chart-desk-light .dw-performance small { font-size: 8px; }
+.chart-desk-light .dw-open-position { padding: 16px 18px; }
+.chart-desk-light .dw-open-position + .dw-open-position { border-top: 1px solid #e2e7f2; }
+.chart-desk-light .dw-open-position > div { display: flex; justify-content: space-between; gap: 10px; color: #141a2e; }
+.chart-desk-light .dw-open-position small { font-size: 9px; color: #68718c; }
+.chart-desk-light .dw-open-position dl { display: grid; gap: 9px; margin-top: 14px; font: 10px/1.4 ui-monospace, monospace; }
+.chart-desk-light .dw-chart-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
+.chart-desk-light .dw-chart-heading h2 { color: #141a2e; font-size: 13px; letter-spacing: -.02em; }
+.chart-desk-light .dw-chart-heading small { font: 9px/1.7 ui-monospace, monospace; color: #68718c; }
+.chart-desk-light .dw-support-grid { display: grid !important; grid-template-columns: minmax(0,1fr); width: 100%; margin-top: 4px; }
+.chart-desk-light .dw-studio { margin: 10px 0; }
+.chart-desk-light .dw-log { margin-top: 20px; font-family: ui-monospace, SFMono-Regular, monospace; }
+.chart-desk-light .dw-log .dw-card-head { padding-bottom: 16px; }
+.chart-desk-light .dw-terminal-dollar { color: #0c9c6c; }
+.chart-desk-light .dw-log-columns, .chart-desk-light .dw-log-row { display: grid; grid-template-columns: 62px 60px minmax(0,1fr) 90px; gap: 10px; align-items: start; padding: 10px 20px; }
+.chart-desk-light .dw-log-columns { color: #8790a6; font-size: 8px; letter-spacing: .06em; border-top: 1px solid #e2e7f2; border-bottom: 1px solid #e2e7f2; background: #fafbfe; }
+.chart-desk-light .dw-log-columns > :last-child { text-align: right; }
+.chart-desk-light .dw-log-scroll { max-height: 325px; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c6cee0 transparent; }
+.chart-desk-light .dw-log-row { color: #68718c; border-bottom: 1px solid #edf0f6; font-size: 10px; line-height: 1.7; }
+.chart-desk-light .dw-log-row strong { color: #141a2e; }
+.chart-desk-light .dw-log-row p { font-size: 10px; overflow-wrap: anywhere; }
+.chart-desk-light .dw-log-tag { justify-self: start; font-size: 8px; border: 1px solid #e2e7f2; border-radius: 4px; padding: 0 5px; color: #7652c9; background: #f6f3fc; }
+.chart-desk-light .dw-log-enter .dw-log-tag, .chart-desk-light .dw-log-pass .dw-log-tag { background: #edf9f4; border-color: #c4eada; color: #0c9c6c; }
+.chart-desk-light .dw-log-veto .dw-log-tag { background: #fff0f4; border-color: #f4cad6; color: #d43e61; }
+.chart-desk-light .dw-log-money { display: grid; text-align: right; gap: 3px; font-size: 9px; }
+.chart-desk-light .dw-log-empty { color: #68718c; font-size: 10px; padding: 28px 20px; line-height: 1.8; }
+.chart-desk-light .dw-log-empty span { color: #0c9c6c; }
+.chart-desk-light .dw-log-footer { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; padding: 12px 20px; color: #68718c; font-size: 9px; border-top: 1px solid #e2e7f2; }
+/* Shared quote and indicator widgets keep their existing behavior and opt into
+   this route's palette through scoped legacy inline-color translations. */
+.chart-desk-light [style*="background: rgb(5, 6, 10)"],
+.chart-desk-light [style*="background: rgb(8, 12, 20)"],
+.chart-desk-light [style*="background: rgb(32, 40, 58)"],
+.chart-desk-light [style*="background: rgb(54, 60, 78)"] { background: #fff !important; border-color: #e2e7f2 !important; }
+.chart-desk-light [style*="color: rgb(67, 217, 255)"] { color: #0899c9 !important; }
+.chart-desk-light [style*="color: rgb(160, 107, 255)"] { color: #7652c9 !important; }
+.chart-desk-light [style*="color: rgb(209, 212, 220)"],
+.chart-desk-light [style*="color: rgb(240, 243, 250)"] { color: #141a2e !important; }
+.chart-desk-light [style*="color: rgb(120, 123, 134)"] { color: #68718c !important; }
+.chart-desk-light [style*="color-scheme: dark"] { color-scheme: light !important; }
+.app-main:has(> .chart-desk-light) { background: #f4f6fb; }
+/* CrewLayer is intentionally an App sibling. Only a mounted chart desk opts
+   its chips and contact shadows into the light treatment; sprites are intact. */
+.app-shell:has(.chart-desk-light) .crew-role-chip,
+.app:has(.chart-desk-light) .crew-role-chip { background: #fffffff5; border-color: #d7deed; color: #263653; box-shadow: 0 3px 10px #26365316; }
+.app-shell:has(.chart-desk-light) .crew-role-chip small,
+.app:has(.chart-desk-light) .crew-role-chip small { color: #68718c; }
+.app-shell:has(.chart-desk-light) .crew-shadow { background: #141a2e2e; box-shadow: 0 2px 5px #141a2e26; }
+@keyframes dw-orbit-turn { to { transform: rotate(360deg); } }
+@keyframes dw-orbit-counter { to { transform: rotate(-360deg); } }
+.chart-desk-light .dw-rotor, .chart-desk-light .dw-counter-rotor { animation-play-state: paused; }
+.chart-desk-light [data-motion="true"] .dw-rotor,
+.chart-desk-light [data-motion="true"] .dw-counter-rotor { animation-play-state: running; }
+@media (min-width: 650px) {
+  .chart-desk-light .dw-wheel-layout { grid-template-columns: 145px minmax(0,1fr); column-gap: 12px; row-gap: 12px; }
+  .chart-desk-light .dw-counters { order: 1; grid-column: 1; grid-row: 1; grid-template-columns: 1fr; gap: 10px; align-self: end; padding-left: 12px; }
+  .chart-desk-light .dw-counters dt { font-size: 9px; }
+  .chart-desk-light .dw-counters dd { font-size: 27px; }
+  .chart-desk-light .dw-counters > small br { display: initial; }
+  .chart-desk-light .dw-wheel { order: 2; grid-column: 2; grid-row: 1 / span 2; }
+  .chart-desk-light .dw-transaction { grid-column: 1; grid-row: 2; align-self: start; padding: 10px; }
+  .chart-desk-light .dw-transaction .dw-eyebrow { font-size: 8px; }
+  .chart-desk-light .dw-transaction h3 { font-size: 12px; }
+  .chart-desk-light .dw-transaction p { font-size: 9px; }
+  .chart-desk-light .dw-side-stack { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .chart-desk-light .dw-support-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1100px) {
+  .chart-desk-light .dw-overview { grid-template-columns: minmax(0,1fr) 300px; align-items: start; }
+  .chart-desk-light .dw-side-stack { grid-template-columns: minmax(0,1fr); }
+  .chart-desk-light .dw-wheel-layout { grid-template-columns: 145px minmax(0,1fr); padding-top: 0; }
+  .chart-desk-light .dw-wheel { max-width: 435px; }
+}
+@media (min-width: 1500px) {
+  .chart-desk-light .dw-wheel-layout { grid-template-columns: 100px minmax(0,1fr) 205px; }
+  .chart-desk-light .dw-transaction { grid-column: auto; grid-row: auto; align-self: center; padding: 14px; }
+  .chart-desk-light .dw-wheel { grid-column: auto; grid-row: auto; }
+  .chart-desk-light .dw-counters { grid-column: auto; grid-row: auto; align-self: center; }
+  .chart-desk-light .dw-transaction p { font-size: 11px; }
+}
+@media (max-width: 420px) {
+  .chart-desk-light .dw-brand-mark { flex-basis: 40px; height: 40px; border-radius: 12px; font-size: 32px; }
+  .chart-desk-light .dw-brand { gap: 9px; }
+  .chart-desk-light .dw-brand p { font-size: 9px; }
+  .chart-desk-light .dw-equity { text-align: left; margin-left: 49px; }
+  .chart-desk-light .dw-card-head { padding: 14px 13px 0; }
+  .chart-desk-light .dw-card-head h2 > span:not(.dw-terminal-dollar) { display: block; margin-left: 0; }
+  .chart-desk-light .dw-wheel-layout { padding: 6px 10px 14px; }
+  .chart-desk-light .dw-counters { gap: 5px; }
+  .chart-desk-light .dw-counters dt { font-size: 6.5px; }
+  .chart-desk-light .dw-counters dd { font-size: 20px; }
+  .chart-desk-light .dw-log-columns, .chart-desk-light .dw-log-row { grid-template-columns: 46px 45px minmax(0,1fr) 60px; gap: 5px; padding: 9px 10px; }
+  .chart-desk-light .dw-log-row { font-size: 8px; }
+  .chart-desk-light .dw-log-money { font-size: 8px; }
+  .chart-desk-light .dw-log-tag { padding: 0 3px; font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-desk-light .dw-rotor, .chart-desk-light .dw-counter-rotor { animation: none !important; }
+  .chart-desk-light .dw-agent { transition: none; }
+}

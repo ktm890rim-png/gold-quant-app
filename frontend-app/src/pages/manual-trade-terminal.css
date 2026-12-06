@@ -1,0 +1,109 @@
+.trade-terminal {
+  --td-line:#252534;
+  --td-muted:#9292aa;
+  --td-green:#51efba;
+  --td-red:#ff5289;
+  background:#05060a;
+  color:#e7e6ee;
+  border:1px solid var(--td-line);
+  border-radius:8px;
+  padding:0 12px 12px;
+  min-width:0;
+  color-scheme:dark;
+  font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-variant-numeric:tabular-nums;
+}
+.trade-terminal * { box-sizing:border-box; }
+.trade-terminal h1,.trade-terminal h2,.trade-terminal p,.trade-terminal dl { margin:0; }
+.trade-terminal button,.trade-terminal input,.trade-terminal select { font:inherit; }
+.trade-terminal button { border:1px solid #353545; border-radius:3px; background:#101019; color:#c3c3d2; padding:6px 10px; cursor:pointer; transition:background .15s,border-color .15s; }
+.trade-terminal button:hover:enabled { border-color:#9292aa; filter:brightness(1.15); }
+.trade-terminal button:disabled { opacity:.4; cursor:not-allowed; }
+.trade-terminal :is(button,input,select):focus-visible { outline:2px solid #43d9ff; outline-offset:3px; }
+.td-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:18px 0 14px; }
+.td-eyebrow { color:var(--td-muted); font-size:9px; letter-spacing:.14em; }
+.trade-terminal h1 { font-size:22px; font-weight:600; letter-spacing:.02em; }
+.trade-terminal h1 small { font-size:12px; color:#a78bfa; }
+.td-header-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.td-chip { display:inline-block; border:1px solid #48405d; color:#c2a4eb; border-radius:3px; padding:2px 6px; font-size:10px; white-space:nowrap; }
+.td-market { display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; border-block:1px solid var(--td-line); background:#08090f; margin:0 -12px 12px; padding:10px 12px; }
+.td-market>strong { font-size:15px; letter-spacing:.04em; }
+.td-market .td-price { font-size:26px; line-height:1.2; color:#43d9ff; font-weight:500; }
+.td-market>span:not(.td-chip),.td-market time { color:var(--td-muted); font-size:10px; }
+.td-market b:not(.td-price) { color:#e7e6ee; font-weight:500; }
+.td-market time { margin-left:auto; }
+.td-panel { min-width:0; background:#08090f; border:1px solid var(--td-line); border-radius:4px; margin-top:12px; overflow:hidden; }
+.td-panel-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:9px 12px; border-bottom:1px solid var(--td-line); background:#0b0b12; }
+.trade-terminal h2 { font-size:11px; font-weight:600; letter-spacing:.08em; }
+.td-panel-head h2 span { color:var(--td-muted); font-size:10px; font-weight:400; letter-spacing:.03em; }
+.td-panel-head>span:last-child { margin-left:auto; font-size:9px; color:var(--td-muted); }
+.td-mode-options { display:flex; flex-wrap:wrap; gap:6px; padding:12px 12px 8px; }
+.td-mode-options button { min-width:100px; }
+.td-mode-options button[aria-pressed=true] { border-color:#a78bfa; background:#21182f; color:#c9b5ff; }
+.td-mode-options small { font-size:9px; margin-left:8px; }
+.td-mode>p { padding:0 12px 8px; font-size:11px; }
+.td-accounts { display:grid; grid-template-columns:1.15fr 1fr; gap:12px; }
+.td-account-body { padding:12px; font-size:11px; }
+.td-account-body>p+p { margin-top:8px; }
+.td-account-numbers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding-bottom:12px; }
+.td-account-numbers dt { color:var(--td-muted); font-size:10px; }
+.td-account-numbers dd { margin:2px 0 0; font-size:16px; overflow-wrap:anywhere; }
+.td-workspace { display:grid; grid-template-columns:minmax(280px,.85fr) minmax(0,1.65fr); gap:12px; align-items:start; }
+.td-order-body { padding:12px; }
+.td-side-toggle { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; }
+.trade-terminal .td-side { padding:10px; border-color:currentColor; font-weight:700; opacity:.55; }
+.trade-terminal .td-buy { color:var(--td-green); }
+.trade-terminal .td-sell { color:var(--td-red); }
+.trade-terminal .td-side[aria-pressed=true] { opacity:1; background:#123329; box-shadow:inset 0 -2px currentColor; }
+.trade-terminal .td-side.td-sell[aria-pressed=true] { background:#361424; }
+.td-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.td-fields label { display:block; color:var(--td-muted); font-size:10px; }
+.trade-terminal input,.trade-terminal select { display:block; width:100%; min-width:0; border:1px solid #303042; border-radius:3px; padding:9px; background:#05060a; color:#e7e6ee; margin-top:5px; }
+.trade-terminal input[aria-invalid=true] { border-color:var(--td-red); }
+.td-fields small { display:block; padding-top:5px; overflow-wrap:anywhere; }
+.td-wide { grid-column:1/-1; }
+.td-stepper { display:grid; grid-template-columns:34px minmax(0,1fr) 34px; gap:5px; margin-top:5px; }
+.td-stepper input { margin:0; text-align:center; }
+.td-stepper button { font-size:18px; }
+.td-order-body>p { margin-top:10px; font-size:10px; line-height:1.7; }
+.trade-terminal .td-execute { width:100%; margin-top:14px; padding:14px 8px; font-size:15px; font-weight:700; letter-spacing:.08em; border-color:currentColor; background:#123329; }
+.trade-terminal .td-execute.td-sell { background:#361424; }
+.td-rule { border-top:1px solid #51412a; padding-top:10px; color:#d9ba76; }
+.trade-terminal .td-muted,.td-queue-main time { color:var(--td-muted); }
+.trade-terminal .td-up,.trade-terminal .td-success { color:var(--td-green); }
+.trade-terminal .td-down,.trade-terminal .td-validation,.trade-terminal .td-error { color:var(--td-red); }
+.trade-terminal .td-warn,.trade-terminal .td-mock { color:#e6bd72; }
+.trade-terminal .td-danger { border-color:#6b2b45; background:#26101a; color:#ff91b3; }
+.trade-terminal .td-approve { border-color:#28664e; background:#123329; color:var(--td-green); }
+.td-notice { margin:10px 0; padding:10px 12px; border:1px solid currentColor; border-radius:3px; overflow-wrap:anywhere; }
+.td-queue-labels { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:7px 12px; font-size:8px; color:var(--td-muted); border-bottom:1px solid var(--td-line); }
+.td-queue-row { padding:12px; border-bottom:1px solid var(--td-line); font-size:11px; }
+.td-queue-row:last-child { border-bottom:0; }
+.td-queue-main { display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; }
+.td-queue-main strong { font-size:11px; overflow-wrap:anywhere; }
+.td-confidence { color:#a78bfa; margin-left:auto; }
+.td-queue-detail { display:flex; gap:6px 18px; flex-wrap:wrap; margin-top:9px; color:var(--td-muted); font-size:10px; }
+.td-queue-row p { margin-top:8px; overflow-wrap:anywhere; }
+.td-queue-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.td-queue-actions button:first-of-type { margin-left:auto; }
+.td-empty { color:var(--td-muted); font-size:11px; padding:22px 12px; }
+.td-positions { padding:12px; }
+.td-positions h2 { font-size:12px !important; }
+.td-positions table { font-size:11px !important; }
+.td-positions th { font-size:9px; letter-spacing:.03em; font-weight:500; white-space:nowrap; }
+.td-positions td { white-space:nowrap; }
+.td-positions tbody tr:hover { background:#10101a; }
+.td-positions button { font-family:inherit; font-size:10px !important; padding:5px 8px !important; }
+.td-positions input { margin:0; }
+.td-log { padding:5px 12px; max-height:250px; overflow:auto; }
+.td-log-row { display:flex; align-items:baseline; gap:8px 12px; flex-wrap:wrap; padding:5px 0; border-bottom:1px solid #191921; font-size:10px; overflow-wrap:anywhere; }
+.td-log-row:last-child { border:0; }
+.td-log-row time { color:var(--td-muted); }
+.td-log-row strong { font-size:10px; font-weight:500; }
+.td-log-tag { color:#a78bfa; min-width:54px; font-size:9px; }
+.td-log-foot,.td-footer { color:var(--td-muted); font-size:9px; border-top:1px solid var(--td-line); padding:8px 12px; }
+.td-footer { margin-top:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 0 0; }
+@media (min-width:1350px) { .td-account-numbers { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:1000px) { .td-workspace { grid-template-columns:minmax(250px,1fr) minmax(0,1.2fr); } .td-accounts { grid-template-columns:1fr; gap:0; } }
+@media (max-width:700px) { .trade-terminal { padding-inline:8px; } .td-market { margin-inline:-8px; padding-inline:8px; gap:8px 12px; } .td-workspace { grid-template-columns:minmax(0,1fr); gap:0; } .td-header h1 { font-size:19px; } .td-header h1 small { font-size:10px; } .td-panel-head { padding:8px; } .td-market time { margin-left:0; } .td-positions { padding:8px; } .td-account-numbers dd { font-size:14px; } }
+@media (prefers-reduced-motion:reduce) { .trade-terminal button { transition:none; } }
