@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import NightDesk from './pages/NightDesk';
 import AgentTeam from './pages/AgentTeam';
 import AgentCrew from './pages/AgentCrew';
+import IntelOffice from './pages/IntelOffice';
 import DeskAnalytics from './pages/DeskAnalytics';
 import ChartView from './pages/ChartView';
 import ManualTrade from './pages/ManualTrade';
@@ -27,13 +28,14 @@ import { fetchRiskStatus, type RiskStatus } from './services/api';
 import { AuroraBackground, TickerTape } from './fx/FutureFx';
 import type { TickerItem } from './fx/FutureFx';
 import { connectTickStream } from './services/ws';
-import Agent from './components/Agent/Agent';
+import CrewLayer from './components/Agent/CrewLayer';
 import { AgentProvider } from './context/AgentContext';
 
 export type TabKey =
   | 'nightdesk'
   | 'team'
   | 'crew'
+  | 'office'
   | 'analytics'
   | 'chart'
   | 'manual'
@@ -105,6 +107,7 @@ interface TabDef {
 }
 
 const PRIMARY_TABS: TabDef[] = [
+  { key: 'office', label: '办公室', icon: 'M3 21h18M5 21V5h14v16M9 5V3h6v2M8 9h2M14 9h2M8 13h2M14 13h2M10 21v-4h4v4' },
   { key: 'nightdesk', label: '夜盘台', icon: 'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2zM16 3v4M14 5h4' },
   { key: 'team', label: '智能体团队', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 4.5a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.2 3.5 4.6' },
   { key: 'crew', label: '智能体工作台', icon: 'M4 5h16M4 12h10M4 19h16M17 9l3 3-3 3' },
@@ -219,6 +222,7 @@ export default function App() {
         {tab === 'nightdesk' && <NightDesk />}
         {tab === 'team' && <AgentTeam />}
         {tab === 'crew' && <AgentCrew />}
+        {tab === 'office' && <IntelOffice />}
         {tab === 'analytics' && <DeskAnalytics />}
         {tab === 'chart' && <ChartView />}
         {tab === 'manual' && <ManualTrade />}
@@ -275,7 +279,7 @@ export default function App() {
           </div>
         )}
       </nav>
-        <Agent />
+        {(tab === 'nightdesk' || tab === 'chart') && <CrewLayer />}
       </div>
     </AgentProvider>
   );

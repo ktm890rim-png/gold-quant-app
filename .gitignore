@@ -1,0 +1,74 @@
+# ── Secrets / local config (NEVER commit) ──────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credential*
+.secrets/
+
+# ── Python ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# ── Data (market CSVs are large + read-only reference; never commit) ───
+data/
+*.csv
+!**/sample*.csv
+*.parquet
+*.feather
+
+# ── Logs / runtime output ──────────────────────────────────────────────
+logs/
+*.log
+*.out
+nohup.out
+*.pid
+
+# ── Backtest / demo output ─────────────────────────────────────────────
+out/
+output/
+reports/
+demo_out/
+*.report.json
+
+# ── Node / frontend ────────────────────────────────────────────────────
+node_modules/
+frontend-app/node_modules/
+frontend-app/dist/
+frontend-app/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── MT5 gateway runtime ────────────────────────────────────────────────
+mt5-gateway/*.log
+mt5-gateway/*.json.tmp
+
+# ── Editors / OS ───────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Misc ───────────────────────────────────────────────────────────────
+.cache/
+tmp/
+*.tmp
+*.bak

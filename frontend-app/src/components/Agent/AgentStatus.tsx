@@ -4,6 +4,7 @@ import { AGENT_SKINS, useAgent, type AgentSkin, type ViewMode } from '../../cont
 import { riskEngine } from '../../Risk/riskEngine';
 import { paperTrader } from '../../Strategy/paperTrader';
 import { exportBehaviourLog, signalBus } from '../../Strategy/signalBus';
+import type { CREW_ROLES, CrewRole, CrewSnapshot } from '../../Strategy/workEngine';
 
 const SKIN_LABELS: Record<AgentSkin, string> = {
   daodun: '刀盾狗', 'banana-cat': '香蕉猫', nailong: '奶龙', waibi: '歪比巴卜', bababoyi: '巴巴博一', baga: '八嘎狗',
@@ -12,6 +13,15 @@ const SKIN_LABELS: Record<AgentSkin, string> = {
 const STRATEGY_KEYS = ['trend-follow', 'mean-revert', 'breakout', 'risk-guard'];
 
 interface AgentStatusProps {
+  crew?: {
+    members: typeof CREW_ROLES;
+    selected: CrewRole;
+    onSelect: (role: CrewRole) => void;
+    enabled: boolean;
+    setEnabled: (enabled: boolean) => void;
+    snapshot: CrewSnapshot;
+    labels: Record<CrewRole, string>;
+  };
   onClose: () => void;
   onViewMode: (mode: ViewMode) => void;
   skinSources: Record<AgentSkin, string>;
@@ -32,7 +42,7 @@ function formatEvent(event: ReturnType<typeof useAgent>['state']['lastEvent']): 
   return `${direction} · ${event.price.toFixed(2)} · ${event.reason}`;
 }
 
-export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentStatusProps) {
+export default function AgentStatus({ onClose, onViewMode, skinSources, crew }: AgentStatusProps) {
   const { state, dispatch, paperState } = useAgent();
   const [strategies, setStrategies] = useState<Record<string, boolean>>(readStrategies);
   const [logVersion, setLogVersion] = useState(0);
@@ -94,7 +104,7 @@ export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentS
     const price = 2650 + (Math.random() * 4 - 2);
     paperTrader.markToMarket(price, 42);
     signalBus.emit({
-      type: long ? 'SIGNAL_LONG' : 'SIGNAL_SHORT', price, reason: '演示：自由活动 agent 发现机会', confidence: 0.86,
+      type: long ? 'SIGNAL_LONG' : 'SIGNAL_SHORT', price, reason: 'DEMO：本地 PAPER 协作信号', confidence: 0.86,
       suggestedSize: 0.01, stopLoss: long ? price - 8 : price + 8, takeProfit: long ? price + 14 : price - 14,
       strategyKey: `demo-${Date.now()}`, ts: Date.now(),
     });
@@ -117,18 +127,18 @@ export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentS
     <div data-agent-overlay="true" className="gq-agent-sheet-layer" style={layerStyle}>
       <div aria-hidden="true" onClick={onClose} style={backdropStyle} />
       <div style={{ ...sheetFrameStyle, bottom: navClearance }}>
-        <section className="gq-agent-status-panel" role="dialog" aria-modal="true" aria-label="自由活动 agent 状态" style={panelStyle}>
+        <section className="gq-agent-status-panel" role="dialog" aria-modal="true" aria-label={crew ? "CREW 协作状态" : "自由活动 agent 状态"} style={panelStyle}>
           <div style={panelHeaderStyle}>
             <div>
-              <div style={eyebrowStyle}>FREE-ROAMING AGENT</div>
-              <strong style={{ fontSize: 17 }}>自由活动控制台</strong>
+              <div style={eyebrowStyle}>{crew ? 'CREW / PAPER WORK DESK' : 'FREE-ROAMING AGENT'}</div>
+              <strong style={{ fontSize: 17 }}>{crew ? `${crew.members[crew.selected].name} · ${crew.labels[crew.selected]}` : '自由活动控制台'}</strong>
             </div>
             <button ref={closeButton} type="button" onClick={onClose} aria-label="关闭 agent 状态面板" style={iconButtonStyle}>×</button>
           </div>
 
           <div style={stateRowStyle}>
             <span className={`gq-agent-status-dot ${state.status.toLowerCase()}`} />
-            <span>{state.status === 'Alert' ? '风控拦截！' : state.status === 'Signal' ? '发现信号！' : state.status === 'Scanning' ? '扫描信号…' : '巡视中'}</span>
+            <span>{crew ? !crew.enabled ? '协作已暂停 · 全员驻站' : crew.snapshot.running.find(t => t.role === crew.selected)?.title ?? '驻站待命' : state.status === 'Alert' ? '风控拦截！' : state.status === 'Signal' ? '发现信号！' : state.status === 'Scanning' ? '扫描信号…' : '巡视中'}</span>
             <span style={{ marginLeft: 'auto', color: state.emergencyStopped ? '#ff5e7a' : '#2ee6a8', fontSize: 11 }}>{state.emergencyStopped ? 'STOPPED' : 'PAPER'}</span>
           </div>
 
@@ -145,7 +155,27 @@ export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentS
             <div><span style={labelStyle}>权益</span><strong style={{ fontSize: 16 }}>${paperState.account.equity.toFixed(2)}</strong></div>
           </div>
 
-          <div style={sectionStyle}>
+          {crew ? <div style={sectionStyle}>
+            <div style={labelStyle}>CREW overview · {crew.snapshot.running.length}/3 工作槽 · {crew.snapshot.queued.length} 排队</div>
+            <div className="crew-overview">{(Object.keys(crew.members) as CrewRole[]).map(role => {
+              const task = crew.snapshot.running.find(t => t.role === role);
+              const live = crew.enabled && !state.emergencyStopped && !!task;
+              return <button key={role} type="button" aria-pressed={crew.selected === role} onClick={() => crew.onSelect(role)}>
+                <span className={`crew-dot ${live ? 'live' : ''}`} />
+                <img src={skinSources[crew.members[role].skin]} alt="" />
+                <span>{crew.members[role].name}</span><small>{crew.labels[role]} · {live ? task?.status === 'travelling' ? '赶往任务' : '工作中' : '驻站'}</small>
+              </button>;
+            })}</div>
+            <div style={{ ...labelStyle, marginTop: 12 }}>当前任务</div>
+            {(() => {
+              const task = crew.snapshot.running.find(t => t.role === crew.selected);
+              return <p style={{ ...metaStyle, lineHeight: 1.7 }}>{crew.enabled && task ? `${task.title} · ${task.detail} · ${(task.durationMs / 1000).toFixed(1)}s` : '站点值守 · 等待工作引擎分派'}</p>;
+            })()}
+            <div style={labelStyle}>近期任务日志 · {crew.labels[crew.selected]}</div>
+            <div className="crew-task-log">{crew.snapshot.log.filter(t => t.role === crew.selected).slice(-8).reverse().map(task => <p key={task.id}><b>{task.resultTag ?? 'PASS'}</b> · {task.title}<br />{task.detail}</p>)}
+              {!crew.snapshot.log.some(t => t.role === crew.selected) && <p>暂无完成任务 · DEMO 可触发本地协作链</p>}
+            </div>
+          </div> : <div style={sectionStyle}>
             <div style={labelStyle}>皮肤</div>
             <div style={skinGridStyle}>
               {AGENT_SKINS.map((skin) => (
@@ -156,7 +186,7 @@ export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentS
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           <div style={sectionStyle}>
             <div style={labelStyle}>策略开关</div>
@@ -166,10 +196,10 @@ export default function AgentStatus({ onClose, onViewMode, skinSources }: AgentS
           </div>
 
           <div style={controlRowStyle}>
-            <label style={{ ...toggleRowStyle, flex: 1 }}><span>自由活动</span><input type="checkbox" checked={state.roamEnabled} onChange={(event) => dispatch({ type: 'SET_ROAM_ENABLED', enabled: event.target.checked })} /><span className="gq-agent-toggle" /></label>
-            <select value={state.viewMode} onChange={(event) => onViewMode(event.target.value as ViewMode)} aria-label="agent 视图模式" style={selectStyle}>
+            <label style={{ ...toggleRowStyle, flex: 1 }}><span>{crew ? '协作开关' : '自由活动'}</span><input type="checkbox" checked={crew ? crew.enabled : state.roamEnabled} onChange={(event) => crew ? crew.setEnabled(event.target.checked) : dispatch({ type: 'SET_ROAM_ENABLED', enabled: event.target.checked })} /><span className="gq-agent-toggle" /></label>
+            {!crew && <select value={state.viewMode} onChange={(event) => onViewMode(event.target.value as ViewMode)} aria-label="agent 视图模式" style={selectStyle}>
               <option value="expanded">展开</option><option value="minimized">最小化</option><option value="hidden">隐藏</option>
-            </select>
+            </select>}
           </div>
 
           <div style={buttonRowStyle}>

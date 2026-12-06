@@ -1,3 +1,6 @@
+import { RollingPrice, TweenNumber, useMotionAllowed } from '../components/LivingMotion';
+import LivePricePanel from '../components/LivePricePanel';
+import EquityCurve from '../components/EquityCurve';
 /**
  * Dashboard.tsx — 总览看板（包 #30）
  *
@@ -265,6 +268,8 @@ const valueStyle: React.CSSProperties = {
 const POLL_MS = 5000;
 
 export default function Dashboard(): JSX.Element {
+  const motion = useMotionAllowed();
+  const [equityHistory, setEquityHistory] = useState<{ mock: boolean; currency: string; points: { ts: number; equity: number }[] } | null>(null);
   const [account, setAccount] = useState<AccountInfo | null>(null);
   const [positions, setPositions] = useState<PositionInfo[]>([]);
   const [strategies, setStrategies] = useState<StrategyInfo[]>([]);
@@ -283,6 +288,7 @@ export default function Dashboard(): JSX.Element {
   const panicTimer = useRef<number | null>(null);
 
   const refresh = useCallback(async () => {
+    if (document.hidden) return;
     try {
       const [accRaw, posRaw, stratRaw, riskRaw] = await Promise.all([
         fetchAccount(),
@@ -290,6 +296,7 @@ export default function Dashboard(): JSX.Element {
         fetchStrategies(),
         fetchRiskConfig(),
       ]);
+      if (document.hidden) return;
       const acc = normalizeAccount(accRaw);
       const pos = normalizePositions(posRaw);
       // 浮动盈亏优先用持仓合计（与持仓表口径一致），账户接口没给时兜底
@@ -298,6 +305,7 @@ export default function Dashboard(): JSX.Element {
       }
       const rk = normalizeRisk(riskRaw);
       setAccount(acc);
+      setEquityHistory(previous => ({ mock: acc.isMock, currency: acc.currency, points: [...(previous?.mock === acc.isMock && previous.currency === acc.currency ? previous.points.slice(-119) : []), { ts: Date.now(), equity: acc.equity }] }));
       setPositions(pos.positions);
       setStrategies(normalizeStrategies(stratRaw));
       setRisk(rk);
@@ -310,9 +318,11 @@ export default function Dashboard(): JSX.Element {
   }, []);
 
   useEffect(() => {
+    const resume = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener('visibilitychange', resume);
     void refresh();
     const id = window.setInterval(() => void refresh(), POLL_MS);
-    return () => window.clearInterval(id);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', resume); };
   }, [refresh]);
 
   useEffect(() => {
@@ -374,7 +384,7 @@ export default function Dashboard(): JSX.Element {
   }, [panicBusy, panicStep, refresh]);
 
   return (
-    <div style={{ padding: 20, fontFamily: 'system-ui, -apple-system, sans-serif', color: '#43d9ff' }}>
+    <div className="ld-desk" data-motion={motion} data-feed-live={!!account && !loadError} style={{ padding: 20, fontFamily: 'system-ui, -apple-system, sans-serif', color: '#43d9ff' }}>
       {/* 标题行 + MOCK 徽章 */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <h1 style={{ fontSize: 24, margin: 0, color: '#43d9ff' }}>总览看板 · XAUUSD</h1>
@@ -414,6 +424,11 @@ export default function Dashboard(): JSX.Element {
       </div>
 
       <DualPrice />
+      <LivePricePanel />
+      <section className="ld-scan" data-feed-live={!!account && !loadError} style={{ marginTop: 12, ...cardStyle }}>
+        <div style={labelStyle}>PAPER EQUITY · 本页采样 {equityHistory?.mock ? 'MOCK' : account ? 'API' : '等待账户'}</div>
+        <EquityCurve points={equityHistory?.points ?? []} height={130} live={!!account && !loadError} />
+      </section>
       <FeedStatusPanel />
 
       {loadError && (
@@ -450,7 +465,7 @@ export default function Dashboard(): JSX.Element {
         />
         <div style={cardStyle}>
           <div style={labelStyle}>可用保证金 Free Margin</div>
-          <div style={valueStyle}>{account ? fmtMoney(account.freeMargin, account.currency) : '—'}</div>
+          <div style={valueStyle}>{account ? <><TweenNumber value={account.freeMargin} digits={2} /> {account.currency}</> : '—'}</div>
         </div>
         {account?.marginLevel != null ? (
           <GlowStat
@@ -495,7 +510,7 @@ export default function Dashboard(): JSX.Element {
               color: pnlColor(account?.floatingPnl ?? floatingTotal),
             }}
           >
-            {account ? fmtMoney(account.floatingPnl || floatingTotal, account.currency) : '—'}
+            {account ? <><TweenNumber value={account.floatingPnl || floatingTotal} digits={2} /> {account.currency}</> : '—'}
           </div>
           <div style={{ fontSize: 12, color: '#a06bff', marginTop: 4 }}>
             {positions.length} 笔持仓 · 共 {totalLot.toFixed(2)} 手
@@ -537,12 +552,13 @@ export default function Dashboard(): JSX.Element {
                 style={{
                   position: 'absolute',
                   top: 3,
-                  left: masterOn ? 33 : 3,
+                  left: 3,
+                  transform: masterOn ? 'translateX(30px)' : 'translateX(0)',
                   width: 28,
                   height: 28,
                   borderRadius: '50%',
                   background: '#05060a',
-                  transition: 'left 0.15s ease',
+                  transition: 'transform 0.15s ease',
                 }}
               />
             </button>
@@ -566,10 +582,10 @@ export default function Dashboard(): JSX.Element {
             }}
           >
             <div>
-              启用策略：<strong>{enabledCount}</strong> / {strategies.length}
+              启用策略：<strong><TweenNumber value={enabledCount} /></strong> / {strategies.length}
             </div>
             <div>
-              当前持仓：<strong>{positions.length}</strong>
+              当前持仓：<strong><TweenNumber value={positions.length} /></strong>
               {risk?.maxPositions != null ? ` / 上限 ${risk.maxPositions}` : ''}
             </div>
             <div>
@@ -674,7 +690,7 @@ export default function Dashboard(): JSX.Element {
               </thead>
               <tbody>
                 {positions.map((p) => (
-                  <tr key={String(p.ticket)} style={{ borderBottom: '1px solid rgba(67,217,255,0.28)' }}>
+                  <tr className="ld-enter" key={String(p.ticket)} style={{ borderBottom: '1px solid rgba(67,217,255,0.28)' }}>
                     <td style={{ padding: '9px 12px', color: '#43d9ff' }}>{String(p.ticket)}</td>
                     <td style={{ padding: '9px 12px', color: '#43d9ff' }}>
                       {magicToName.get(p.magic) ?? '手动/未知'}
@@ -692,7 +708,7 @@ export default function Dashboard(): JSX.Element {
                     </td>
                     <td style={{ padding: '9px 12px', color: '#43d9ff' }}>{p.lot.toFixed(2)}</td>
                     <td style={{ padding: '9px 12px', color: '#43d9ff' }}>{fmtPrice(p.openPrice)}</td>
-                    <td style={{ padding: '9px 12px', color: '#43d9ff' }}>{fmtPrice(p.currentPrice)}</td>
+                    <td style={{ padding: '9px 12px', color: '#43d9ff' }}><RollingPrice value={p.currentPrice} /></td>
                     <td style={{ padding: '9px 12px', color: p.sl == null ? '#a06bff' : '#43d9ff' }}>
                       {p.sl == null ? '⚠ 无止损' : fmtPrice(p.sl)}
                     </td>
@@ -706,7 +722,7 @@ export default function Dashboard(): JSX.Element {
                         color: pnlColor(p.profit),
                       }}
                     >
-                      {fmtMoney(p.profit)}
+                      <TweenNumber value={p.profit} digits={2} />
                     </td>
                   </tr>
                 ))}

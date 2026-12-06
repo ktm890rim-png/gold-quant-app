@@ -1,3 +1,4 @@
+import { useMotionAllowed } from './LivingMotion';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 export interface NetworkAgent {
@@ -5,6 +6,7 @@ export interface NetworkAgent {
   name: string;
   color: string;
   status: string;
+  hasTask?: boolean;
 }
 
 export type NetworkEventKind = '巡检' | '交接' | '警报' | '否决' | '提案' | '汇报';
@@ -22,6 +24,7 @@ export interface AgentNetworkProps {
   agents: readonly NetworkAgent[];
   events: readonly NetworkEvent[];
   onSelect?: (agentKey: string) => void;
+  motion?: boolean;
 }
 
 const RECENT_MS = 8000;
@@ -67,7 +70,8 @@ export const MOCK_NETWORK: AgentNetworkProps = {
 };
 
 /** Pure presentation: no services, polling, implicit fixture fallback, or trading actions. */
-export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
+export function AgentNetwork({ agents, events, onSelect, motion = true }: AgentNetworkProps) {
+  const allowed = useMotionAllowed() && motion;
   const instanceId = useId().replace(/:/g, '');
   const hostRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -134,9 +138,9 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
         schedule();
       }, Math.min(2147483647, Math.max(1, next - time + 1)));
     };
-    schedule();
+    if (!document.hidden) schedule();
     return () => window.clearTimeout(timeout);
-  }, [events]);
+  }, [events, allowed]);
 
   const nodes = colleagues.map((agent, index) => {
     // Equal vertical spacing on each half of an ellipse keeps Chinese microtype
@@ -157,6 +161,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
     const bend = (index % 2 ? 1 : -1) * Math.min(30, length * 0.12);
     const controlX = (sx + x) / 2 - dy / length * bend;
     const controlY = (sy + y) / 2 + dx / length * bend;
+
     const event = latest.get(agent.key);
     const age = event ? now - epoch(event.ts) : Infinity;
     const recent = age >= 0 && age < CHIP_MS;
@@ -164,7 +169,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
     return {
       agent, index, right, x, y, sx, sy, controlX, controlY,
       event, recent, label, alert: label === '警报',
-      active: agent.status === 'working' || (age >= 0 && age < RECENT_MS),
+      active: agent.hasTask || agent.status === 'working' || (age >= 0 && age < RECENT_MS),
       phase: index * 2.399963229728653,
       path: `M ${sx} ${sy} Q ${controlX} ${controlY} ${x} ${y}`,
     };
@@ -188,7 +193,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
 
   useEffect(() => {
     const svg = svgRef.current;
-    if (!svg || reducedMotion) return;
+    if (!svg || reducedMotion || !allowed || !activeCount) return;
     // Mutate SVG attributes in one frame loop; no animation state rerenders.
     const animated = Array.from(svg.querySelectorAll<SVGGElement>('[data-agent-motion]')).map(group => ({
       key: group.dataset.key ?? '',
@@ -196,6 +201,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
       flow: group.querySelector<SVGPathElement>('[data-flow-line]'),
       pulse: group.querySelector<SVGCircleElement>('[data-pulse]'),
       content: group.querySelector<SVGGElement>('[data-agent-content]'),
+      glow: group.querySelector<SVGCircleElement>('[data-task-glow]'),
       ring: group.querySelector<SVGCircleElement>('[data-working-ring]'),
       chip: group.querySelector<SVGGElement>('[data-event-chip]'),
       alert: group.querySelector<SVGCircleElement>('[data-alert-flash]'),
@@ -229,8 +235,8 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
       const positions = new Map<string, { sx: number; sy: number; x: number; y: number; qx: number; qy: number }>();
       for (const item of animated) {
         const phase = elapsed + item.phase;
-        const dx = Math.sin(phase * 0.42) * 2.4;
-        const dy = Math.cos(phase * 0.42) * 1.8;
+        const dx = item.flow ? Math.sin(phase * 0.42) * 2.4 : 0;
+        const dy = item.flow ? Math.cos(phase * 0.42) * 1.8 : 0;
         const x = item.x + dx;
         const y = item.y + dy;
         const qx = item.qx + dx * 0.5;
@@ -238,6 +244,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
         const path = `M ${item.sx} ${item.sy} Q ${qx} ${qy} ${x} ${y}`;
         for (const edge of item.edges) edge.setAttribute('d', path);
         item.content?.setAttribute('transform', `translate(${dx} ${dy})`);
+        item.glow?.setAttribute('transform', `translate(${item.x} ${item.y}) scale(${1 + 0.22 * Math.sin(phase * 2)}) translate(${-item.x} ${-item.y})`);
         item.ring?.setAttribute('transform', `rotate(${(phase * 42) % 360} ${item.x} ${item.y})`);
         item.flow?.setAttribute('stroke-dashoffset', String(-phase * 18));
         if (item.pulse) {
@@ -285,7 +292,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
       }
       hubRing?.setAttribute('transform', `rotate(${elapsed * 18} ${cx} ${cy})`);
       hubRing?.setAttribute('stroke-opacity', String(0.35 + 0.25 * (0.5 + 0.5 * Math.sin(elapsed * 1.1))));
-      hubBreath?.setAttribute('r', String(45 + 1.6 * Math.sin(elapsed * 1.1)));
+      hubBreath?.setAttribute('transform', `translate(${cx} ${cy}) scale(${1 + .035 * Math.sin(elapsed * 1.1)}) translate(${-cx} ${-cy})`);
       hubBreath?.setAttribute('stroke-opacity', String(0.08 + 0.09 * (0.5 + 0.5 * Math.sin(elapsed * 1.1))));
       frame = window.requestAnimationFrame(draw);
     };
@@ -307,6 +314,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
         for (const edge of item.edges) edge.setAttribute('d', basePath);
         item.content?.removeAttribute('transform');
         item.ring?.removeAttribute('transform');
+        item.glow?.removeAttribute('transform');
         item.pulse?.setAttribute('opacity', '0');
         item.chip?.setAttribute('opacity', '1');
         item.chip?.removeAttribute('transform');
@@ -316,11 +324,11 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
       for (const transfer of transfers) transfer.packet?.setAttribute('opacity', '0');
       hubRing?.removeAttribute('transform');
       hubRing?.setAttribute('stroke-opacity', '0.5');
-      hubBreath?.setAttribute('r', '45');
+      hubBreath?.removeAttribute('transform');
       hubBreath?.setAttribute('stroke-opacity', '0.1');
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [animationKey, cx, cy, width, height, reducedMotion]);
+  }, [animationKey, cx, cy, width, height, reducedMotion, allowed, activeCount]);
 
   return (
     <div ref={hostRef} data-agent-network="" style={{ width: '100%', minWidth: 0,
@@ -421,7 +429,7 @@ export function AgentNetwork({ agents, events, onSelect }: AgentNetworkProps) {
                 {node.agent.status === 'working' && <circle data-working-ring="" cx={node.x} cy={node.y}
                   r="12" fill="none" stroke={node.agent.color} strokeWidth="1"
                   strokeDasharray="2 5" opacity=".85" />}
-                <circle cx={node.x} cy={node.y} r={node.active ? 9 : 6}
+                <circle data-task-glow={node.active ? '' : undefined} cx={node.x} cy={node.y} r={node.active ? 9 : 6}
                   fill={node.agent.color} opacity={node.active ? 0.12 : 0.05} />
                 {!reducedMotion && node.alert && <circle data-alert-flash="" cx={node.x} cy={node.y}
                   r="15" fill="none" stroke="#ff5e7a" strokeWidth="2" opacity="0" />}

@@ -1,5 +1,8 @@
+import { workEngine } from '../Strategy/workEngine';
+import { TweenNumber, useMotionAllowed } from '../components/LivingMotion';
+import LivePricePanel from '../components/LivePricePanel';
 import DualPrice, { PrimaryPrice } from '../components/DualPrice';
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType } from 'react';
 import { fetchWorkers, fetchActivity, fetchOutbox, WORKER_STATUS_LABELS,
   type WorkersResult, type ActivityResult, type OutboxResult } from '../services/agentWorkers';
 import { fetchTeamSnapshot, COLLEAGUE_STATUS, type TeamSnapshot } from '../services/agentTeam';
@@ -14,8 +17,9 @@ interface MeshProps {
   agents: { key: string; name: string; color: string; status: string }[];
   events: { agentKey: string; kind: string; ts: string | number }[];
   onSelect?: (key: string) => void;
+  motion?: boolean;
 }
-interface CurveProps { points: { ts: number | string; equity: number }[]; height?: number }
+interface CurveProps { points: { ts: number | string; equity: number }[]; height?: number; live?: boolean }
 const meshModules = import.meta.glob<{ default: ComponentType<MeshProps> }>('../components/AgentNetwork.tsx', { eager: true });
 const curveModules = import.meta.glob<{ default: ComponentType<CurveProps> }>('../components/EquityCurve.tsx', { eager: true });
 const AgentNetwork = meshModules['../components/AgentNetwork.tsx']?.default;
@@ -60,6 +64,8 @@ function MiniCurve({ points }: CurveProps) {
 }
 
 export default function NightDesk() {
+  const motion = useMotionAllowed();
+  const crew = useSyncExternalStore(workEngine.subscribe, workEngine.getSnapshot, workEngine.getSnapshot);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [live, setLive] = useState(true);
   const [refresh, setRefresh] = useState(0);
@@ -75,7 +81,7 @@ export default function NightDesk() {
     let disposed = false;
     let busy = false;
     const load = async () => {
-      if (busy || disposed) return;
+      if (busy || disposed || document.hidden) return;
       busy = true;
       setLoading(true);
       try {
@@ -85,7 +91,7 @@ export default function NightDesk() {
           fetchOutbox().catch(() => fetchOutbox('MOCK')),
           fetchTeamSnapshot(), fetchAutoStatus(), fetchDecisions(100), fetchPaperAccount(), fetchPending(),
         ]);
-        if (disposed) return;
+        if (disposed || document.hidden) return;
         const at = Date.now();
         const accountSource: DataSource = paper.mock ? 'MOCK' : paper.source;
         if (!Number.isFinite(paper.equity)) throw new Error('模拟盘净值无效');
@@ -109,9 +115,11 @@ export default function NightDesk() {
         if (!disposed) setLoading(false);
       }
     };
+    const resume = () => { if (!document.hidden && live) void load(); };
+    document.addEventListener('visibilitychange', resume);
     void load();
     const interval = live ? window.setInterval(() => { void load(); }, 5000) : undefined;
-    return () => { disposed = true; if (interval !== undefined) window.clearInterval(interval); };
+    return () => { disposed = true; document.removeEventListener('visibilitychange', resume); if (interval !== undefined) window.clearInterval(interval); };
   }, [live, refresh]);
 
   const logs = useMemo<LogRow[]>(() => {
@@ -149,7 +157,9 @@ export default function NightDesk() {
   const lastLog = [...logs].reverse().find(l => l.key === selected && l.source === chosen?.source);
   const lastOutput = lastLog && (!chosen?.lastRun || epoch(lastLog.ts) >= epoch(chosen.lastRun))
     ? lastLog.text : chosen?.output || lastLog?.text;
-  const meshAgents = agents.map((a, i) => ({ key: a.key, name: a.name, status: a.status, color: COLORS[i % COLORS.length] }));
+  const crewRoles: Record<string, string> = { strategy_hunter: 'scout', structure_analyst: 'analyst', position_manager: 'manager', strategy_manager: 'manager' };
+  const meshAgents = agents.map((a, i) => ({ key: a.key, name: a.name, status: a.status,
+    hasTask: !crew.paused && crew.running.some(task => task.role === (crewRoles[a.key] || a.key)), color: COLORS[i % COLORS.length] }));
   const meshEvents = logs.map(l => ({ agentKey: l.key, kind: l.kind === 'question' ? 'proposal' : l.kind, ts: l.ts }));
   const sources = snapshot ? [snapshot.workers.source, snapshot.activity.source, snapshot.outbox.source, snapshot.team.source,
     snapshot.auto.source, snapshot.paper.source, snapshot.pending.source, ...snapshot.decisions.map(d => d.source)] : [];
@@ -183,8 +193,8 @@ export default function NightDesk() {
     if (followRef.current && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [scrollSignature]);
 
-  return <main className="gq-nightdesk" aria-label="夜盘台智能体作战中心">
-    <header className="nd-topbar">
+  return <main className="gq-nightdesk ld-desk" data-motion={motion && live} data-feed-live={live && !!snapshot && !error} aria-label="夜盘台智能体作战中心">
+    <header className="nd-topbar" data-agent-anchor="risk">
       <div className="nd-brand"><span className="nd-brand-icon" aria-hidden="true">✦</span><div>
         <p className="nd-label">GROKBOT / OPERATIONS CENTER</p><h1>GOLD / <span>#night-desk</span></h1>
       </div></div>
@@ -204,14 +214,15 @@ export default function NightDesk() {
         { label: '议会裁决', value: councilCount ?? '—', note: '最近100条决策中明确标记议会的AI阶段记录数', source: decisionsSource },
         { label: '风控拦截', value: snapshot?.auto.counters.risk_blocks ?? '—', note: '闭环服务累计硬风控拦截数', source: snapshot?.auto.source },
         { label: '待确认', value: snapshot ? approvals.length : '—', note: '未过期交易信号 + worker提案 + 团队权限申请；仅展示', source: hasMock ? 'MOCK' as const : snapshot ? 'api' as const : null },
-      ].map(item => <div className="nd-metric" key={item.label} title={item.note}><span className="nd-label">{item.label} <Source source={item.source} /></span><strong className="nd-mono">{item.value}</strong></div>)}
+      ].map(item => <div className="nd-metric" data-agent-anchor={item.label === '信号' ? 'signals' : undefined} key={item.label} title={item.note}><span className="nd-label">{item.label} <Source source={item.source} /></span><strong className="nd-mono">{typeof item.value === 'number' ? <TweenNumber value={item.value} active={live} /> : item.value}</strong></div>)}
       <div className="nd-metric nd-equity-metric"><span className="nd-label">PAPER 净值 <Source source={snapshot?.paper.source} /></span>
-        <strong className="nd-mono">{snapshot ? money(snapshot.paper.equity) : '—'} <small>{snapshot?.paper.currency || 'USD'}</small></strong></div>
+        <strong className="nd-mono">{snapshot ? <TweenNumber value={snapshot.paper.equity} digits={2} active={live} /> : '—'} <small>{snapshot?.paper.currency || 'USD'}</small></strong></div>
       <div className="nd-metric" title="以本页首次收到的同来源模拟盘净值为基准，包含浮动盈亏；切换来源时重置">
-        <span className="nd-label">SESSION PnL</span><strong className={`nd-mono ${pnl !== null && pnl < 0 ? 'nd-negative' : ''}`}>{pnl === null ? '—' : `${pnl >= 0 ? '+' : ''}${money(pnl)}`}</strong>
+        <span className="nd-label">SESSION PnL</span><strong className={`nd-mono ${pnl !== null && pnl < 0 ? 'nd-negative' : ''}`}>{pnl === null ? '—' : <TweenNumber value={pnl} digits={2} signed active={live} />}</strong>
       </div>
     </div>
-    <DualPrice />
+    <DualPrice spotAnchor="chart" />
+    <LivePricePanel />
     {hasMock && <p className="nd-provenance" role="status">MOCK / 部分服务使用演示回退，各区与条目标明来源；演示活动不代表真实任务或交易。</p>}
     {error && <p className="nd-error" role="alert">{error}</p>}
     <div className="nd-workspace">
@@ -227,9 +238,9 @@ export default function NightDesk() {
         </div>
         <div className="nd-panel-foot nd-label">MESSAGES + ACTIVITY / UTC / 最新在底部</div>
       </section>
-      <section className="nd-panel nd-network-panel" aria-labelledby="nd-network-title">
+      <section className="nd-panel nd-network-panel" data-agent-anchor="log" aria-labelledby="nd-network-title">
         <div className="nd-panel-head"><div><span className="nd-label">AGENT ORCHESTRATION</span><h2 id="nd-network-title">协作神经网 <span className="nd-caption">/ GOLD INTELLIGENCE</span></h2></div><span className="nd-label">{agents.length} NODES</span></div>
-        <div className="nd-network-stage">{AgentNetwork ? <AgentNetwork agents={meshAgents} events={meshEvents} onSelect={setSelected} /> : <div className="nd-network-placeholder"><span aria-hidden="true">◎</span><p>网络图组件接入中</p><small className="nd-label">AGENT NETWORK / PENDING INTEGRATION</small></div>}</div>
+        <div className="nd-network-stage">{AgentNetwork ? <AgentNetwork motion={live && !error} agents={meshAgents} events={meshEvents} onSelect={setSelected} /> : <div className="nd-network-placeholder"><span aria-hidden="true">◎</span><p>网络图组件接入中</p><small className="nd-label">AGENT NETWORK / PENDING INTEGRATION</small></div>}</div>
         <div className="nd-network-legend nd-label"><span><i className="nd-dot is-working" />工作中</span><span><i className="nd-dot is-idle" />待命</span><span><i className="nd-dot is-awaiting_approval" />待批复</span><span><i className="nd-dot is-abstain" />弃权</span></div>
       </section>
       <section className="nd-panel nd-roster-panel" aria-labelledby="nd-roster-title">
@@ -247,22 +258,22 @@ export default function NightDesk() {
       <p>{lastOutput || (chosen ? '该智能体暂无输出，等待下一次汇报。' : '点击网络节点或右侧名册，查看智能体最近一次输出。')}</p>
     </section>
     <div className="nd-bottom">
-      <section className="nd-panel" aria-labelledby="nd-equity-title">
+      <section className="nd-panel" data-agent-anchor="positions" aria-labelledby="nd-equity-title">
         <div className="nd-panel-head"><h2 id="nd-equity-title">净值 <span className="nd-caption">/ PAPER EQUITY</span></h2><Source source={session?.source} /></div>
-        <div className="nd-curve">{EquityCurve ? <EquityCurve points={session?.points || []} height={140} /> : <MiniCurve points={session?.points || []} />}</div>
+        <div className="nd-curve">{EquityCurve ? <EquityCurve points={session?.points || []} height={140} live={live && !error} /> : <MiniCurve points={session?.points || []} />}</div>
         <div className="nd-panel-foot nd-label">本页采样 · 最多180点 · {session?.points.length || 0} POINTS · 不含历史回填</div>
       </section>
       <section className="nd-panel" aria-labelledby="nd-block-title">
         <div className="nd-panel-head"><h2 id="nd-block-title">风控拦截原因</h2><span className="nd-label">LAST 100 DECISIONS</span></div>
         <div className="nd-bars">{!blocks.length && <p className="nd-empty">{snapshot ? '当前决策窗口暂无拦截' : '等待决策流水…'}</p>}
           {blocks.map((b, index) => <div className="nd-bar-row" key={`${b.source}:${b.stage}:${b.reason}`} title={b.reason}>
-            <div className="nd-bar-label"><span>{b.stage} / {b.reason}</span><Source source={b.source} /><strong className="nd-mono">{b.count}</strong></div>
-            <div className="nd-bar-track"><span style={{ width: `${b.count / maxBlocks * 100}%`, background: COLORS[index % COLORS.length] }} /></div>
+            <div className="nd-bar-label"><span>{b.stage} / {b.reason}</span><Source source={b.source} /><strong className="nd-mono"><TweenNumber value={b.count} active={live} /></strong></div>
+            <div className="nd-bar-track"><span className="ld-fill" style={{ width: '100%', transform: `scaleX(${b.count / maxBlocks})`, background: COLORS[index % COLORS.length] }} /></div>
           </div>)}
         </div><div className="nd-panel-foot nd-label">按阶段 / 原因聚合 · 含新闻与AI确认门</div>
       </section>
       <section className="nd-panel nd-queue-panel" aria-labelledby="nd-queue-title">
-        <div className="nd-panel-head"><h2 id="nd-queue-title">待确认队列</h2><strong className="nd-queue-count nd-mono">{snapshot ? String(approvals.length).padStart(2, '0') : '—'}</strong></div>
+        <div className="nd-panel-head"><h2 id="nd-queue-title">待确认队列</h2><strong className="nd-queue-count nd-mono">{snapshot ? <TweenNumber value={approvals.length} active={live} /> : '—'}</strong></div>
         <div className="nd-queue">{!approvals.length && <p className="nd-empty">{snapshot ? '队列已清空，无待确认事项' : '读取待确认事项…'}</p>}
           {approvals.map(item => <article className="nd-approval" key={item.id}>
             <div className="nd-approval-head"><span className="nd-label">{item.owner}</span><Source source={item.source} /></div><h3>{item.title}</h3><p>{item.text}</p>

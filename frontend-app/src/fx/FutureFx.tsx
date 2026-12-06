@@ -1,3 +1,4 @@
+import { RollingPrice, useMotionAllowed } from '../components/LivingMotion';
 /**
  * FutureFx.tsx — 前沿视觉组件（追加包 #59）
  *
@@ -78,14 +79,6 @@ export interface GlowStatProps {
   style?: CSSProperties;
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
 function guessDigits(symbol: string, explicit?: number): number {
   if (typeof explicit === 'number') return explicit;
   const s = symbol.toUpperCase();
@@ -116,10 +109,11 @@ interface Particle {
   tw: number; // 闪烁相位
 }
 
-const PARTICLE_COLORS = ['201, 162, 39', '227, 197, 101', '67, 166, 115'];
+const PARTICLE_COLORS = ['67, 217, 255', '160, 107, 255', '67, 166, 215'];
 
 export function AuroraBackground(props: AuroraBackgroundProps) {
   const { density = 1, speed = 1, className, style } = props;
+  const motion = useMotionAllowed();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -128,7 +122,7 @@ export function AuroraBackground(props: AuroraBackgroundProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reduced = prefersReducedMotion();
+    const reduced = !motion;
     let raf = 0;
     let running = true;
     let width = 0;
@@ -255,7 +249,7 @@ export function AuroraBackground(props: AuroraBackgroundProps) {
     };
 
     const loop = () => {
-      if (!running) return;
+      if (!running || document.hidden) return;
       step();
       raf = requestAnimationFrame(loop);
     };
@@ -273,7 +267,7 @@ export function AuroraBackground(props: AuroraBackgroundProps) {
     resize();
     if (reduced) {
       // 减少动态：只画一帧静态画面，不启动循环
-      step();
+      if (!document.hidden) step();
     } else {
       raf = requestAnimationFrame(loop);
     }
@@ -293,7 +287,7 @@ export function AuroraBackground(props: AuroraBackgroundProps) {
       else window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [density, speed]);
+  }, [density, speed, motion]);
 
   return (
     <canvas
@@ -333,6 +327,7 @@ const TAPE_STYLE = `
 export function TickerTape(props: TickerTapeProps) {
   const { items, durationSec = 36, className, style } = props;
   const [paused, setPaused] = useState(false);
+  const motion = useMotionAllowed();
 
   // 内容复制一份首尾相接，translateX(-50%) 即无缝一圈
   const doubled = useMemo(() => [...items, ...items], [items]);
@@ -373,9 +368,8 @@ export function TickerTape(props: TickerTapeProps) {
           display: 'inline-flex',
           gap: 34,
           paddingRight: 34,
-          willChange: 'transform',
           animation: `gqfx-tape-scroll ${durationSec}s linear infinite`,
-          animationPlayState: paused ? 'paused' : 'running',
+          animationPlayState: paused || !motion ? 'paused' : 'running',
         }}
       >
         {doubled.map((it, idx) => {
@@ -406,7 +400,7 @@ export function TickerTape(props: TickerTapeProps) {
                 className="fx-mono"
                 style={{ color: 'var(--gq-text, #ece5d8)', fontWeight: 600 }}
               >
-                {formatPrice(it.price, guessDigits(it.symbol, it.digits))}
+                <RollingPrice value={it.price} digits={guessDigits(it.symbol, it.digits)} />
               </span>
               <span
                 className="fx-mono"
@@ -428,6 +422,7 @@ export function TickerTape(props: TickerTapeProps) {
 /* ================================================================== */
 
 function useCountUp(target: number, durationMs: number): number {
+  const motion = useMotionAllowed();
   const [display, setDisplay] = useState(0);
   const prevRef = useRef(0);
 
@@ -438,7 +433,7 @@ function useCountUp(target: number, durationMs: number): number {
       setDisplay(to);
       return;
     }
-    if (prefersReducedMotion() || durationMs <= 0) {
+    if (!motion || durationMs <= 0) {
       prevRef.current = to;
       setDisplay(to);
       return;
@@ -461,7 +456,7 @@ function useCountUp(target: number, durationMs: number): number {
       prevRef.current = to;
       cancelAnimationFrame(raf);
     };
-  }, [target, durationMs]);
+  }, [target, durationMs, motion]);
 
   return display;
 }

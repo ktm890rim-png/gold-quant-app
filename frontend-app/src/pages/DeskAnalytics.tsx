@@ -1,3 +1,4 @@
+import { TweenNumber, useMotionAllowed } from '../components/LivingMotion';
 /**
  * 动态分析 / 只读模拟盘分析台。
  * App.tsx 接线（由总装完成，本任务不修改 App）：
@@ -53,19 +54,20 @@ function Outcomes({ stats }: { stats: EquityStats }) {
         const currentOffset = offset;
         offset += length;
         return <circle key={entry.label} cx="64" cy="64" r="48" fill="none" stroke={entry.color} strokeWidth="13"
-          strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-currentOffset} transform="rotate(-90 64 64)" />;
+          className="ld-donut" strokeDasharray={`${length} ${circumference - length}`} style={{ transition: 'stroke-dasharray 650ms ease, stroke-dashoffset 650ms ease' }} strokeDashoffset={-currentOffset} transform="rotate(-90 64 64)" />;
       })}
       <text x="64" y="62" textAnchor="middle" fill="#edf6ff" fontFamily={MONO} fontSize="22">{winRate === null ? '—' : `${format(winRate, 1)}%`}</text>
       <text x="64" y="82" textAnchor="middle" fill={C.muted} fontSize="11">{complete && total === 0 ? '暂无成交' : '胜率 / 不含持平'}</text>
     </svg>
     <div style={{ minWidth: 110, display: 'grid', gap: 14 }}>{entries.map(entry => <div key={entry.label} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
       <span style={{ width: 7, height: 7, borderRadius: '50%', background: entry.color }} /><span style={{ color: C.muted }}>{entry.label}</span>
-      <strong style={{ ...numeric, marginLeft: 'auto', color: entry.color }}>{format(entry.value, 0)}</strong>
+      <strong style={{ ...numeric, marginLeft: 'auto', color: entry.color }}>{entry.value === null ? '—' : <TweenNumber value={entry.value} />}</strong>
     </div>)}</div>
   </div>;
 }
 
 export default function DeskAnalytics() {
+  const motion = useMotionAllowed();
   const [mode, setMode] = useState<'live' | 'mock'>('live');
   const [data, setData] = useState<DeskAnalyticsData | null>(null);
   const [busy, setBusy] = useState(false);
@@ -85,12 +87,14 @@ export default function DeskAnalytics() {
       setBusy(false);
       return () => { active = false; controller.abort(); };
     }
+    let inFlight = false;
     const refresh = async () => {
-      if (!active) return;
+      if (!active || document.hidden || inFlight) return;
+      inFlight = true;
       setBusy(true);
       try {
         const next = await fetchDeskAnalytics(controller.signal);
-        if (active) {
+        if (active && !document.hidden) {
           setData(next);
           setCheckedAt(new Date().toLocaleTimeString('zh-CN', { hour12: false }));
           setError(null);
@@ -98,6 +102,7 @@ export default function DeskAnalytics() {
       } catch (err) {
         if (active && !controller.signal.aborted) setError(err instanceof Error ? err.message : '刷新失败');
       } finally {
+        inFlight = false;
         if (active) {
           setBusy(false);
           // 单次结束后再计时，慢请求不会堆叠；MOCK 兜底也定时重试真实接口。
@@ -105,8 +110,10 @@ export default function DeskAnalytics() {
         }
       }
     };
+    const resume = () => { if (!document.hidden) { if (timer) clearTimeout(timer); void refresh(); } };
+    document.addEventListener('visibilitychange', resume);
     void refresh();
-    return () => { active = false; controller.abort(); if (timer) clearTimeout(timer); };
+    return () => { document.removeEventListener('visibilitychange', resume); active = false; controller.abort(); if (timer) clearTimeout(timer); };
   }, [mode, retry]);
 
   const curve = useMemo(() => {
@@ -141,7 +148,7 @@ export default function DeskAnalytics() {
   const totalTrades = stats?.wins != null && stats.losses != null && stats.breakeven != null
     ? stats.wins + stats.losses + stats.breakeven : null;
 
-  return <div className="desk-analytics" aria-busy={busy}>
+  return <div className="desk-analytics ld-desk" data-motion={motion} data-feed-live={mode === 'live' && !!data && !hasMock && !error} aria-busy={busy}>
     <style>{`
       .desk-analytics { --gq-bg:#05080e; --gq-bg-deep:#05080e; --gq-surface:#090f19; --gq-surface-2:#101b2b;
         --gq-muted:#8d9cb2; --gq-text:#edf6ff; --gq-gold:#43d9ff; --gq-gold-bright:#43d9ff; --gq-gold-dim:rgba(67,217,255,.22);
@@ -169,7 +176,7 @@ export default function DeskAnalytics() {
       .desk-analytics .da-stack { display:grid; gap:16px; min-width:0; }
       .desk-analytics .da-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
       .desk-analytics .da-bar { height:9px; background:#162131; border-radius:3px; overflow:hidden; }
-      .desk-analytics .da-bar > div { height:100%; transition:width 600ms ease; }
+      .desk-analytics .da-bar > div { height:100%; transition:transform 600ms ease; transform-origin:left; }
       .desk-analytics .da-curve canvas { filter:hue-rotate(145deg) saturate(1.65); }
       .desk-analytics .da-curve > div > div:first-child span:last-child { color:#43d9ff !important; }
       .desk-analytics .da-heat { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:4px; }
@@ -196,16 +203,16 @@ export default function DeskAnalytics() {
       {error ?? `接口暂不可用，演示数据不代表真实交易。${data?.history.error ? ` 净值：${data.history.error}。` : ''}${stats?.error ? ` 统计：${stats.error}。` : ''}`}
     </div>}
     <div className="da-kpis">{[
-      { label: `账户净值 · ${stats?.currency ?? '—'}`, value: format(stats?.equity), color: C.cyan, mock: statsMock },
-      { label: '区间净值变化', value: curve.change === null ? '—' : signed(curve.change), color: pnlColor(curve.change ?? 0), mock: historyMock },
-      { label: '最大回撤', value: curve.max === null ? '—' : `${format(curve.max)}%`, color: C.magenta, mock: historyMock },
-      { label: '已平仓交易', value: format(totalTrades, 0), color: C.violet, mock: statsMock },
+      { label: `账户净值 · ${stats?.currency ?? '—'}`, value: stats?.equity ?? null, color: C.cyan, mock: statsMock },
+      { label: '区间净值变化', value: curve.change, color: pnlColor(curve.change ?? 0), mock: historyMock },
+      { label: '最大回撤', value: curve.max, color: C.magenta, mock: historyMock },
+      { label: '已平仓交易', value: totalTrades, color: C.violet, mock: statsMock },
     ].map(item => <div className="da-kpi" key={item.label}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 5 }}>
       <span style={{ fontSize: 11, color: C.muted }}>{item.label}</span>{data && <Badge mock={item.mock} />}</div>
-      <strong style={{ ...numeric, color: item.color }}>{item.value}</strong></div>)}</div>
+      <strong style={{ ...numeric, color: item.color }}>{item.value === null ? '—' : <TweenNumber value={item.value} digits={item.label === '已平仓交易' ? 0 : 2} signed={item.label === '区间净值变化'} />}{item.label === '最大回撤' && item.value !== null ? '%' : ''}</strong></div>)}</div>
     <div className="da-main"><div className="da-stack">
       <Panel title="净值与回撤" subtitle="上：净值（账户货币） / 下：相对历史峰值回撤（%）" mock={data ? historyMock : undefined}>
-        <div className="da-curve"><EquityCurve points={curve.points} height={230} /></div>
+        <div className="da-curve"><EquityCurve points={curve.points} height={230} live={mode === 'live' && !historyMock && !error} /></div>
         {curve.points.length > 0 && <>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12, color: C.magenta, fontSize: 11 }}>
             <span>回撤幅度</span><span style={numeric}>0 — {format(curve.max)}%</span></div>
@@ -225,11 +232,11 @@ export default function DeskAnalytics() {
         <Panel title="策略盈亏" subtitle={`已实现盈亏 · ${stats?.currency ?? '—'}`} mock={stats ? statsMock : undefined}>
           {stats?.strategies?.length ? <div style={{ display: 'grid', gap: 18 }}>{stats.strategies.map((item, i) => <div key={`${item.strategy}-${i}`}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12, marginBottom: 8 }}>
-              <span style={{ overflowWrap: 'anywhere' }}>{item.strategy}</span><strong style={{ ...numeric, whiteSpace: 'nowrap', color: pnlColor(item.pnl) }}>{signed(item.pnl)}</strong></div>
+              <span style={{ overflowWrap: 'anywhere' }}>{item.strategy}</span><strong style={{ ...numeric, whiteSpace: 'nowrap', color: pnlColor(item.pnl) }}><TweenNumber value={item.pnl} digits={2} signed /></strong></div>
             <div role="img" aria-label={`${item.strategy}：${signed(item.pnl)}`} style={{ height: 10, position: 'relative', background: '#162131', borderRadius: 3 }}>
               <div style={{ position: 'absolute', left: '50%', top: -3, height: 16, width: 1, background: '#53647c' }} />
-              <div style={{ position: 'absolute', height: '100%', left: item.pnl < 0 ? `${50 - Math.abs(item.pnl) / maxPnl * 50}%` : '50%',
-                width: `${Math.abs(item.pnl) / maxPnl * 50}%`, background: pnlColor(item.pnl), borderRadius: 2 }} />
+              <div className="ld-fill" style={{ position: 'absolute', height: '100%', left: '50%',
+                transformOrigin: 'left', transform: `scaleX(${(item.pnl < 0 ? -1 : 1) * Math.abs(item.pnl) / maxPnl})`, width: '50%', background: pnlColor(item.pnl), borderRadius: 2 }} />
             </div></div>)}</div> : <Empty>{stats?.strategies ? '暂无已平仓策略交易' : undefined}</Empty>}
         </Panel>
         <Panel title="胜负分布" subtitle="按已平仓笔数 · 胜率不含持平交易" mock={stats ? statsMock : undefined}>
@@ -238,7 +245,7 @@ export default function DeskAnalytics() {
       </div>
       <Panel title="24 小时活动热力条" subtitle="连续 24 小时桶 · 颜色越亮，活动越密集；斜纹表示未知" mock={stats ? statsMock : undefined}>
         {stats?.activity ? <>
-          <div className="da-heat">{stats.activity.map((hour, i) => <div key={i} role="img" tabIndex={0}
+          <div className="da-heat">{stats.activity.map((hour) => <div className={hour.count ? 'ld-heat' : undefined} key={`${hour.hour}:${hour.count}`} role="img" tabIndex={0}
             aria-label={`${hour.hour}：${hour.count === null ? '未知' : `${hour.count} 次活动`}`}
             title={`${hour.hour} · ${hour.count === null ? '未知' : `${hour.count} 次活动`}`}
             style={{ height: 36, borderRadius: 3, border: '1px solid #26384e',
@@ -260,7 +267,7 @@ export default function DeskAnalytics() {
           return <div key={`${item.symbol}-${item.side}-${i}`}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 11, marginBottom: 6 }}>
             <span>{item.symbol} <span style={{ color: item.side === 'BUY' ? C.up : item.side === 'SELL' ? C.down : C.muted }}>{item.side === 'BUY' ? '多' : item.side === 'SELL' ? '空' : '未知'}</span></span>
             <span style={numeric}>{format(item.lots)} 手 / {format(percent, 1)}%</span></div>
-            <div className="da-bar"><div style={{ width: `${clamp(percent)}%`, background: item.side === 'BUY' ? C.cyan : C.violet }} /></div>
+            <div className="da-bar"><div className="ld-fill" style={{ width: '100%', transform: `scaleX(${clamp(percent) / 100})`, background: item.side === 'BUY' ? C.cyan : C.violet }} /></div>
           </div>;
         })}</div> : <Empty>{exposures ? '当前无持仓' : undefined}</Empty>}
         <div style={{ borderTop: '1px solid #1b2a3d', paddingTop: 16, marginTop: 20 }}>
@@ -268,7 +275,7 @@ export default function DeskAnalytics() {
             <strong style={{ ...numeric, color: marginPct !== null && marginPct >= 70 ? C.down : C.cyan }}>{marginPct === null ? '—' : `${format(marginPct, 1)}%`}</strong></div>
           <div className="da-bar" role="meter" aria-label="保证金占用率" aria-valuemin={0} aria-valuemax={100}
             aria-valuenow={marginPct === null ? undefined : clamp(marginPct)} aria-valuetext={marginPct === null ? '暂无数据' : `${format(marginPct, 1)}%`}>
-            <div style={{ width: `${clamp(marginPct ?? 0)}%`, background: marginPct !== null && marginPct >= 70 ? C.down : `linear-gradient(90deg,${C.cyan},${C.violet})` }} />
+            <div className="ld-fill" style={{ width: '100%', transform: `scaleX(${clamp(marginPct ?? 0) / 100})`, background: marginPct !== null && marginPct >= 70 ? C.down : `linear-gradient(90deg,${C.cyan},${C.violet})` }} />
           </div><p>已用保证金 {format(stats?.marginUsed)} / 净值 {format(stats?.equity)} {stats?.currency ?? ''}。进度条上限 100%。</p>
         </div>
       </Panel>

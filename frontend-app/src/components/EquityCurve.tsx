@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { TweenNumber, useMotionAllowed } from './LivingMotion';
 
 export interface EquityCurveProps {
   /** Numeric timestamps must all use the same unit (seconds or milliseconds). */
   points: { ts: number | string; equity: number }[];
   height?: number;
   showDrawdown?: boolean;
+  live?: boolean;
+  summary?: boolean;
 }
 
 const CYAN = '#43d9ff';
@@ -16,7 +19,10 @@ export default function EquityCurve({
   points,
   height = 240,
   showDrawdown = false,
+  live = false,
+  summary: showSummary = true,
 }: EquityCurveProps) {
+  const motion = useMotionAllowed();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartHeight = Number.isFinite(height) ? Math.max(80, height) : 240;
@@ -50,14 +56,15 @@ export default function EquityCurve({
     let frame: number | undefined;
     let disposed = false;
 
-    const draw = () => {
+    const started = performance.now();
+    const draw = (now: number) => {
       frame = undefined;
-      if (disposed) return;
+      if (disposed || document.hidden) return;
       const width = container.getBoundingClientRect().width;
       if (width <= 0) return;
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(chartHeight * dpr);
+      const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+      if (canvas.height !== Math.round(chartHeight * dpr)) canvas.height = Math.round(chartHeight * dpr);
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / chartHeight, 0, 0);
       ctx.clearRect(0, 0, width, chartHeight);
       const { samples, min, max } = data;
@@ -90,6 +97,13 @@ export default function EquityCurve({
         ctx.stroke();
       }
 
+      const progress = motion ? Math.min(1, (now - started) / 850) : 1;
+      const index = progress * (samples.length - 1);
+      const lo = Math.floor(index), hi = Math.min(samples.length - 1, lo + 1);
+      const headX = x(lo) + (x(hi) - x(lo)) * (index - lo);
+      const headY = y(samples[lo].equity) + (y(samples[hi].equity) - y(samples[lo].equity)) * (index - lo);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, headX + 1, chartHeight); ctx.clip();
       const traceEquity = () => {
         ctx.moveTo(x(0), y(samples[0].equity));
         for (let i = 1; i < samples.length; i++) ctx.lineTo(x(i), y(samples[i].equity));
@@ -123,14 +137,20 @@ export default function EquityCurve({
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.stroke();
+      ctx.restore();
+      const pulse = motion && live ? (Math.sin((now - started) / 360) + 1) / 2 : 0;
       ctx.beginPath();
-      ctx.arc(x(samples.length - 1), y(samples[samples.length - 1].equity), 3, 0, Math.PI * 2);
+      ctx.arc(headX, headY, 5 + pulse * 3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(67,217,255,${0.08 + pulse * 0.12})`; ctx.fill();
+      ctx.beginPath();
+      ctx.arc(headX, headY, 3, 0, Math.PI * 2);
       ctx.fillStyle = CYAN;
       ctx.fill();
+      if (motion && (progress < 1 || live)) frame = window.requestAnimationFrame(draw);
     };
 
     const scheduleDraw = () => {
-      if (!disposed && frame === undefined) frame = window.requestAnimationFrame(draw);
+      if (!disposed && !document.hidden && frame === undefined) frame = window.requestAnimationFrame(draw);
     };
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(scheduleDraw);
     observer?.observe(container);
@@ -154,18 +174,18 @@ export default function EquityCurve({
       resolution?.removeEventListener('change', watchDpr);
       if (frame !== undefined) window.cancelAnimationFrame(frame);
     };
-  }, [data, chartHeight, showDrawdown]);
+  }, [data, chartHeight, showDrawdown, motion, live]);
 
   const summary = data.last === undefined ? '暂无净值数据' :
     `净值曲线，最低 ${formatEquity(data.min)}，最高 ${formatEquity(data.max)}，最新 ${formatEquity(data.last)}`;
 
   return (
     <div style={{ width: '100%', minWidth: 0, background: 'var(--gq-surface, #0b0e17)', borderRadius: 10 }}>
-      {data.last !== undefined && (
+      {showSummary && data.last !== undefined && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 20px', padding: '12px 12px 0', fontFamily: MONO, fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--gq-muted, #8b93a7)' }}>
           <span>最低 MIN {formatEquity(data.min)}</span>
           <span>最高 MAX {formatEquity(data.max)}</span>
-          <span style={{ color: CYAN }}>最新 LAST {formatEquity(data.last)}</span>
+          <span style={{ color: CYAN }}>最新 LAST <TweenNumber value={data.last} digits={2} /></span>
         </div>
       )}
       <div ref={containerRef} role="img" aria-label={summary} style={{ position: 'relative', width: '100%', height: chartHeight, overflow: 'hidden' }}>

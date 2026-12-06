@@ -1,0 +1,48 @@
+.ld-price { display:inline-block; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ld-digit { display:inline-block; height:1.2em; line-height:1.2; overflow:hidden; vertical-align:bottom; }
+.ld-swap { display:flex; flex-direction:column; animation:ld-roll .38s cubic-bezier(.2,.8,.2,1) both; }
+.ld-swap.ld-down { animation-name:ld-roll-down; flex-direction:column-reverse; }
+.ld-price-flash.ld-up { color:#39e69b; animation:ld-flash .65s ease-out; }
+.ld-price-flash.ld-down { color:#ff5678; animation:ld-flash .65s ease-out; }
+.ld-price-flash { display:inline-block; }
+.ld-desk { position:relative; isolation:isolate; }
+.ld-desk::before { content:''; position:absolute; z-index:-1; inset:0; pointer-events:none; border-radius:inherit;
+  background:radial-gradient(ellipse at 30% 20%,#43d9ff0a,transparent 55%),repeating-linear-gradient(90deg,#43d9ff04 0 1px,transparent 1px 48px); }
+.ld-desk[data-feed-live=true]::before { animation:ld-drift 24s ease-in-out infinite alternate; }
+.ld-scan { position:relative; overflow:hidden; }
+.ld-scan[data-feed-live=true]::after { content:''; pointer-events:none; position:absolute; top:0; bottom:0; left:0; width:14%;
+  background:linear-gradient(90deg,transparent,#43d9ff0c,transparent); animation:ld-scan 9s linear infinite; }
+.ld-tape { overflow:hidden; height:18px; max-width:100%; margin-top:5px; color:#8d9cb2; font:9px/18px ui-monospace,monospace; }
+.ld-tape-track { display:flex; gap:12px; white-space:nowrap; justify-content:flex-end; }
+.ld-tape-track[data-moving=true] { animation:ld-tape .4s ease-out; }
+.ld-enter:nth-child(-n+6), .nd-log-row:nth-last-child(-n+6), .nd-approval:nth-child(-n+6) { animation:ld-enter .35s ease-out both; }
+.ld-live-dot { display:inline-block; width:5px; height:5px; border-radius:50%; background:#43d9ff; }
+[data-feed-live=true] .ld-live-dot, [data-feed-live=true] .nd-controls .nd-dot.is-working,
+[data-feed-live=true] .nd-roster .nd-agent:nth-child(-n+6) .nd-dot.is-working { animation:ld-pulse 2.4s ease-in-out infinite; }
+.ld-spread[data-feed-live=true] { display:inline-block; animation:ld-pulse 3.8s ease-in-out infinite; }
+[data-feed-live=true] .nd-bar-track, [data-feed-live=true] .da-bar { position:relative; }
+[data-feed-live=true] .nd-bar-row:nth-child(-n+3) .nd-bar-track::after,
+[data-feed-live=true] .da-bar::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,#ffffff20,transparent); animation:ld-shimmer 3.5s linear infinite; }
+.ld-fill { transform-origin:left; transition:transform .6s ease; }
+.ld-heat { animation:ld-heat .65s ease-out; }
+@keyframes ld-roll { from { transform:translateY(0); } to { transform:translateY(-50%); } }
+@keyframes ld-roll-down { from { transform:translateY(-50%); } to { transform:translateY(0); } }
+@keyframes ld-flash { from { opacity:.5; } to { opacity:1; } }
+@keyframes ld-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@keyframes ld-tape { from { transform:translateX(40px); opacity:.45; } to { transform:translateX(0); opacity:1; } }
+@keyframes ld-pulse { 50% { opacity:.45; transform:scale(.94); } }
+@keyframes ld-drift { to { transform:translate3d(1%,1%,0); opacity:.45; } }
+@keyframes ld-scan { from { transform:translateX(-100%); } to { transform:translateX(815%); } }
+@keyframes ld-shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+@keyframes ld-heat { 35% { opacity:.5; } }
+html[data-desk-motion=false] :is(.ld-desk,.ld-desk *,.gqfx-tape-track,.ld-price *),
+html[data-desk-motion=false] :is(.ld-desk,.ld-desk *)::before,
+html[data-desk-motion=false] :is(.ld-desk,.ld-desk *)::after,
+[data-motion=false] *, [data-motion=false]::before, [data-motion=false] *::after { animation-play-state:paused !important; transition:none !important; }
+@media(prefers-reduced-motion:reduce) {
+  :is(.ld-desk,.ld-desk *,.ld-price *), :is(.ld-desk,.ld-desk *)::before, :is(.ld-desk,.ld-desk *)::after { animation:none !important; transition:none !important; }
+  .ld-swap { transform:translateY(-50%); } .ld-swap.ld-down { transform:none; }
+}
+
+html[data-desk-motion=false] .gqfx-tape-track { animation-play-state:paused !important; }
+[data-feed-live=false] .ld-fill { transition:none; }

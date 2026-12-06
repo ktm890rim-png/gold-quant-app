@@ -89,7 +89,7 @@
 .gq-nightdesk .nd-bar-label > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gq-nightdesk .nd-bar-label strong { color: var(--nd-gold); font-size: 11px; }
 .gq-nightdesk .nd-bar-track { height: 3px; background: rgba(160, 107, 255, .09); border-radius: 2px; overflow: hidden; }
-.gq-nightdesk .nd-bar-track > span { display: block; height: 100%; opacity: .8; transition: width 240ms ease; }
+.gq-nightdesk .nd-bar-track > span { display: block; height: 100%; opacity: .8; transition: transform 600ms ease; }
 .gq-nightdesk .nd-queue-panel { border-color: rgba(200, 237, 255, .12); }
 .gq-nightdesk .nd-queue-count { color: var(--nd-gold); font-size: 17px; }
 .gq-nightdesk .nd-queue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
@@ -130,3 +130,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gq-nightdesk *, .gq-nightdesk *::before, .gq-nightdesk *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Explicit crew stations reserve room for feet and role chips. */
+.gq-nightdesk .nd-topbar[data-agent-anchor],
+.gq-nightdesk .nd-metric[data-agent-anchor] { min-height: 112px; }

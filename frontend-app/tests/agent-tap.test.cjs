@@ -71,7 +71,7 @@ function harness() {
   const sprite = () => find(render(), node => node.props.className?.startsWith('gq-agent-sprite'));
   const panel = () => find(render(), node => node.type === AgentStatus);
   const event = (x = 100, y = 200, extra = {}) => ({ clientX: x, clientY: y, pointerId: 1, button: 0, currentTarget: {}, ...extra });
-  const renderPanel = () => { const node = panel(); assert.ok(node); return node.type(node.props); };
+  const renderPanel = (extra = {}) => { const node = panel(); assert.ok(node); return node.type({ ...node.props, ...extra }); };
   const bus = load(path.resolve(__dirname, '../src/Strategy/signalBus.ts')).signalBus;
   return { overlay, sprite, panel, event, renderPanel, bus, find, body, get portalTarget() { return portalTarget; } };
 }
@@ -170,4 +170,35 @@ test('panel displays only the latest 50 behavior entries', () => {
   assert.equal(entries.length, 50);
   assert.equal(entries[0], 'log-entry-59');
   assert.equal(entries.at(-1), 'log-entry-10');
+});
+
+
+test('crew sheet selects members and filters task history to the chosen role', () => {
+  const h = harness();
+  h.sprite().props.onClick({ detail: 0 });
+  const members = {
+    risk_officer: { name: '刀盾狗', skin: 'daodun' }, scout: { name: '香蕉猫', skin: 'banana-cat' },
+    analyst: { name: '歪比巴卜', skin: 'waibi' }, executor: { name: '奶龙', skin: 'nailong' },
+    manager: { name: '巴巴博一', skin: 'bababoyi' }, sentinel: { name: '八嘎狗', skin: 'baga' },
+  };
+  let selected, enabled;
+  const tree = h.renderPanel({ crew: {
+    members, selected: 'analyst', onSelect: role => { selected = role; }, enabled: true,
+    setEnabled: value => { enabled = value; },
+    labels: { analyst: '分析师' },
+    snapshot: { queued: [], running: [{ role: 'analyst', title: '正在核验信号', detail: '本地行情', durationMs: 2000 }],
+      log: [{ id: 'a', role: 'analyst', title: '分析完成', detail: '有效突破', resultTag: 'PING' },
+        { id: 's', role: 'scout', title: '其他成员独有记录', detail: '不应显示' }] },
+  } });
+  const html = require('react-dom/server').renderToStaticMarkup(tree);
+  assert.ok(html.includes('正在核验信号'));
+  assert.ok(html.includes('有效突破'));
+  assert.ok(!html.includes('其他成员独有记录'));
+  const overview = h.find(tree, node => node.props.className === 'crew-overview');
+  assert.equal(React.Children.toArray(overview.props.children).length, 6);
+  h.find(overview, node => node.type === 'button').props.onClick();
+  assert.equal(selected, 'risk_officer');
+  const control = h.find(tree, node => node.type === 'label' && React.Children.toArray(node.props.children).some(child => child.props?.children === '协作开关'));
+  h.find(control, node => node.type === 'input').props.onChange({ target: { checked: false } });
+  assert.equal(enabled, false);
 });

@@ -51,13 +51,17 @@ export default function FeedStatusPanel({ compact = false, pollMs = 15_000 }: Fe
   useEffect(() => {
     let mounted = true;
     const refresh = async () => {
+      if (document.hidden) return;
       const next = await fetchFeedStatus();
-      if (mounted) setStatus(next);
+      if (mounted && !document.hidden) setStatus(next);
     };
+    const resume = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener('visibilitychange', resume);
     void refresh();
     const timer = window.setInterval(() => void refresh(), pollMs);
     return () => {
       mounted = false;
+      document.removeEventListener('visibilitychange', resume);
       window.clearInterval(timer);
     };
   }, [pollMs]);
