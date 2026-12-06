@@ -1,5 +1,5 @@
 /* Feet stay at (0,0): world travel, facing, lean, and gait have separate wrappers. */
-.gq-crew-layer { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.gq-crew-layer { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: visible; }
 .crew-member { --facing: 1; --stride: .4s; --lean: 4deg; position: absolute; left: 0; top: 0; width: 64px; height: 78px; margin: -58px 0 0 -32px; padding: 0; background: none; border: 0; color: #9deaff; cursor: pointer; pointer-events: auto; opacity: 0; will-change: transform; isolation: isolate; }
 .crew-member:focus-visible { outline: 1px solid #83eaff; border-radius: 12px; }
 .crew-member img { display: block; width: 54px; height: 54px; object-fit: contain; user-select: none; }
@@ -63,8 +63,6 @@
 .crew-ghost { position: absolute; left: 5px; top: 4px; opacity: 0; pointer-events: none; z-index: -1; }
 .crew-ghost img { transform: scaleX(var(--facing)); }
 .crew-packet { position: absolute; left: 29px; top: 54px; width: 6px; height: 6px; background: #b0f8ff; border-radius: 50%; box-shadow: 0 0 9px #53e6ff; opacity: 0; pointer-events: none; }
-.crew-launcher { position: fixed; right: 12px; top: 112px; z-index: 32; display: flex; align-items: center; gap: 6px; border: 1px solid #58dfff44; border-radius: 6px; padding: 6px 9px; color: #ace9f2; background: #07131ef2; font: 10px monospace; cursor: pointer; }
-.crew-launcher b { font-weight: 400; color: #749cae; }
 .crew-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #60737a; }
 .crew-dot.live { background: #58e8c1; box-shadow: 0 0 6px #58e8c177; }
 .gq-crew-layer.is-hidden *, .gq-crew-layer.is-off * { animation-play-state: paused !important; }

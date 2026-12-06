@@ -236,6 +236,7 @@ export default function App() {
         {tab === 'backtest' && <BacktestLab />}
         {tab === 'settings' && <SettingsRisk />}
         {tab === 'help' && <Help />}
+        {(tab === 'nightdesk' || tab === 'chart') && <CrewLayer />}
       </main>
 
       <nav
@@ -279,7 +280,6 @@ export default function App() {
           </div>
         )}
       </nav>
-        {(tab === 'nightdesk' || tab === 'chart') && <CrewLayer />}
       </div>
     </AgentProvider>
   );

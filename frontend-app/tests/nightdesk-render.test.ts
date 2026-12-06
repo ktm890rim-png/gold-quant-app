@@ -21,6 +21,7 @@ test('terminal renders all eight zones and real roster identities without fake f
     expect(html).toContain('PAPER / MOCK');
     expect(html).toContain('WAITING FOR A FILL');
     expect(html).toContain('24H — 未提供');
+    expect(html).toMatch(/8 PIPELINE VIEWS<\/span><span>CREW \d+\/6<\/span>/);
     expect(html).not.toContain('gt-log-enter');
   } finally {
     if (old) Object.defineProperty(globalThis, 'document', old);

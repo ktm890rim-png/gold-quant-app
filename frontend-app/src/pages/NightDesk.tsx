@@ -188,7 +188,7 @@ export default function NightDesk() {
 
     <div className="gt-workspace">
       <section className="gt-agents" aria-labelledby="gt-agents-title">
-        <div className="gt-zone-head"><h2 id="gt-agents-title">AGENTS</h2><span>8 PIPELINE VIEWS</span></div>
+        <div className="gt-zone-head"><h2 id="gt-agents-title">AGENTS</h2><span>8 PIPELINE VIEWS</span><span>CREW {crew.running.length}/6</span></div>
         <div className="gt-agent-list">{ROLES.map(config => {
           const profile = team.profiles.find(p => p.id === config.id), state = agentState(config);
           return <article key={config.role} className="gt-agent" data-agent-anchor={config.anchor} style={{ '--agent-color': config.color } as CSSProperties} data-state={state.chip}>

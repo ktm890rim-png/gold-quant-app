@@ -8,7 +8,7 @@ import waibi from '../../assets/agents/waibi.png';
 import { useAgent } from '../../context/AgentContext';
 import { CREW_ROLES, workEngine, type AnchorKind, type CrewRole, type CrewTaskState } from '../../Strategy/workEngine';
 import AgentStatus from './AgentStatus';
-import { groundRoute, pointOnRoute, routeLength, type GroundPoint } from './crewPath';
+import { crewWithinViewport, groundRoute, pointOnRoute, routeLength, viewportToContent, type CrewViewport, type GroundPoint } from './crewPath';
 import './crew.css';
 
 export const CREW_LABELS: Record<CrewRole, string> = { risk_officer: '风控官', scout: '侦察兵', analyst: '分析师', executor: '执行员', manager: '管仓员', sentinel: '哨兵' };
@@ -17,7 +17,8 @@ const ROLES = Object.keys(CREW_ROLES) as CrewRole[];
 const EXCLUDED = '[data-agent-exclude], .app-header, [role="marquee"], .tab-bar, nav';
 type Station = GroundPoint & { element?: Element; visible: boolean; perch?: 'top' | 'bottom' };
 type Trip = { route: GroundPoint[]; length: number; elapsed: number; duration: number; delay: number; run: boolean; packet?: GroundPoint[] };
-type Member = { position: GroundPoint; home: Station; trip?: Trip; task?: Readonly<CrewTaskState>; workElapsed: number; tag?: string; tagMs: number; history: GroundPoint[]; trailMs?: number; lastRun?: boolean; taskStation?: Station; taskRect?: DOMRect };
+type PanelRect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+type Member = { position: GroundPoint; home: Station; trip?: Trip; task?: Readonly<CrewTaskState>; workElapsed: number; tag?: string; tagMs: number; history: GroundPoint[]; trailMs?: number; lastRun?: boolean; taskStation?: Station; taskRect?: PanelRect };
 
 function kindOf(element: Element): AnchorKind | undefined {
   const explicit = element.getAttribute('data-agent-anchor');
@@ -32,32 +33,43 @@ function kindOf(element: Element): AnchorKind | undefined {
   if (/新闻|news/.test(text)) return 'news';
 }
 
-/** Feet are the coordinate origin. Reserve both sprite and chip, never price/nav. */
-function stations(): { element: Element; kind?: AnchorKind; rect: DOMRect }[] {
-  return Array.from(document.querySelectorAll('main [data-agent-anchor], main section, main article, main .panel, main .card'))
-    .filter(el => !el.closest(`${EXCLUDED}, [data-agent-overlay]`))
-    .map(element => ({ element, kind: kindOf(element), rect: element.getBoundingClientRect() }))
-    .filter(({ rect }) => rect.width >= 90 && rect.height >= 80 && rect.right > 60 && rect.left < innerWidth - 60 && rect.bottom > 150 && rect.top < innerHeight - 100);
+function contentRect(element: Element, main: HTMLElement): PanelRect {
+  const rect = element.getBoundingClientRect();
+  const container = main.getBoundingClientRect();
+  const point = viewportToContent(
+    { x: rect.left, y: rect.top },
+    { x: container.left + main.clientLeft, y: container.top + main.clientTop },
+    { x: main.scrollLeft, y: main.scrollTop },
+  );
+  return { left: point.x, top: point.y, right: point.x + rect.width, bottom: point.y + rect.height, width: rect.width, height: rect.height };
 }
 
-function stationFor(kind: AnchorKind, index: number, occupied: GroundPoint[] = [], perched = false): Station {
-  const panels = stations();
+/** Feet are the coordinate origin. Stations stay in the app-main content plane. */
+function stations(main: HTMLElement): { element: Element; kind?: AnchorKind; rect: PanelRect }[] {
+  return Array.from(main.querySelectorAll('[data-agent-anchor], section, article, .panel, .card'))
+    .filter(el => !el.closest(`${EXCLUDED}, [data-agent-overlay]`))
+    .map(element => ({ element, kind: kindOf(element), rect: contentRect(element, main) }))
+    .filter(({ rect }) => rect.width >= 90 && rect.height >= 80);
+}
+
+function stationFor(kind: AnchorKind, index: number, main: HTMLElement, occupied: GroundPoint[] = [], perched = false): Station {
+  const panels = stations(main);
   const preferred = panels.filter(p => p.kind === kind);
   const explicit = preferred.filter(p => p.element.hasAttribute('data-agent-anchor'));
   const candidates = explicit.length ? explicit : preferred.length ? preferred : panels.length ? [panels[index % panels.length]] : [];
-  const excludes = Array.from(document.querySelectorAll(EXCLUDED)).map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
-  const overhead = perched ? Array.from(document.querySelectorAll('.app-header, [role="marquee"], .nd-ticker')).map(el => el.getBoundingClientRect()).filter(r => r.width && r.height) : [];
+  const excludes = Array.from(document.querySelectorAll(EXCLUDED)).map(el => contentRect(el, main)).filter(r => r.width && r.height);
+  const overhead = perched ? Array.from(document.querySelectorAll('.app-header, [role="marquee"], .nd-ticker')).map(el => contentRect(el, main)).filter(r => r.width && r.height) : [];
+  const contentWidth = Math.max(main.clientWidth, main.scrollWidth);
   for (const { element, rect } of candidates) {
     if (perched) {
       // The sprite's feet/shadow origin sits on the border; nothing perches inside.
       for (let slot = 0; slot < 6; slot++) {
-        const x = Math.min(innerWidth - 38, rect.right - 40) - slot * 68;
+        const x = Math.min(contentWidth - 38, rect.right - 40) - slot * 68;
         if (x < Math.max(38, rect.left + 32)) continue;
         const below = rect.top <= 70 || overhead.some(r => x + 34 > r.left && x - 34 < r.right && rect.top - 74 < r.bottom && rect.top >= r.top);
         const y = below ? rect.bottom : rect.top;
         const top = below ? y - 5 : y - 74;
         const bottom = below ? y + 92 : y + 6;
-        if (top < 0 || bottom > innerHeight) continue;
         if (excludes.some(r => x + 34 > r.left && x - 34 < r.right && bottom > r.top && top < r.bottom)) continue;
         if (occupied.some(p => Math.abs(p.x - x) < 64 && Math.abs(p.y - y) < 86)) continue;
         return { x, y, element, visible: true, perch: below ? 'bottom' : 'top' };
@@ -67,9 +79,9 @@ function stationFor(kind: AnchorKind, index: number, occupied: GroundPoint[] = [
     // A second member on positions takes the other corner, with further slots on small pages.
     const slots = [[0, 5, 1, 4, 2, 3][index], 0, 5, 1, 4, 2, 3];
     for (const slot of slots) {
-      const x = Math.max(38, Math.min(innerWidth - 38, rect.left + 40 + slot * Math.min(74, (rect.width - 80) / 5)));
-      for (const y of [Math.min(rect.bottom - 32, innerHeight - 100), Math.max(150, rect.top + 70)]) {
-        if (y - 60 < Math.max(100, rect.top) || y + 32 > rect.bottom || y + 32 > innerHeight) continue;
+      const x = Math.max(38, Math.min(contentWidth - 38, rect.left + 40 + slot * Math.min(74, (rect.width - 80) / 5)));
+      for (const y of [rect.bottom - 32, rect.top + 70]) {
+        if (y - 60 < rect.top || y + 32 > rect.bottom) continue;
         if (excludes.some(r => x + 34 > r.left && x - 34 < r.right && y + 32 > r.top && y - 58 < r.bottom)) continue;
         if (occupied.some(p => Math.abs(p.x - x) < 64 && Math.abs(p.y - y) < 86)) continue;
         return { x, y, element, visible: true };
@@ -99,11 +111,14 @@ export default function CrewLayer() {
   }, [state.gotoTarget, dispatch]);
 
   useEffect(() => {
+    const main = root.current?.closest<HTMLElement>('.app-main');
+    if (!main) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const chains = new Map<string, GroundPoint>();
     const nodes = new Map(ROLES.map(role => [role, root.current!.querySelector<HTMLElement>(`[data-crew-role="${role}"]`)!]));
     let raf = 0, layoutFrame = 0, previous = 0, sampleMs = 0;
     let layoutWidth = innerWidth, layoutHeight = innerHeight;
+    let viewport: CrewViewport;
     const glows = new Set<Element>();
     const isActive = () => flags.current.enabled && !flags.current.stopped;
     let wasActive = isActive();
@@ -116,11 +131,12 @@ export default function CrewLayer() {
       const reroute: string[] = [];
       const resized = layoutWidth !== innerWidth || layoutHeight !== innerHeight;
       layoutWidth = innerWidth; layoutHeight = innerHeight;
+      viewport = { left: main.scrollLeft, top: main.scrollTop, right: main.scrollLeft + main.clientWidth, bottom: main.scrollTop + main.clientHeight };
       const occupied: GroundPoint[] = [];
       ROLES.forEach((role, index) => {
         const member = members.current[role];
         const oldHome = member.home;
-        member.home = stationFor(CREW_ROLES[role].anchorKind, index, occupied, true);
+        member.home = stationFor(CREW_ROLES[role].anchorKind, index, main, occupied, true);
         if (member.home.visible) occupied.push(member.home);
         if ((!member.trip && !member.task && member.tagMs === 0) || !isActive()) member.position = { x: member.home.x, y: member.home.y };
         else if (oldHome.element !== member.home.element || Math.abs(member.home.x - oldHome.x) > 1 || Math.abs(member.home.y - oldHome.y) > 1) {
@@ -134,15 +150,13 @@ export default function CrewLayer() {
           const panel = member.taskStation?.element;
           if (resized || (panel && !panel.isConnected)) reroute.push(member.task.id);
           else if (panel && member.taskRect) {
-            const rect = panel.getBoundingClientRect();
+            const rect = contentRect(panel, main);
             const dx = rect.left - member.taskRect.left, dy = rect.bottom - member.taskRect.bottom;
             member.position = { x: member.position.x + dx, y: member.position.y + dy };
             if (member.trip) member.trip.route = member.trip.route.map(p => ({ x: p.x + dx, y: p.y + dy }));
             member.taskRect = rect;
           }
         }
-        nodes.get(role)!.style.opacity = member.home.visible ? '1' : '0';
-        nodes.get(role)!.style.pointerEvents = member.home.visible ? 'auto' : 'none';
       });
       reroute.forEach(id => workEngine.restartTravel(id));
       paint(0);
@@ -165,9 +179,9 @@ export default function CrewLayer() {
         member.task = task; member.workElapsed = 0; member.tag = undefined;
         if (isActive()) {
           const occupied = ROLES.filter(role => role !== task.role).map(role => members.current[role].position);
-          const target = stationFor(task.anchorKind, (ROLES.indexOf(task.role) + 3) % 6, occupied);
+          const target = stationFor(task.anchorKind, (ROLES.indexOf(task.role) + 3) % 6, main, occupied);
           member.taskStation = target.visible ? target : member.home;
-          member.taskRect = member.taskStation.element?.getBoundingClientRect();
+          member.taskRect = member.taskStation.element ? contentRect(member.taskStation.element, main) : undefined;
           const source = task.chainId ? chains.get(task.chainId) : undefined;
           const duration = beginTrip(member, target.visible ? target : member.home, !!task.chainId, source);
           // Keep the work clock aligned with a real walk, including the relay packet.
@@ -231,6 +245,9 @@ export default function CrewLayer() {
         node.querySelector<HTMLElement>('.crew-facing')!.style.translate = perch === 'bottom' ? '0 58px' : '';
         node.querySelector<HTMLElement>('.crew-role-chip')!.style.top = perch === 'top' ? '-14px' : perch === 'bottom' ? '121px' : '';
         node.style.transform = `translate3d(${member.position.x}px,${member.position.y}px,0)`;
+        const visible = member.home.visible && crewWithinViewport(member.position, viewport);
+        node.style.opacity = visible ? '1' : '0';
+        node.style.pointerEvents = visible ? 'auto' : 'none';
         node.style.setProperty('--progress', String(Math.min(1, member.workElapsed / Math.max(1, member.task?.durationMs ?? 1))));
         const tag = node.querySelector<HTMLElement>('.crew-tag')!;
         const label = flags.current.stopped ? 'KILL' : member.tagMs > 0 && isActive() ? member.tag : undefined;
@@ -257,7 +274,7 @@ export default function CrewLayer() {
     const taskPanels = new Map<string, Element | undefined>();
     const stationForCached = (role: CrewRole, kind: AnchorKind) => taskPanels.get(`${role}:${kind}`);
     const refreshPanels = () => {
-      for (const role of ROLES) for (const kind of ['chart', 'signals', 'risk', 'positions', 'log', 'news'] as AnchorKind[]) taskPanels.set(`${role}:${kind}`, stationFor(kind, ROLES.indexOf(role)).element);
+      for (const role of ROLES) for (const kind of ['chart', 'signals', 'risk', 'positions', 'log', 'news'] as AnchorKind[]) taskPanels.set(`${role}:${kind}`, stationFor(kind, ROLES.indexOf(role), main).element);
     };
     const layout = () => { refreshPanels(); measure(); };
     const tick = (now: number) => {
@@ -274,13 +291,15 @@ export default function CrewLayer() {
       members.current[task.role].task = task;
       if (task.status === 'travelling' && isActive()) {
         const occupied = ROLES.filter(role => role !== task.role).map(role => members.current[role].position);
-          const target = stationFor(task.anchorKind, (ROLES.indexOf(task.role) + 3) % 6, occupied);
+        const target = stationFor(task.anchorKind, (ROLES.indexOf(task.role) + 3) % 6, main, occupied);
+        const member = members.current[task.role];
+        member.taskStation = target.visible ? target : member.home;
+        member.taskRect = member.taskStation.element ? contentRect(member.taskStation.element, main) : undefined;
         workEngine.setTravelDuration(task.id, beginTrip(members.current[task.role], target.visible ? target : members.current[task.role].home, !!task.chainId), true);
       }
     }
     if (!document.hidden) raf = requestAnimationFrame(tick);
     const observer = new ResizeObserver(() => { refreshPanels(); scheduleMeasure(); });
-    const main = document.querySelector('.app-main');
     if (main) observer.observe(main);
     const mutations = new MutationObserver(() => { refreshPanels(); scheduleMeasure(); });
     if (main) mutations.observe(main, { childList: true, subtree: true });
@@ -311,7 +330,6 @@ export default function CrewLayer() {
         <span className="crew-tag" /><span className="crew-role-chip">{CREW_LABELS[role]}<small>{CREW_ROLES[role].name}</small></span>
       </button>)}
     </div>
-    <button data-agent-overlay="true" className="crew-launcher" type="button" onClick={() => setSelected('scout')} aria-label="打开 CREW 协作控制台"><span className={`crew-dot ${active ? 'live' : ''}`} /> CREW <b>{active ? snapshot.running.length : 0}/6</b></button>
     {selected && <AgentStatus onClose={() => setSelected(null)} onViewMode={viewMode => dispatch({ type: 'SET_VIEW_MODE', viewMode })} skinSources={SOURCES} crew={{ members: CREW_ROLES, selected, onSelect: setSelected, enabled, setEnabled, snapshot, labels: CREW_LABELS }} />}
   </>;
 }

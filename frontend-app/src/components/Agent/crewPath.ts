@@ -1,4 +1,20 @@
 export interface GroundPoint { x: number; y: number }
+export interface CrewViewport { left: number; top: number; right: number; bottom: number }
+
+export function viewportToContent(point: GroundPoint, containerOrigin: GroundPoint, scrollOffset: GroundPoint): GroundPoint {
+  return {
+    x: point.x - containerOrigin.x + scrollOffset.x,
+    y: point.y - containerOrigin.y + scrollOffset.y,
+  };
+}
+
+export function crewWithinViewport(position: GroundPoint, viewport: CrewViewport, margin = 120): boolean {
+  const left = position.x - 48, right = position.x + 48;
+  const top = position.y - 78, bottom = position.y + 92;
+  return right >= viewport.left - margin && left <= viewport.right + margin
+    && bottom >= viewport.top - margin && top <= viewport.bottom + margin;
+}
+
 export function groundRoute(from: GroundPoint, to: GroundPoint): GroundPoint[] {
   return [{ ...from }, { x: to.x, y: from.y }, { ...to }];
 }

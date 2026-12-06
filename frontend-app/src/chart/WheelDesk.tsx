@@ -99,7 +99,7 @@ export default function WheelDesk() {
     </header>
     <section className="dw-overview" data-motion={motion && !state.crew.paused} aria-label="Agent wheel trading desk">
       <article className="dw-card dw-wheel-panel">
-        <div className="dw-card-head"><h2>THE WHEEL <span>/ {NODES.length} PIPELINE VIEWS</span></h2><span className="dw-wheel-status"><i />{state.crew.paused ? 'paused' : active.node ? 'observing' : 'listening'}</span></div>
+        <div className="dw-card-head"><h2>THE WHEEL <span>/ {NODES.length} PIPELINE VIEWS</span><span>CREW {state.crew.running.length}/6</span></h2><span className="dw-wheel-status"><i />{state.crew.paused ? 'paused' : active.node ? 'observing' : 'listening'}</span></div>
         <div className="dw-wheel-layout">
           <dl className="dw-counters" aria-label="本轮观测计数">
             {(['scanned', 'signals', 'passed', 'blocked', 'considered'] as const).map(key => <div key={key} title={key === 'scanned' ? '本轮完成的 scan / signal_found 观测任务' : key === 'signals' ? '本轮 signalBus 已交付方向信号' : '本轮风控服务核验次数；包含 relay 复核，BLOCKED 为去重否决数'}><dt>{key.toUpperCase()}</dt><dd className={key === 'passed' ? 'dw-positive' : key === 'blocked' ? 'dw-negative' : ''}>{number(state.counters[key], 0)}</dd></div>)}
