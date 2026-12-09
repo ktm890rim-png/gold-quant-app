@@ -1,10 +1,10 @@
 /* eslint-disable no-restricted-globals */
 
 const CACHE_PREFIX = "gold-quant-";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v20-owner-20261209";
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 
-const INDEX_URL = "./index.html";
+const INDEX_URL = new URL("./index.html", self.registration.scope).href;
 const NETWORK_ONLY_PREFIXES = ["/api", "/gateway"];
 const ACCOUNT_TRADING_PATH =
   /(?:^|[\/._-])(?:account|accounts|balance|balances|position|positions|portfolio|portfolios|order|orders|trade|trades|trading|transaction|transactions|execution|executions|history|market|markets|quote|quotes|price|prices|signal|signals|strategy|strategies|risk|equity|wallet|wallets|broker|brokers|auth|login|logout|session|user|users)(?=$|[\/._-])/i;
