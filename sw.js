@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 
 const CACHE_PREFIX = "gold-quant-";
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v26";
 const STATIC_CACHE = `${CACHE_PREFIX}static-${CACHE_VERSION}`;
 
 const INDEX_URL = "./index.html";
