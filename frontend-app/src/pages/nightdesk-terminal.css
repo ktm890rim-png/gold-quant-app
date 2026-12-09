@@ -65,7 +65,7 @@
 .gt-tape-track {
   display:flex;
   width:max-content;
-  animation:gt-tape 55s linear infinite
+  animation:gt-tape 120s linear infinite
 }
 .gt-tape-copy {
   display:flex;
@@ -1128,3 +1128,9 @@
 .gt-strategy-summary article+article { border-top:1px solid #2b263a; }
 .gt-strategy-summary h3 { margin:0 0 8px; font-size:12px; color:var(--gt-green); }
 .gt-strategy-summary p { margin:6px 0; font-size:11px; line-height:1.6; color:var(--gt-muted); }
+
+.gold-terminal .gt-ticker { position:relative; padding-bottom:22px; }
+.gt-tick { flex:0 0 284px; display:grid; grid-template-columns:82px 104px 82px; gap:8px; font-variant-numeric:tabular-nums; }
+.gt-tick > span { text-align:right; }
+.gt-tape-status {position:absolute;bottom:0;left:0;right:0;background:#08080e;padding:3px 14px;color:#aaa4bb;}
+@media (prefers-reduced-motion:reduce) { .gt-tape-track { animation:none!important; } .gold-terminal .gt-ticker {overflow-x:auto;} .gt-tape-copy[aria-hidden="true"] {display:none;} }

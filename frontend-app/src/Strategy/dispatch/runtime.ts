@@ -1,3 +1,4 @@
+import {simJournal} from '../simJournal';
 import seed from './data/seed.json';
 import { loadH1Seed } from '../../services/chartHistory';
 import library from './data/experience.json';
@@ -66,6 +67,7 @@ export function processDispatchTick(price:number,ts:number){
   if(!state.curve.length)state.curve=[{time:Math.floor(ts/1000),dispatch:equity('dispatch'),fixed:equity('fixed')}];
   signalBus.log('dispatch-segment',`${new Date(nowSegment*1000).toISOString()} UTC · ${decide({start_time:new Date(nowSegment*1000).toISOString(),allfeats:state.fp},[...library.segments,...state.appended]).choice.join('+')}`);
  }
+ if(transition.closed)for(const key of ['dispatch','fixed'])simJournal.evaluate(key,transition.closed.time,ts,!transition.contiguous?'H1 行情缺口 · 跳过入场':closed.length<120?'H1 暖机 · 等待历史':'H1 已闭合 · 评估信号与原风控');
  // Require contiguous live H1 confirmation. Never execute seed or stale gap signals.
  if(transition.closed&&transition.contiguous&&closed.length>=120){
   const m=market(closed),sigs=signals(m),i=closed.length-1,a=m.atr[i],fp=fingerprint(m,i),selection=decide({start_time:new Date(state.segmentStart*1000).toISOString(),allfeats:state.fp},[...library.segments,...state.appended]).choice;

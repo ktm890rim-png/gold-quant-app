@@ -13,6 +13,7 @@ import './theme-future.css';
 import './theme-nightdesk.css';
 import './theme-mobile.css';
 import './pages/nightdesk-terminal.css';
+import './owner-v20.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';

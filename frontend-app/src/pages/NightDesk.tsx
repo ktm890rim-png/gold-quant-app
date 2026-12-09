@@ -7,6 +7,8 @@ import { MODULES } from '../Strategy/dispatch/accounts';
 import { getLiveSnapshot, subscribeLive, strategyStats, resetLivePaper, SPOT_LABEL, BROKER_LABEL } from '../Strategy/liveRuntime';
 import { paperTrader } from '../Strategy/paperTrader';
 import { signalBus } from '../Strategy/signalBus';
+import SimStatus from '../components/SimStatus';
+import { MARQUEE_LOOP_SECONDS } from './marketTape';
 import { riskEngine } from '../Risk/riskEngine';
 import { isAgentEvent, type AgentEvent } from '../types/events';
 import { createMockTeam, fetchTeamSnapshot, type TeamSnapshot } from '../services/agentTeam';
@@ -33,16 +35,15 @@ const funnelDots = Array.from({ length: 7 }, (_, row) => Array.from({ length: 23
 
 function MarketTape({ quotes }: { quotes: QuoteSnapshot }) {
   return <div className="gt-ticker" role="marquee" aria-label="市场行情带，百分比为首个实时 tick 以来变化">
-    <div className="gt-tape-track">{[0, 1].map(copy => <div className="gt-tape-copy" key={copy} aria-hidden={copy === 1 || undefined}>
+    <div className="gt-tape-track" style={{animationDuration:`${MARQUEE_LOOP_SECONDS}s`}}>{[0, 1].map(copy => <div className="gt-tape-copy" key={copy} aria-hidden={copy === 1 || undefined}>
       {SYMBOLS.map(symbol => { const q = quotes.find(q => q.symbol === symbol+'.s'); return <span className="gt-tick" key={symbol}>
         <b>{symbol}.s</b><span>{q ? fmt(q.mid, symbol==='USDJPY'?3: symbol==='EURUSD'||symbol==='GBPUSD'?5:2) : '—'}</span><span className={q && q.change_pct < 0 ? 'gt-down' : 'gt-up'}>{q ? signed(q.change_pct, '%') : '—'}</span>
-        <small>{!q ? '无行情' : q.stale ? 'STALE' : q.status}</small>
       </span>; })}
-    </div>)}</div>
+    </div>)}</div><span className="gt-tape-status">行情 · {quotes.length ? quotes.some(q=>q.stale) ? 'STALE' : quotes[0].status : '离线 · 无实时报价'}</span>
   </div>;
 }
 
-export default function NightDesk() {
+export default function NightDesk({onChart}: {onChart?:()=>void} = {}) {
   const crew = useSyncExternalStore(workEngine.subscribe, workEngine.getSnapshot, workEngine.getSnapshot);
   const dual = useDualQuotes();
   const live = useSyncExternalStore(subscribeLive, getLiveSnapshot, getLiveSnapshot);
@@ -181,9 +182,10 @@ export default function NightDesk() {
 
   return <main className="gold-terminal" data-motion={motion && visible} aria-label="GOLD TERMINAL 交易工作台">
     <MarketTape quotes={quotes} />
+    {onChart && <button className="owner-chart-link" onClick={onChart}>XAUUSD.s <span>打开图表 ↗</span></button>}
     <header className="gt-header">
       <div className="gt-brand"><div className="gt-mark" aria-hidden="true">Au<span>79</span></div><div><p className="gt-eyebrow">PRECISION OVER PREDICTION</p><h1><span>GOLD</span> TERMINAL</h1><div className="gt-running"><i className={crew.paused ? '' : 'gt-live-dot'} />{crew.paused ? 'paused' : 'running'} <time>{sessionClock}</time><span className="gt-badge">PAPER / SIM</span></div></div></div>
-      <div className="gt-account" data-agent-exclude="true"><span className="gt-eyebrow">BALANCE · {paper.account.currency}</span><strong>${fmt(paper.account.balance)}</strong><small>LIVE EQUITY ${fmt(paper.account.equity)}</small><button type="button" onClick={resetLivePaper}>重置模拟盘</button><div className="gt-record"><span><b>{allTrades}</b> trades</span><span className="gt-up"><b>{paper.wins}</b> wins</span><span className="gt-down"><b>{paper.losses}</b> losses</span></div></div>
+      <div className="gt-account" data-agent-exclude="true"><span className="gt-eyebrow">BALANCE · {paper.account.currency}</span><strong>${fmt(paper.account.balance)}</strong><small>PAPER EQUITY ${fmt(paper.account.equity)}</small><button type="button" onClick={resetLivePaper}>重置模拟盘</button><div className="gt-record"><span><b>{allTrades}</b> trades</span><span className="gt-up"><b>{paper.wins}</b> wins</span><span className="gt-down"><b>{paper.losses}</b> losses</span></div></div>
       <div className="gt-status" role="status"><span className="gt-status-label">DESK /</span><span>{statusText}</span></div>
     </header>
 
@@ -235,6 +237,7 @@ export default function NightDesk() {
           </div>
         </div>
 
+        <SimStatus />
         <section className="gt-network" aria-label="行情网络状态"><strong><i className={!dual.spot.stale && dual.spot.status === 'live' ? 'gt-live-dot' : ''} />NETWORK</strong><span>SPOT <b>{fmt(dual.spot.price)}</b> <small>{dual.spot.status.toUpperCase()}{dual.spot.stale ? ' / STALE' : ''}</small></span><span>SPREAD <b>{fmt(dual.broker.spread)} USD</b></span><span>SESSION <b>{sessionName}</b></span><span className={primary.stale ? 'gt-down' : 'gt-up'}>{primary.status.toUpperCase()} {primary.stale ? 'STALE' : 'FEED'} · {time(now)} UTC</span></section>
 
         <section className="gt-panel gt-log-panel" data-agent-anchor="log" aria-labelledby="gt-log-title"><div className="gt-panel-head"><h2 id="gt-log-title">LOG <span>WORK ENGINE + PAPER TRADER + SIGNAL BUS</span></h2><span>{rows.length} LINES</span><button type="button" className="gt-follow" onClick={() => { following.current = true; setFollow(true); if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }}>{follow ? '↓ FOLLOWING' : '↓ LATEST'}</button></div>

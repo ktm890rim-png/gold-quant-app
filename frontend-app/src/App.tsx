@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { startLivePaper } from './Strategy/liveRuntime';
+import SimStatus from './components/SimStatus';
 import Dispatch from './pages/Dispatch';
 import NightDesk from './pages/NightDesk';
 import AgentTeam from './pages/AgentTeam';
@@ -69,28 +70,34 @@ interface TabDef {
 }
 
 const PRIMARY_TABS: TabDef[] = [
-  { key:'dispatch',label:'AI 调度',icon:'M4 18l5-7 4 3 7-10M4 4v16h16' },
-  { key: 'office', label: '办公室', icon: 'M3 21h18M5 21V5h14v16M9 5V3h6v2M8 9h2M14 9h2M8 13h2M14 13h2M10 21v-4h4v4' },
-  { key: 'nightdesk', label: '夜盘台', icon: 'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2zM16 3v4M14 5h4' },
-  { key: 'team', label: '智能体团队', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 4.5a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.2 3.5 4.6' },
-  { key: 'crew', label: '智能体工作台', icon: 'M4 5h16M4 12h10M4 19h16M17 9l3 3-3 3' },
-  { key: 'analytics', label: '动态分析', icon: 'M4 19V5M4 19h17M7 15l4-5 3 3 6-7' },
-  { key: 'chart', label: '图表', icon: 'M4 20V10M10 20V4M16 20v-8M22 20H2M7 7v6M13 8v5M19 5v9' },
-  { key: 'manual', label: '模拟盘', icon: 'M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4' },
+  {key:'nightdesk',label:'主页面',icon:'M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2zM16 3v4M14 5h4'},
+  {key:'strategy',label:'策略库',icon:'M4 5h16M4 12h16M4 19h10M18 17l2 2 4-4'},
+  {key:'manual',label:'模拟盘',icon:'M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4'}
 ];
-
-const MORE_TABS: TabDef[] = [
-  { key: 'dashboard', label: '仪表盘', icon: 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10' },
-  { key: 'signals', label: '信号', icon: 'M4 11a8 8 0 0 1 16 0M7.5 13.5a4.5 4.5 0 0 1 9 0M12 18h.01M12 21v-3' },
-  { key: 'strategy', label: '策略库', icon: 'M4 5h16M4 12h16M4 19h10M18 17l2 2 4-4' },
-  { key: 'council', label: '议会', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 4.5a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.2 3.5 4.6' },
-  { key: 'ai', label: 'AI', icon: 'M12 3a5 5 0 0 1 5 5c0 2-1 3.5-2 4.5V15a3 3 0 0 1-6 0v-2.5C8 11.5 7 10 7 8a5 5 0 0 1 5-5zM9 21h6' },
-  { key: 'autopilot', label: '四模块 SIM', icon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 12l5-2M12 12l-5-2M12 12v5M12 12h.01' },
-  { key: 'mt5', label: '行情来源', icon: 'M5 12h14M13 6l6 6-6 6M5 5v14' },
-  { key: 'backtest', label: '回测', icon: 'M3 17l5-6 4 3 6-8M18 6h3v3M4 21h16' },
-  { key: 'settings', label: '设置', icon: 'M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3zM9 12l2 2 4-4' },
-  { key: 'help', label: '说明', icon: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 5M12 18h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z' },
+const MORE_GROUPS: {label:string;tabs:TabDef[]}[] = [
+{label:'交易与研究',tabs:[
+  {key:'chart',label:'图表',icon:'M4 20V10M10 20V4M16 20v-8M22 20H2M7 7v6M13 8v5M19 5v9'},
+  {key:'dispatch',label:'AI 调度',icon:'M4 18l5-7 4 3 7-10M4 4v16h16'},
+  {key:'signals',label:'信号',icon:'M4 11a8 8 0 0 1 16 0M7.5 13.5a4.5 4.5 0 0 1 9 0M12 18h.01M12 21v-3'},
+  {key:'backtest',label:'回测',icon:'M3 17l5-6 4 3 6-8M18 6h3v3M4 21h16'},
+  {key:'dashboard',label:'仪表盘',icon:'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10'},
+  {key:'analytics',label:'动态分析',icon:'M4 19V5M4 19h17M7 15l4-5 3 3 6-7'},
+  {key:'autopilot',label:'四模块 SIM',icon:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 12l5-2M12 12l-5-2M12 12v5M12 12h.01'}
+]},
+{label:'智能体空间',tabs:[
+  {key:'office',label:'办公室',icon:'M3 21h18M5 21V5h14v16M9 5V3h6v2M8 9h2M14 9h2M8 13h2M14 13h2M10 21v-4h4v4'},
+  {key:'team',label:'智能体团队',icon:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 4.5a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.2 3.5 4.6'},
+  {key:'crew',label:'智能体工作台',icon:'M4 5h16M4 12h10M4 19h16M17 9l3 3-3 3'},
+  {key:'council',label:'议会',icon:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M16 4.5a3.5 3.5 0 0 1 0 6.6M17.5 15.4c2 .6 3.5 2.2 3.5 4.6'},
+  {key:'ai',label:'AI',icon:'M12 3a5 5 0 0 1 5 5c0 2-1 3.5-2 4.5V15a3 3 0 0 1-6 0v-2.5C8 11.5 7 10 7 8a5 5 0 0 1 5-5zM9 21h6'}
+]},
+{label:'偏好与帮助',tabs:[
+  {key:'mt5',label:'行情来源',icon:'M5 12h14M13 6l6 6-6 6M5 5v14'},
+  {key:'settings',label:'设置',icon:'M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3zM9 12l2 2 4-4'},
+  {key:'help',label:'说明',icon:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 5M12 18h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z'}
+]}
 ];
+const MORE_TABS=MORE_GROUPS.flatMap(g=>g.tabs);
 
 function TabIcon({ path }: { path: string }) {
   return (
@@ -130,7 +137,7 @@ function TabButton({ tab, active, onSelect }: {
 
 export default function App() {
   useEffect(startLivePaper, []);
-  const [tab, setTab] = useState<TabKey>(()=>typeof window!=='undefined'&&window.location.hash==='#/dispatch'?'dispatch':'nightdesk');
+  const [tab, setTab] = useState<TabKey>(()=>{const key=typeof window==='undefined'?'nightdesk':window.location.hash.replace('#/','');return [...PRIMARY_TABS,...MORE_TABS].some(t=>t.key===key)?key as TabKey:'nightdesk';});
   const [moreOpen, setMoreOpen] = useState(false);
   const tapeQuotes = useTapeQuotes();
   const [agentCount, setAgentCount] = useState('18 位智能体');
@@ -144,17 +151,31 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
+  useEffect(()=>{
+    if(!moreOpen)return;
+    const previous=document.activeElement as HTMLElement|null;
+    const onKey=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){setMoreOpen(false);return;}
+      if(event.key!=='Tab')return;
+      const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('#more-tabs button'));
+      const first=buttons[0],last=buttons[buttons.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+    };
+    document.addEventListener('keydown',onKey);
+    return()=>{document.removeEventListener('keydown',onKey);previous?.focus();};
+  },[moreOpen]);
+
   const selectTab = (key: TabKey) => {
     setTab(key);
-    if(key==='dispatch')window.history.replaceState(null,'','#/dispatch');
-    else if(window.location.hash==='#/dispatch')window.history.replaceState(null,'',window.location.pathname+window.location.search);
+    window.history.replaceState(null,'',`#/${key}`);
     setMoreOpen(false);
   };
   const moreTabActive = MORE_TABS.some((item) => item.key === tab);
 
   return (
     <AgentProvider>
-      <div className={`app-shell gq-gold-theme gq-future${tab === 'nightdesk' ? ' gq-nightdesk' : ''}`} style={{ position: 'relative' }}>
+      <div className={`app-shell gq-gold-theme gq-future${tab === 'nightdesk' ? ' gq-nightdesk' : ''}${tab === 'chart' ? ' owner-chart-shell' : ''}`} style={{ position: 'relative' }}>
       <AuroraBackground />
       <header className="app-header" style={{ position: 'relative', zIndex: 1 }}>
         <div className="app-title">
@@ -171,24 +192,24 @@ export default function App() {
       </header>
 
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <TickerTape items={tapeQuotes} />
+        <TickerTape items={tapeQuotes} /><div className="owner-feed-status">行情 <span>{tapeQuotes.length?tapeQuotes[0].status:'离线 · 等待有效报价'}</span><small>1 秒观察 · 不生成参考价格</small></div>
       </div>
 
       <main className="app-main" style={{ position: 'relative', zIndex: 1 }}>
         {tab === 'dispatch' && <Dispatch />}
-        {tab === 'nightdesk' && <NightDesk />}
+        {tab === 'nightdesk' && <NightDesk onChart={() => selectTab('chart')} />}
         {tab === 'team' && <AgentTeam />}
         {tab === 'crew' && <AgentCrew />}
         {tab === 'office' && <IntelOffice />}
         {tab === 'analytics' && <DeskAnalytics />}
         {tab === 'chart' && <ChartView />}
-        {tab === 'manual' && <NightDesk />}
+        {tab === 'manual' && <SimStatus standalone />}
         {tab === 'dashboard' && <Dashboard />}
         {tab === 'signals' && <SignalPanel />}
         {tab === 'strategy' && <StrategyLib />}
         {tab === 'council' && <AgentCouncil />}
         {tab === 'ai' && <AiPanel />}
-        {tab === 'autopilot' && <NightDesk />}
+        {tab === 'autopilot' && <SimStatus standalone />}
         {tab === 'mt5' && <p>交易商行情：未连接 (gateway offline) · 浏览器 PAPER / DRY_RUN ONLY，无 MT5 登录或真实下单接口。</p>}
         {tab === 'backtest' && <BacktestLab />}
         {tab === 'settings' && <p>浏览器模拟盘：初始 $2000；原双策略 $1000 风控域不变；调度/固定各 $500，日损各 $15；新模块 .005–.02 lot，硬 SL 必填。重置请进入夜盘台。网关离线，未提供实盘开关。</p>}
@@ -196,47 +217,16 @@ export default function App() {
         {(tab === 'nightdesk' || tab === 'chart') && <CrewLayer />}
       </main>
 
-      <nav
-        className="tab-bar"
-        aria-label="主导航"
-        style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', overflow: 'visible' }}
-      >
-        <div style={{ display: 'flex', flex: '0 0 auto', minHeight: 58, overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
-          {PRIMARY_TABS.map((item) => (
-            <TabButton key={item.key} tab={item} active={tab === item.key} onSelect={selectTab} />
-          ))}
-          <button
-            type="button"
-            className={`tab-item${moreTabActive ? ' active' : ''}`}
-            aria-expanded={moreOpen}
-            aria-controls="more-tabs"
-            onClick={() => setMoreOpen((open) => !open)}
-          >
-            <TabIcon path="M4 6h16M4 12h16M4 18h16" />
-            <span className="tab-label">更多</span>
-          </button>
+      <nav className="tab-bar owner-nav" aria-label="主导航">
+        <div className="owner-nav-row">
+          {PRIMARY_TABS.map(item=><TabButton key={item.key} tab={item} active={tab===item.key} onSelect={selectTab}/>)}
+          <button type="button" className={`tab-item${moreTabActive||moreOpen?' active':''}`} aria-expanded={moreOpen} aria-controls="more-tabs" onClick={()=>setMoreOpen(!moreOpen)}><TabIcon path="M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z"/><span className="tab-label">更多</span></button>
         </div>
-        {moreOpen && (
-          <div
-            id="more-tabs"
-            role="group"
-            aria-label="更多页面"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(76px, 1fr))',
-              gap: 2,
-              maxHeight: '35dvh',
-              overflowY: 'auto',
-              padding: '4px 6px',
-              borderTop: '1px solid var(--border)',
-            }}
-          >
-            {MORE_TABS.map((item) => (
-              <TabButton key={item.key} tab={item} active={tab === item.key} onSelect={selectTab} />
-            ))}
-          </div>
-        )}
       </nav>
+      {moreOpen && <div className="owner-sheet-backdrop" onClick={()=>setMoreOpen(false)}><section className="owner-sheet" id="more-tabs" role="dialog" aria-modal="true" aria-label="更多页面" onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape')setMoreOpen(false);}}>
+        <div className="owner-sheet-handle"/><header><div><small>EXPLORE YOUR DESK</small><h2>更多</h2></div><button type="button" aria-label="关闭更多" autoFocus onClick={()=>setMoreOpen(false)}>×</button></header>
+        {MORE_GROUPS.map(group=><section key={group.label}><h3>{group.label}</h3><div className="owner-menu-grid">{group.tabs.map(item=><TabButton key={item.key} tab={item} active={tab===item.key} onSelect={selectTab}/>)}</div></section>)}
+      </section></div>}
       </div>
     </AgentProvider>
   );

@@ -326,7 +326,7 @@ const TAPE_STYLE = `
 `;
 
 export function TickerTape(props: TickerTapeProps) {
-  const { items, durationSec = 36, className, style } = props;
+  const { items, durationSec = 120, className, style } = props;
   const [paused, setPaused] = useState(false);
   const motion = useMotionAllowed();
 
@@ -369,7 +369,7 @@ export function TickerTape(props: TickerTapeProps) {
           display: 'inline-flex',
           gap: 34,
           paddingRight: 34,
-          animation: `gqfx-tape-scroll ${durationSec}s linear infinite`,
+          animation: `gqfx-tape-scroll ${Math.max(90,durationSec)}s linear infinite`,
           animationPlayState: paused || !motion ? 'paused' : 'running',
         }}
       >
@@ -395,7 +395,7 @@ export function TickerTape(props: TickerTapeProps) {
                   letterSpacing: '0.06em',
                 }}
               >
-                {it.symbol} <small>{it.status}</small>
+                {it.symbol}
               </span>
               <span
                 className="fx-mono"

@@ -5,6 +5,7 @@ import { getBitgetSnapshot, subscribeBitget, marketClosed } from '../services/bi
 import { loadM5Seed } from '../services/chartHistory';
 import { paperTrader } from './paperTrader';
 import { signalBus } from './signalBus';
+import {simJournal} from './simJournal';
 import { atrValues, LIVE_STRATEGIES, strategySignals } from './spotStrategies';
 
 export const SPOT_LABEL='Bitget CFD XAUUSD.s · 与 MT5/策略研究 App 同源';
@@ -68,6 +69,7 @@ export function processSpotTick(price:number,ts:number):void {
   else if(p.tp!==null&&d*(q.price-p.tp)>=0)close(p.strategyKey,q.price,'TP · observed spot');
  }
  if(transition.closed){
+  for(const strategy of LIVE_STRATEGIES){const signal=transition.contiguous?strategySignals(closedBars,strategy.key)[closedBars.length-1]:null;simJournal.evaluate(strategy.key,Number(transition.closed.time),q.ts,!transition.contiguous?'行情缺口 · 跳过入场':signal?`${signal.dir===1?'BUY':'SELL'} 候选 · 交由原风控核验`:'无信号 · 继续等待');}
   paperTrader.advanceClosedBar();
   const idx=closedBars.length-1;
   for(const p of paperTrader.getState().positions) if(typeof p.g2BarsLeft==='number'&&p.g2BarsLeft<=0) close(p.strategyKey,q.price,'G2 30-bar expiry · next available open');
@@ -94,7 +96,7 @@ export function processSpotTick(price:number,ts:number):void {
 export function startLivePaper():()=>void {
  users++;
  if(users===1){const run=++generation;
-  try{paperTrader.enablePersistence(localStorage);enableDispatchPersistence(localStorage);}catch{signalBus.log('paper-storage','Storage unavailable; in-memory SIM');}
+  try{paperTrader.enablePersistence(localStorage);simJournal.enablePersistence(localStorage);enableDispatchPersistence(localStorage);}catch{signalBus.log('paper-storage','Storage unavailable; in-memory SIM');}
   void Promise.all([loadM5Seed(),initializeDispatchHistory()]).then(([seed])=>{if(run!==generation)return;liveBars.seed(seed.bars);snapshot={...snapshot,seedLabel:seed.label};publish();stop=subscribeBitget(observe);observe();});
  }
  return ()=>{users--;if(!users){generation++;stop?.();stop=null;}};

@@ -1,0 +1,1 @@
+export const MARQUEE_LOOP_SECONDS = 120;
