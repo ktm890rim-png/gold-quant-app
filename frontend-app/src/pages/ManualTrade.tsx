@@ -409,7 +409,7 @@ export default function ManualTrade(): JSX.Element {
   const marketPrice = symbol === 'XAUUSD' ? getPrimaryPrice(dual) : quote?.mid ?? null;
   const feed = symbol === 'XAUUSD' ? dual[dual.primarySource] : null;
   const feedLabel = feed ? `${feed.status === 'demo' ? 'MOCK · 演示' : feed.status.toUpperCase()}${feed.stale ? ' / STALE' : ''}`
-    : quote ? quote.source === 'reference' ? 'MOCK · UNDATED' : quote.stale ? 'STALE' : 'LIVE' : 'NO FEED';
+    : quote ? quote.stale ? 'STALE' : quote.status : 'NO FEED';
   const spread = symbol === 'XAUUSD' ? dual.broker.spread : quote?.source === 'live' ? quote.ask - quote.bid : null;
   const date = new Date(nowMs), hour = date.getUTCHours(), day = date.getUTCDay();
   const session = day === 0 || day === 6 ? 'WEEKEND' : hour < 7 ? 'ASIA' : hour < 13 ? 'LONDON' : hour < 17 ? 'LONDON / NY' : hour < 22 ? 'NEW YORK' : 'ROLLOVER';

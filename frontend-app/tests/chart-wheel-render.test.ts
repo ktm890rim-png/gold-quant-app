@@ -14,7 +14,7 @@ test('chart route renders its light desk with the full original terminal control
   expect(html).toContain('data-agent-chart="true"');
   expect(html).toContain('min-height:520px');
   expect(html).toContain('Flat / waiting');
-  expect(html).toContain('PAPER MOCK');
+  expect(html).toContain('PAPER SIM');
   expect(html).toContain('本轮');
   expect(html).toMatch(/9 PIPELINE VIEWS<\/span><span>CREW \d+\/6<\/span><\/h2>/);
   expect(html).not.toContain('dw-log-enter');

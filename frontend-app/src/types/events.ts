@@ -7,11 +7,14 @@ export interface AgentEvent {
   /** Advisory lots for the local PAPER simulator only; never an order instruction. */
   suggestedSize: number;
   stopLoss?: number;
+  h1AtrPercentile?: number;
   takeProfit?: number;
   strategyKey: string;
   ts: number;
   /** Set to the actual candle opening timestamp; fallback is the project's M5 bar. */
   barTime?: number;
+  /** Already risk-checked SIM fill; visual observers must never replay it. */
+  paperFillTicket?: number;
 }
 
 export type AgentBusEvent = AgentEvent

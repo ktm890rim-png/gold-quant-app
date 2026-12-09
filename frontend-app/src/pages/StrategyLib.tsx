@@ -26,6 +26,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import StrategyManagerPanel from '../components/StrategyManagerPanel';
 import StrategyHunterPanel from '../components/StrategyHunterPanel';
+import { paperTrader } from '../Strategy/paperTrader';
+import { MODULES } from '../Strategy/dispatch/accounts';
+import { strategyStats, SPOT_LABEL, BROKER_LABEL } from '../Strategy/liveRuntime';
 import { fetchStrategies } from '../services/api';
 
 // ---------------------------------------------------------------------------
@@ -607,6 +610,8 @@ function StrategyCard(props: {
 // ---------------------------------------------------------------------------
 
 export default function StrategyLib() {
+  const [, refreshPaper] = useState(0);
+  useEffect(() => paperTrader.subscribe(() => refreshPaper(n => n+1)), []);
   const [instances, setInstances] = useState<StrategyInstance[]>([]);
   const [dataSource, setDataSource] = useState<'api' | 'MOCK' | 'loading'>(
     'loading',
@@ -718,15 +723,19 @@ export default function StrategyLib() {
   return (
     <div style={styles.page}>
       <h1 style={styles.h1}>策略库</h1>
+      <p>{SPOT_LABEL}<br />{BROKER_LABEL}</p>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))',gap:16}}>
+      {MODULES.map(s => {const stats=strategyStats(s.key);return <article key={s.magic} style={{padding:20,border:'1px solid #43d9ff',borderRadius:12}}><h2>{s.name}</h2><strong>{s.magic} · 运行中 (SIM)</strong><p>初始 $500 · 权益 ${stats.equity.toFixed(2)}</p><p>PnL {(stats.pnl+stats.floating).toFixed(2)} U · 胜率 {stats.winRate===null?'—':stats.winRate.toFixed(1)+'%'} · {stats.trades} 笔</p><small>{s.magic>=52005?'闭合 H1 → 次根开盘 · 硬 SL · 分数手 .005 起 · AI 调度页查看':'闭合 M5 → 次根开盘 · 硬 SL/TP · 0.02/0.03 手 · gold-api.com'}</small></article>;})}
+      </div>
 
       <div style={styles.safetyBanner}>
-        当前为本地配置（默认 DRY_RUN 模拟盘，不下单）。实盘需后端
-        GOLDQUANT_LIVE=1 且 App 总开关开启。每笔订单强制硬止损；手数硬上限{' '}
+        52001 / 52002 为浏览器双策略 SIM；下方其它策略仅本地配置/演示，不参与模拟成交。
+        本构建无 MT5 或实盘开关。每笔模拟订单强制硬 SL/TP；手数硬上限{' '}
         {HARD_MAX_LOT}，点差上限 {MAX_SPREAD_POINTS} 点。
         {dataSource === 'MOCK' && (
           <span style={styles.mockTag}>
             {' '}
-            数据来源：MOCK（后端未连接{loadError ? `：${loadError}` : ''}）
+            其它策略配置来源：MOCK（后端未连接{loadError ? `：${loadError}` : ''}）
           </span>
         )}
         {dataSource === 'loading' && <span> 正在加载策略…</span>}

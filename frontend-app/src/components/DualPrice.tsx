@@ -12,7 +12,7 @@ const row: CSSProperties = { display: 'flex', alignItems: 'center', flexWrap: 'w
 const badge: CSSProperties = { fontSize: 10, border: '1px solid currentColor', padding: '1px 5px', borderRadius: 4 };
 const numeric: CSSProperties = { fontFamily: 'ui-monospace, monospace', fontVariantNumeric: 'tabular-nums' };
 export const useDualQuotes = () => useSyncExternalStore(subscribeDual, getDualSnapshot, getDualSnapshot);
-const stateLabel = (status: DualQuoteStatus) => status === 'demo' ? 'MOCK · 演示' : status === 'disconnected' ? '未连接' : '已连接';
+const stateLabel = (status: DualQuoteStatus) => status === 'disconnected' ? '无行情' : status === 'closed' ? '休市' : status === 'delayed' ? '延迟' : status === 'stale' ? 'stale' : '已连接';
 function SourceTime({ ts, stale }: { ts: number | null; stale: boolean }) {
   return <span style={{ ...row, color: VIOLET, fontSize: 10 }}>
     <span>源时间 {ts === null ? '未提供' : <time dateTime={new Date(ts).toISOString()} title={new Date(ts).toISOString()}>{new Date(ts).toLocaleString('zh-CN', { hour12: false })}</time>}</span>
@@ -62,13 +62,13 @@ export default function DualPrice({ compact = false, spotAnchor }: { compact?: b
           color: primarySource === source ? CYAN : VIOLET, padding: '4px 10px', borderRadius: 5, cursor: 'pointer', fontSize: 11 }}>
         {source === 'spot' ? '现货参考' : '交易商'}
       </button>)}
-      <span style={{ color: VIOLET, fontSize: 10 }}>1s 轮询 · 隐藏页暂停 · USD/盎司</span>
+      <span style={{ color: VIOLET, fontSize: 10 }}>Bitget CFD 为主价源 · 1s 轮询 · USD/盎司</span>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${compact ? 260 : 290}px), 1fr))`, gap: compact ? 6 : 10 }}>
       <article data-agent-anchor={spotAnchor} aria-label="国际现货金价 · 瑞士报价参考" style={{ ...panel, padding: compact ? 8 : 12 }}>
         <div style={{ ...row, justifyContent: 'space-between', marginBottom: 5 }}>
-          <strong style={{ fontSize: compact ? 11 : 13 }}>国际现货金价 · 瑞士报价参考</strong>
-          <span style={{ ...badge, color: VIOLET }}>{stateLabel(spot.status)} · {spot.transport === 'direct' ? 'direct 浏览器直连' : 'backend'}</span>
+          <strong style={{ fontSize: compact ? 11 : 13 }}>行情：国际现货金价 · 对照参考</strong>
+          <span style={{ ...badge, color: VIOLET }}>gold-api.com · {spot.status === 'live' && !spot.stale ? '实时' : 'STALE / 未连接'} · {spot.transport === 'direct' ? 'direct 浏览器直连' : 'backend'}</span>
         </div>
         <TickPrice price={spot.price} ts={spot.ts} compact={compact} />
         <PriceTape price={spot.price} ts={spot.ts} source={`spot:${spot.status}`} live={!spot.stale && spot.status !== 'disconnected'} />
@@ -77,7 +77,7 @@ export default function DualPrice({ compact = false, spotAnchor }: { compact?: b
       </article>
       <article data-agent-exclude="true" aria-label="交易商行情" style={{ ...panel, borderColor: '#a06bff66', padding: compact ? 8 : 12 }}>
         <div style={{ ...row, justifyContent: 'space-between', marginBottom: 6 }}>
-          <strong style={{ fontSize: compact ? 11 : 13 }}>交易商行情</strong>
+          <strong style={{ fontSize: compact ? 11 : 13 }}>Bitget CFD XAUUSD.s · 与 MT5/策略研究 App 同源</strong>
           <span style={{ ...badge, color: VIOLET }}>{stateLabel(broker.status)}</span>
         </div>
         <div style={{ fontSize: 11, color: VIOLET, marginBottom: 5 }}>{broker.label}</div>
@@ -88,7 +88,7 @@ export default function DualPrice({ compact = false, spotAnchor }: { compact?: b
         </div>
         <PriceTape price={broker.bid === null || broker.ask === null ? null : (broker.bid + broker.ask) / 2} ts={broker.ts} source={`broker:${broker.status}`} live={!broker.stale && broker.status !== 'disconnected'} />
         <SourceTime ts={broker.ts} stale={broker.stale} />
-        {!compact && <div style={{ fontSize: 10, color: VIOLET, marginTop: 5 }}>{broker.status === 'demo' ? '演示行情，不代表真实可成交报价。' : broker.status === 'disconnected' ? '未连接交易商网关，暂无可成交报价。' : 'Bid/Ask 来自交易商网关。'}</div>}
+        {!compact && <div style={{ fontSize: 10, color: VIOLET, marginTop: 5 }}>{broker.status === 'disconnected' ? 'Bitget 暂无可用报价，保留最后源时间，不重定日期。' : 'Bid/Ask/Spread 来自公开 Bitget CFD 行情。'}</div>}
       </article>
     </div>
   </section>;

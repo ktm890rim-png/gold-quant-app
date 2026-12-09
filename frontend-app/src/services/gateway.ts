@@ -1,3 +1,4 @@
+import { refuseRemoteTrading } from './browserPaperOnly';
 /**
  * gateway.ts — MT5 broker-login client for gold-quant-app (package #61).
  *
@@ -208,6 +209,7 @@ async function gatewayRequest(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    refuseRemoteTrading();
     const res = await fetch(`${API_BASE}${path}`, {
       headers: { "Content-Type": "application/json" },
       ...init,

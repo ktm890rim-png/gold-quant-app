@@ -1,0 +1,586 @@
+{
+ "source": "Al Brooks price action concepts, independently re-implemented rules (no copied text/charts)",
+ "date": "2026-12-09",
+ "costs": "fee0.36U/trade + spread0.30 roundtrip, 0.02lot=2U/pt",
+ "strategies": [
+  {
+   "id": "brooks_breakout_pullback",
+   "grade": "B",
+   "verdict": "进库候选(云门版)",
+   "rule": "强突破K(>1.1ATR,收盘破20根极值,收盘在端部25%)后6根内回踩突破位不收回,顺势信号K外一跳入场,止损回踩极值外,目标2R",
+   "note": "主H1云门PF2.32/长H1云门PF1.23,OOS双强;M15云门PF1.32/OOS1.52。主样本OOS仅8笔故定B,待模拟盘/更多数据升A",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 49,
+     "pf": 2.13,
+     "net": 1292.1,
+     "maxdd": -305.8,
+     "win": 53.1,
+     "avg_r": 0.59,
+     "is_pf": 1.62,
+     "oos_pf": 10.28,
+     "oos_trades": 9
+    },
+    "main_H1|cloud=on": {
+     "trades": 41,
+     "pf": 2.32,
+     "net": 1218.6,
+     "maxdd": -284.5,
+     "win": 56.1,
+     "avg_r": 0.68,
+     "is_pf": 1.57,
+     "oos_pf": 9.99,
+     "oos_trades": 8
+    },
+    "main_M15|cloud=off": {
+     "trades": 211,
+     "pf": 1.17,
+     "net": 515.1,
+     "maxdd": -308.3,
+     "win": 38.4,
+     "avg_r": 0.15,
+     "is_pf": 1.13,
+     "oos_pf": 1.29,
+     "oos_trades": 58
+    },
+    "main_M15|cloud=on": {
+     "trades": 179,
+     "pf": 1.32,
+     "net": 801.6,
+     "maxdd": -277.9,
+     "win": 40.8,
+     "avg_r": 0.22,
+     "is_pf": 1.26,
+     "oos_pf": 1.52,
+     "oos_trades": 50
+    },
+    "long_H1|cloud=off": {
+     "trades": 196,
+     "pf": 1.15,
+     "net": 782.8,
+     "maxdd": -1019.2,
+     "win": 36.2,
+     "avg_r": 0.09,
+     "is_pf": 0.83,
+     "oos_pf": 1.95,
+     "oos_trades": 52
+    },
+    "long_H1|cloud=on": {
+     "trades": 178,
+     "pf": 1.23,
+     "net": 1066.7,
+     "maxdd": -879.8,
+     "win": 37.6,
+     "avg_r": 0.13,
+     "is_pf": 0.89,
+     "oos_pf": 2.13,
+     "oos_trades": 47
+    },
+    "main_H1|R=1.5": {
+     "trades": 54,
+     "pf": 1.46,
+     "net": 593.8,
+     "maxdd": -308.9,
+     "win": 51.9,
+     "avg_r": 0.3,
+     "is_pf": 1.15,
+     "oos_pf": 5.31,
+     "oos_trades": 10
+    },
+    "main_H1|R=2.5": {
+     "trades": 46,
+     "pf": 2.12,
+     "net": 1350.2,
+     "maxdd": -421.4,
+     "win": 47.8,
+     "avg_r": 0.65,
+     "is_pf": 1.64,
+     "oos_pf": 10.36,
+     "oos_trades": 8
+    }
+   }
+  },
+  {
+   "id": "brooks_h2l2",
+   "grade": "C",
+   "verdict": "淘汰(H1)/观察(M15)",
+   "rule": "EMA20同侧趋势中回调计数,第二次顺势尝试(H2/L2)信号K外入场,止损信号K外,目标2R",
+   "note": "H1主PF0.45/长OOS0.57,计数定义在黄金H1样本稀且弱;M15云门PF1.23但OOS1.05,证据不足",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 16,
+     "pf": 0.45,
+     "net": -242.9,
+     "maxdd": -389.7,
+     "win": 18.8,
+     "avg_r": -0.44,
+     "is_pf": 0.97,
+     "oos_pf": 0.0,
+     "oos_trades": 7
+    },
+    "main_H1|cloud=on": {
+     "trades": 9,
+     "pf": 0.88,
+     "net": -26.5,
+     "maxdd": -227.5,
+     "win": 33.3,
+     "avg_r": 0.0,
+     "is_pf": 1.86,
+     "oos_pf": 0.0,
+     "oos_trades": 4
+    },
+    "main_M15|cloud=off": {
+     "trades": 69,
+     "pf": 1.15,
+     "net": 100.3,
+     "maxdd": -147.1,
+     "win": 42.0,
+     "avg_r": 0.26,
+     "is_pf": 1.37,
+     "oos_pf": 0.81,
+     "oos_trades": 25
+    },
+    "main_M15|cloud=on": {
+     "trades": 46,
+     "pf": 1.23,
+     "net": 99.3,
+     "maxdd": -117.3,
+     "win": 41.3,
+     "avg_r": 0.24,
+     "is_pf": 1.33,
+     "oos_pf": 1.05,
+     "oos_trades": 16
+    },
+    "long_H1|cloud=off": {
+     "trades": 61,
+     "pf": 1.16,
+     "net": 242.4,
+     "maxdd": -454.2,
+     "win": 32.8,
+     "avg_r": -0.03,
+     "is_pf": 1.53,
+     "oos_pf": 0.57,
+     "oos_trades": 19
+    },
+    "long_H1|cloud=on": {
+     "trades": 38,
+     "pf": 0.46,
+     "net": -649.0,
+     "maxdd": -683.2,
+     "win": 26.3,
+     "avg_r": -0.2,
+     "is_pf": 0.39,
+     "oos_pf": 0.69,
+     "oos_trades": 9
+    },
+    "main_H1|R=1.5": {
+     "trades": 16,
+     "pf": 0.34,
+     "net": -293.9,
+     "maxdd": -389.7,
+     "win": 18.8,
+     "avg_r": -0.53,
+     "is_pf": 0.72,
+     "oos_pf": 0.0,
+     "oos_trades": 7
+    },
+    "main_H1|R=2.5": {
+     "trades": 16,
+     "pf": 0.57,
+     "net": -192.0,
+     "maxdd": -389.7,
+     "win": 18.8,
+     "avg_r": -0.34,
+     "is_pf": 1.22,
+     "oos_pf": 0.0,
+     "oos_trades": 7
+    }
+   }
+  },
+  {
+   "id": "brooks_wedge",
+   "grade": "C",
+   "verdict": "观察不入池",
+   "rule": "三推摆动高/低递增(减)且推幅递减,第三推后逆势信号K入场,止损第三推极值外,目标2R",
+   "note": "无云门主PF0.61/长PF1.06;云门后样本仅4-9笔PF虚高,不可信",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 27,
+     "pf": 0.61,
+     "net": -270.5,
+     "maxdd": -384.9,
+     "win": 25.9,
+     "avg_r": -0.22,
+     "is_pf": 0.34,
+     "oos_pf": 2.14,
+     "oos_trades": 6
+    },
+    "main_H1|cloud=on": {
+     "trades": 4,
+     "pf": 1.95,
+     "net": 51.7,
+     "maxdd": -54.7,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 0.0,
+     "oos_pf": 9.99,
+     "oos_trades": 2
+    },
+    "main_M15|cloud=off": {
+     "trades": 110,
+     "pf": 0.99,
+     "net": -15.6,
+     "maxdd": -267.4,
+     "win": 33.6,
+     "avg_r": -0.02,
+     "is_pf": 0.8,
+     "oos_pf": 1.47,
+     "oos_trades": 37
+    },
+    "main_M15|cloud=on": {
+     "trades": 9,
+     "pf": 1.08,
+     "net": 6.4,
+     "maxdd": -74.9,
+     "win": 33.3,
+     "avg_r": 0.0,
+     "is_pf": 1.57,
+     "oos_pf": 0.0,
+     "oos_trades": 2
+    },
+    "long_H1|cloud=off": {
+     "trades": 91,
+     "pf": 1.06,
+     "net": 115.9,
+     "maxdd": -347.6,
+     "win": 36.3,
+     "avg_r": 0.05,
+     "is_pf": 0.97,
+     "oos_pf": 1.26,
+     "oos_trades": 26
+    },
+    "long_H1|cloud=on": {
+     "trades": 9,
+     "pf": 2.04,
+     "net": 201.6,
+     "maxdd": -97.2,
+     "win": 44.4,
+     "avg_r": 0.33,
+     "is_pf": 1.24,
+     "oos_pf": 5.07,
+     "oos_trades": 3
+    },
+    "main_H1|R=1.5": {
+     "trades": 27,
+     "pf": 0.45,
+     "net": -375.7,
+     "maxdd": -456.6,
+     "win": 25.9,
+     "avg_r": -0.35,
+     "is_pf": 0.25,
+     "oos_pf": 1.6,
+     "oos_trades": 6
+    },
+    "main_H1|R=2.5": {
+     "trades": 27,
+     "pf": 0.31,
+     "net": -546.4,
+     "maxdd": -681.9,
+     "win": 14.8,
+     "avg_r": -0.48,
+     "is_pf": 0.12,
+     "oos_pf": 1.23,
+     "oos_trades": 6
+    }
+   }
+  },
+  {
+   "id": "brooks_failed_breakout",
+   "grade": "C",
+   "verdict": "淘汰",
+   "rule": "40根区间突破收盘越界后3根内收回区间内,逆势信号K入场,止损突破极值外,目标2R",
+   "note": "长H1 PF0.91/258笔,M15 PF0.75;云门几乎滤光(逆云打法),主H1 PF1.09系单边段偶然",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 68,
+     "pf": 1.09,
+     "net": 213.0,
+     "maxdd": -403.5,
+     "win": 35.3,
+     "avg_r": 0.06,
+     "is_pf": 1.03,
+     "oos_pf": 1.27,
+     "oos_trades": 19
+    },
+    "main_H1|cloud=on": {
+     "trades": 2,
+     "pf": 2.98,
+     "net": 112.4,
+     "maxdd": -56.8,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 9.99,
+     "oos_pf": 0.0,
+     "oos_trades": 1
+    },
+    "main_M15|cloud=off": {
+     "trades": 262,
+     "pf": 0.75,
+     "net": -1386.1,
+     "maxdd": -1672.7,
+     "win": 28.6,
+     "avg_r": -0.14,
+     "is_pf": 0.71,
+     "oos_pf": 0.87,
+     "oos_trades": 85
+    },
+    "main_M15|cloud=on": {
+     "trades": 2,
+     "pf": 1.58,
+     "net": 20.1,
+     "maxdd": -34.7,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 9.99,
+     "oos_pf": 0.0,
+     "oos_trades": 1
+    },
+    "long_H1|cloud=off": {
+     "trades": 258,
+     "pf": 0.91,
+     "net": -689.4,
+     "maxdd": -1376.9,
+     "win": 29.5,
+     "avg_r": -0.12,
+     "is_pf": 0.91,
+     "oos_pf": 0.92,
+     "oos_trades": 75
+    },
+    "long_H1|cloud=on": {
+     "trades": 4,
+     "pf": 2.2,
+     "net": 142.4,
+     "maxdd": -60.4,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 1.49,
+     "oos_pf": 2.93,
+     "oos_trades": 2
+    },
+    "main_H1|R=1.5": {
+     "trades": 72,
+     "pf": 0.94,
+     "net": -132.8,
+     "maxdd": -446.3,
+     "win": 38.9,
+     "avg_r": -0.03,
+     "is_pf": 0.95,
+     "oos_pf": 0.93,
+     "oos_trades": 22
+    },
+    "main_H1|R=2.5": {
+     "trades": 64,
+     "pf": 0.95,
+     "net": -116.3,
+     "maxdd": -506.4,
+     "win": 28.1,
+     "avg_r": -0.04,
+     "is_pf": 0.96,
+     "oos_pf": 0.93,
+     "oos_trades": 18
+    }
+   }
+  },
+  {
+   "id": "brooks_double_top_bottom",
+   "grade": "C",
+   "verdict": "观察不入池(样本不足)",
+   "rule": "双摆动高/低容差0.35ATR,颈线收盘突破入场,止损信号K外,目标2R",
+   "note": "H1样本1-5笔无法判定;M15 PF1.58但IS0.7/OOS样本5笔",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 1,
+     "pf": null,
+     "net": 91.9,
+     "maxdd": 0,
+     "win": 100.0,
+     "avg_r": 2.0,
+     "is_pf": 9.99,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "main_H1|cloud=on": {
+     "trades": 1,
+     "pf": null,
+     "net": 91.9,
+     "maxdd": 0,
+     "win": 100.0,
+     "avg_r": 2.0,
+     "is_pf": 9.99,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "main_M15|cloud=off": {
+     "trades": 14,
+     "pf": 1.58,
+     "net": 105.8,
+     "maxdd": -87.1,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 0.7,
+     "oos_pf": 32.34,
+     "oos_trades": 5
+    },
+    "main_M15|cloud=on": {
+     "trades": 8,
+     "pf": 1.22,
+     "net": 29.5,
+     "maxdd": -87.1,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 0.56,
+     "oos_pf": 9.99,
+     "oos_trades": 2
+    },
+    "long_H1|cloud=off": {
+     "trades": 5,
+     "pf": 1.54,
+     "net": 63.2,
+     "maxdd": -82.3,
+     "win": 40.0,
+     "avg_r": 0.2,
+     "is_pf": 0.92,
+     "oos_pf": 3.93,
+     "oos_trades": 2
+    },
+    "long_H1|cloud=on": {
+     "trades": 4,
+     "pf": 1.93,
+     "net": 87.2,
+     "maxdd": -58.4,
+     "win": 50.0,
+     "avg_r": 0.5,
+     "is_pf": 0.92,
+     "oos_pf": 9.99,
+     "oos_trades": 1
+    },
+    "main_H1|R=1.5": {
+     "trades": 1,
+     "pf": null,
+     "net": 68.7,
+     "maxdd": 0,
+     "win": 100.0,
+     "avg_r": 1.5,
+     "is_pf": 9.99,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "main_H1|R=2.5": {
+     "trades": 1,
+     "pf": 0.0,
+     "net": -47.4,
+     "maxdd": -47.4,
+     "win": 0.0,
+     "avg_r": -1.0,
+     "is_pf": 0.0,
+     "oos_pf": null,
+     "oos_trades": 0
+    }
+   }
+  },
+  {
+   "id": "brooks_range_fade",
+   "grade": "C",
+   "verdict": "淘汰",
+   "rule": "ADX<25+EMA走平的60根区间,边缘20%逆势信号K反打至中线,止损区间外",
+   "note": "M15 PF0.16,长H1 PF0.67;黄金区间反打与此前均值回归全线PF<1一致",
+   "results": {
+    "main_H1|cloud=off": {
+     "trades": 8,
+     "pf": 1.8,
+     "net": 117.5,
+     "maxdd": -90.2,
+     "win": 37.5,
+     "avg_r": 0.24,
+     "is_pf": 4.72,
+     "oos_pf": 0.0,
+     "oos_trades": 3
+    },
+    "main_H1|cloud=on": {
+     "trades": 0,
+     "pf": null,
+     "net": 0,
+     "maxdd": 0,
+     "win": null,
+     "is_pf": null,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "main_M15|cloud=off": {
+     "trades": 28,
+     "pf": 0.16,
+     "net": -440.5,
+     "maxdd": -440.5,
+     "win": 10.7,
+     "avg_r": -0.71,
+     "is_pf": 0.21,
+     "oos_pf": 0.08,
+     "oos_trades": 12
+    },
+    "main_M15|cloud=on": {
+     "trades": 0,
+     "pf": null,
+     "net": 0,
+     "maxdd": 0,
+     "win": null,
+     "is_pf": null,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "long_H1|cloud=off": {
+     "trades": 21,
+     "pf": 0.67,
+     "net": -171.4,
+     "maxdd": -334.8,
+     "win": 23.8,
+     "avg_r": -0.34,
+     "is_pf": 0.17,
+     "oos_pf": 2.25,
+     "oos_trades": 7
+    },
+    "long_H1|cloud=on": {
+     "trades": 0,
+     "pf": null,
+     "net": 0,
+     "maxdd": 0,
+     "win": null,
+     "is_pf": null,
+     "oos_pf": null,
+     "oos_trades": 0
+    },
+    "main_H1|R=1.5": {
+     "trades": 8,
+     "pf": 1.8,
+     "net": 117.5,
+     "maxdd": -90.2,
+     "win": 37.5,
+     "avg_r": 0.24,
+     "is_pf": 4.72,
+     "oos_pf": 0.0,
+     "oos_trades": 3
+    },
+    "main_H1|R=2.5": {
+     "trades": 8,
+     "pf": 1.8,
+     "net": 117.5,
+     "maxdd": -90.2,
+     "win": 37.5,
+     "avg_r": 0.24,
+     "is_pf": 4.72,
+     "oos_pf": 0.0,
+     "oos_trades": 3
+    }
+   }
+  }
+ ]
+}

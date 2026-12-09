@@ -420,7 +420,8 @@ def load_user_strategies() -> Dict[str, Dict[str, Any]]:
         stem = path.stem
         # Reserved slot: file position decides the magic, success or not,
         # so one broken file never renumbers the strategies after it.
-        magic = FIRST_USER_MAGIC + index
+        magic = {"ultra_b": 52001, "pro_dyn_g2_causal": 52002,
+                 "ai_dispatch_v2": 52005, "fixed_round3": 52006}.get(stem, 52100 + index)
         try:
             module = _import_user_module(stem, path)
             cls = _resolve_class(module, stem)
@@ -557,5 +558,24 @@ def load_user_strategies() -> Dict[str, Dict[str, Any]]:
                                  port_status="PARTIAL")
     return registry
 
+
+load_user_strategies()
+
+
+# Browser-only experimental modules: disabled backend observation records.
+_load_before_dispatch_observers = load_user_strategies
+
+def load_user_strategies() -> Dict[str, Dict[str, Any]]:
+    registry = _load_before_dispatch_observers()
+    for key, magic, name in (("ai_dispatch_v2", 52005, "AI Dispatch v2 / PAPER"),
+                             ("fixed_round3", 52006, "Fixed Round-3 / PAPER")):
+        if key in registry:
+            if any(other != key and entry["magic"] == magic for other, entry in registry.items()):
+                registry.pop(key)
+                LOAD_ERRORS[key] = f"Reserved browser observation magic {magic} occupied"
+            else:
+                registry[key].update(name=name, magic=magic, lifecycle="observe",
+                                     enabled=False, port_status="BROWSER_PAPER_ONLY")
+    return registry
 
 load_user_strategies()

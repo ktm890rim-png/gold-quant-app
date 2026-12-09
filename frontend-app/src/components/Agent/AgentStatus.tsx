@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { createPortal } from 'react-dom';
 import { AGENT_SKINS, useAgent, type AgentSkin, type ViewMode } from '../../context/AgentContext';
 import { riskEngine } from '../../Risk/riskEngine';
-import { paperTrader } from '../../Strategy/paperTrader';
 import { exportBehaviourLog, signalBus } from '../../Strategy/signalBus';
 import type { CREW_ROLES, CrewRole, CrewSnapshot } from '../../Strategy/workEngine';
 
@@ -100,14 +99,7 @@ export default function AgentStatus({ onClose, onViewMode, skinSources, crew }: 
 
   const toggleStrategy = (key: string) => setStrategies((current) => ({ ...current, [key]: !current[key] }));
   const simulateSignal = () => {
-    const long = Date.now() % 2 === 0;
-    const price = 2650 + (Math.random() * 4 - 2);
-    paperTrader.markToMarket(price, 42);
-    signalBus.emit({
-      type: long ? 'SIGNAL_LONG' : 'SIGNAL_SHORT', price, reason: 'DEMO：本地 PAPER 协作信号', confidence: 0.86,
-      suggestedSize: 0.01, stopLoss: long ? price - 8 : price + 8, takeProfit: long ? price + 14 : price - 14,
-      strategyKey: `demo-${Date.now()}`, ts: Date.now(),
-    });
+    signalBus.log('agent-visual', 'Agent visualization only; no paper order or synthetic tick');
     setLogVersion((version) => version + 1);
   };
   const emergencyStop = () => {

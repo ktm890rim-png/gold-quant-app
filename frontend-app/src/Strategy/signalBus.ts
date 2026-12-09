@@ -40,6 +40,13 @@ export class SignalBus {
   }
   exportLog(): string { return JSON.stringify(this.getLog(), null, 2); }
 
+  /** Publish a completed SIM fill to observers. Execution is already finished;
+   * cross-strategy arbitration cannot hide one strategy's fill or replay it. */
+  publishPaperFill(event: AgentEvent & { paperFillTicket: number }): void {
+    if (!Number.isFinite(event.paperFillTicket)) return;
+    this.deliver({ ...event });
+  }
+
   emit(event: AgentBusEvent): void {
     // Clone payloads so a publisher cannot change an already queued decision.
     event = { ...event };

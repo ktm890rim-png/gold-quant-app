@@ -1120,3 +1120,11 @@
     grid-template-columns:51px 49px minmax(0,1fr) auto
   }
 }
+
+/* W-live paper account and the two strategy books share one responsive panel. */
+.gt-account>small { grid-column:1/-1; color:var(--gt-muted); font-size:10px; }
+.gt-account>button { grid-column:1/-1; justify-self:start; margin-top:6px; padding:5px 9px; border:1px solid #57416d; border-radius:4px; background:#14101c; color:#cbb4ef; font-size:11px; cursor:pointer; }
+.gt-strategy-summary article { min-width:0; padding:12px; overflow-wrap:anywhere; }
+.gt-strategy-summary article+article { border-top:1px solid #2b263a; }
+.gt-strategy-summary h3 { margin:0 0 8px; font-size:12px; color:var(--gt-green); }
+.gt-strategy-summary p { margin:6px 0; font-size:11px; line-height:1.6; color:var(--gt-muted); }

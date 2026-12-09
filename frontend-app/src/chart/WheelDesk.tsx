@@ -95,7 +95,7 @@ export default function WheelDesk() {
   return <>
     <header className="dw-masthead">
       <div className="dw-brand"><span className="dw-brand-mark" aria-hidden="true">◇</span><div><div className="dw-eyebrow">GOLD QUANT / TRADING DESK</div><h1>Every signal. <em>In motion.</em></h1><p>XAUUSD · Agent pipeline · Professional chart terminal</p></div></div>
-      <div className="dw-equity"><span className="dw-eyebrow">PAPER EQUITY <b className="dw-mock">MOCK</b></span><strong>${number(paper.account.equity)}</strong><small className={tone(stats.growth)}>{signed(stats.growth)}% <span>from ${number(paper.initialBalance)} · {paper.account.closed_trades ?? 0} closed</span></small></div>
+      <div className="dw-equity"><span className="dw-eyebrow">PAPER EQUITY <b className="dw-mock">SIM</b></span><strong>${number(paper.account.equity)}</strong><small className={tone(stats.growth)}>{signed(stats.growth)}% <span>from ${number(paper.initialBalance)} · {paper.account.closed_trades ?? 0} closed</span></small></div>
     </header>
     <section className="dw-overview" data-motion={motion && !state.crew.paused} aria-label="Agent wheel trading desk">
       <article className="dw-card dw-wheel-panel">
@@ -110,7 +110,7 @@ export default function WheelDesk() {
             <div className="dw-eyebrow">TRANSACTION <span>{active.status}</span></div><h3>{active.node ?? 'CREW'} <small>{active.role}</small></h3><strong>{active.action}</strong><p>{active.detail}</p>
           </div>
         </div>
-        <footer className="dw-wheel-footer"><span><i /> {state.crew.running.length} running · {state.crew.queued.length} queued</span><span>{crewCount} crew roles · read-only observation · PAPER MOCK</span></footer>
+        <footer className="dw-wheel-footer"><span><i /> {state.crew.running.length} running · {state.crew.queued.length} queued</span><span>{crewCount} crew roles · read-only observation · PAPER SIM</span></footer>
       </article>
       <aside className="dw-side-stack">
         <article className={`dw-card dw-verdict dw-verdict-${state.verdict.toLowerCase()}`} data-agent-anchor="risk">
@@ -119,7 +119,7 @@ export default function WheelDesk() {
           <p>{state.reason}</p><small>{state.signal ? `${state.signal.strategyKey} · ${number(state.signal.confidence * 100, 1)}% confidence` : 'Waiting for a directional signal'}</small>
         </article>
         <article className="dw-card dw-position" data-agent-anchor="positions">
-          <div className="dw-card-head"><h2>POSITION</h2><b className="dw-mock">PAPER MOCK</b></div>
+          <div className="dw-card-head"><h2>POSITION</h2><b className="dw-mock">PAPER SIM</b></div>
           {!paper.positions.length ? <div className="dw-flat"><span>◎</span><strong>Flat / waiting</strong><p>No open paper position</p></div> : paper.positions.map(p => <div className="dw-open-position" key={p.ticket}>
             <div><strong>XAUUSD <small>#{p.ticket}</small></strong><b className={p.action === 'buy' ? 'dw-positive' : 'dw-negative'}>{p.action.toUpperCase()}</b></div>
             <dl><div><dt>SIZE</dt><dd>{number(p.lot)} lots</dd></div><div><dt>ENTRY</dt><dd>{number(p.entry_price)}</dd></div><div><dt>SL / TP</dt><dd>{number(p.sl)} / {number(p.tp)}</dd></div><div><dt>FLOATING P&L</dt><dd className={tone(p.profit)}>{signed(p.profit)} USD</dd></div></dl>
@@ -139,7 +139,7 @@ export function WheelDeskLog() {
   const signature = `${rows.length}:${rows[rows.length - 1]?.id}:${rows[rows.length - 1]?.reason}`;
   useEffect(() => { if (following.current && log.current) log.current.scrollTop = log.current.scrollHeight; }, [signature]);
   return <section className="dw-card dw-log" data-agent-anchor="log" aria-label="Desk event log">
-    <div className="dw-card-head"><h2><span className="dw-terminal-dollar">$</span> tail -f desk.log</h2><span className="dw-eyebrow">{rows.length} lines · PAPER MOCK</span></div>
+    <div className="dw-card-head"><h2><span className="dw-terminal-dollar">$</span> tail -f desk.log</h2><span className="dw-eyebrow">{rows.length} lines · PAPER SIM</span></div>
     <div className="dw-log-columns" aria-hidden="true"><span>TIME / UTC</span><span>EVENT</span><span>SYMBOL / DETAIL</span><span>SIZE / P&L</span></div>
     <div className="dw-log-scroll" ref={log} role="log" aria-label="Streaming workEngine and paperTrader events" onScroll={event => { const el = event.currentTarget; following.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32; }}>
       {!rows.length && <p className="dw-log-empty">Listening to workEngine + paperTrader. Waiting for the first event<span>_</span></p>}

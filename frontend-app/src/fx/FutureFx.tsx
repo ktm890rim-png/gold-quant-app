@@ -39,7 +39,8 @@ export interface TickerItem {
   change_pct: number;
   /** 价格小数位，缺省按品种猜：JPY 3 位 / 汇率 5 位 / 其余 2 位 */
   digits?: number;
-  source?: 'api' | 'MOCK';
+  source?: 'api';
+  status?: string;
 }
 
 export interface AuroraBackgroundProps {
@@ -338,7 +339,7 @@ export function TickerTape(props: TickerTapeProps) {
     <div
       className={className}
       role="marquee"
-      aria-label="行情，MOCK 表示演示或未确认报价"
+      aria-label="Bitget CFD 实时行情带"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -394,7 +395,7 @@ export function TickerTape(props: TickerTapeProps) {
                   letterSpacing: '0.06em',
                 }}
               >
-                {it.symbol}{it.source === 'MOCK' ? ' · MOCK' : ''}
+                {it.symbol} <small>{it.status}</small>
               </span>
               <span
                 className="fx-mono"

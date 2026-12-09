@@ -40,7 +40,7 @@ with sync_playwright() as p:
         expect(desk.get_by_label('双源实时金价')).to_be_visible()
         expect(desk.locator('.gt-network')).to_contain_text('SESSION')
         expect(desk.locator('.gt-chart-note')).to_contain_text('24H — 未提供')
-        expect(desk.locator('.gt-account')).to_contain_text('10,000.00')
+        expect(desk.locator('.gt-account')).to_contain_text('2,000.00')
         expect(desk.locator('.gt-agent[data-state="UNKNOWN"]')).to_have_count(1)
         assert desk.locator('.gt-log-row').count() == 0
         overflow = page.evaluate('document.documentElement.scrollWidth > innerWidth')
@@ -59,11 +59,8 @@ with sync_playwright() as p:
         expect(panel).to_be_visible()
         panel.get_by_role('button', name='模拟信号', exact=True).click()
         page.get_by_role('button', name='关闭 agent 状态面板').click()
-        expect(desk.locator('.gt-trade-symbol')).to_contain_text('XAUUSD')
-        expect(desk.locator('.gt-log-enter')).to_have_count(1)
-        expect(desk.locator('.gt-node.gt-exec')).to_contain_text('LIVE · PAPER')
-        expect(desk.locator('.gt-agent').filter(has=page.locator('h3', has_text='EXECUTOR'))).to_contain_text('LIVE')
-        expect(desk.locator('.gt-trade-data')).to_contain_text('DEMO：本地 PAPER 协作信号')
+        assert desk.locator('.gt-log-enter').count() == 0  # agents never execute
+        expect(desk.locator('.gt-account')).to_contain_text('2,000.00')
         desk.locator('.gt-log').scroll_into_view_if_needed()
         page.wait_for_timeout(1100)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'filled page overflow at {width}'
@@ -74,6 +71,6 @@ with sync_playwright() as p:
         page.evaluate("Object.defineProperty(document, 'hidden', {configurable:true, value:false}); document.dispatchEvent(new Event('visibilitychange'))")
         assert not errors, errors
         desk.screenshot(path=f'/tmp/gold-terminal-{width}.png')
-        print(f'PASS {width}px: eight roles, live PAPER fill, log, dual quotes, CrewLayer, no overflow, hidden pause')
+        print(f'PASS {width}px: eight roles, visual-only agents, log, dual quotes, CrewLayer, no overflow, hidden pause')
         page.close()
     browser.close()

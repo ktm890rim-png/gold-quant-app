@@ -1,3 +1,4 @@
+import { refuseRemoteTrading } from './browserPaperOnly';
 /**
  * auto.ts — 全自动 AI 交易闭环客户端（包 #68）
  *
@@ -308,6 +309,7 @@ export function mockDecisions(): AutoDecision[] {
 const REQUEST_TIMEOUT_MS = 15000;
 
 async function callApi(path: string, init?: RequestInit): Promise<unknown> {
+  refuseRemoteTrading();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {

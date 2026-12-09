@@ -496,6 +496,7 @@ async function requestJson<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
+    if (/^\/(auto-trader|panic)(\/|$)/.test(path) && init?.method === 'POST') throw new Error('Browser SIM only: remote execution disabled');
     const res = await fetch(`${API_BASE}${path}`, {
       headers: { "Content-Type": "application/json" },
       ...init,

@@ -18,7 +18,11 @@ test('terminal renders all eight zones and real roster identities without fake f
       expect(html).toContain(zone);
     }
     expect(html).toContain('双源实时金价');
-    expect(html).toContain('PAPER / MOCK');
+    expect(html).toContain('PAPER / SIM');
+    expect(html).toContain('$2,000.00');
+    expect(html).toContain('52001');
+    expect(html).toContain('52002');
+    expect(html).toContain('重置模拟盘');
     expect(html).toContain('WAITING FOR A FILL');
     expect(html).toContain('24H — 未提供');
     expect(html).toMatch(/8 PIPELINE VIEWS<\/span><span>CREW \d+\/6<\/span>/);

@@ -1,0 +1,10 @@
+import type { Bar } from '../chart/indicators';
+import seed from '../Strategy/dispatch/data/seed.json';
+import { loadHistory, type BitgetTimeframe } from './bitget';
+export type { BitgetTimeframe };
+export interface SeedResult { bars: Bar[]; label: string; fetchedAt: number | null; liveShare?: number }
+function validBar(value: unknown): value is Bar { if (!value || typeof value !== 'object') return false; const b = value as Record<string, unknown>; return [b.time,b.open,b.high,b.low,b.close].every(v => typeof v === 'number' && Number.isFinite(v)) && Number(b.time) > 0 && Number(b.low) > 0 && Number(b.high) >= Math.max(Number(b.open), Number(b.close)) && Number(b.low) <= Math.min(Number(b.open), Number(b.close)); }
+function normalize(rows: readonly Bar[], step: number, limit: number): Bar[] { const byTime = new Map<number, Bar>(); for (const row of rows) { const time = Number(row.time); if (!Number.isFinite(time) || time % step !== 0 || !validBar(row)) continue; byTime.set(time, { ...row, volume: Number.isFinite(row.volume) ? row.volume : 0 }); } return [...byTime.values()].sort((a,b)=>Number(a.time)-Number(b.time)).slice(-limit); }
+async function fetchSeed(tf: BitgetTimeframe, limit: number, step: number): Promise<SeedResult> { try { const result = await loadHistory(tf, limit); const bars = normalize(result.bars, step, limit); if (!bars.length) throw new Error('empty Bitget history'); return { bars, label: `${result.label} · fetch ${new Date(result.fetchedAt).toISOString()}`, fetchedAt: result.fetchedAt, liveShare: 0 }; } catch { return { bars: [], label: `Bitget ${tf} REST失败 · stale · 无行情（计算等待实时源）`, fetchedAt: null, liveShare: 0 }; } }
+export async function loadM5Seed(): Promise<SeedResult> { return fetchSeed('M5', 500, 300); }
+export async function loadH1Seed(): Promise<SeedResult> { const live = await fetchSeed('H1', 600, 3600); if (live.bars.length) return live; return { bars: normalize(seed as Bar[], 3600, 600), label: `Bitget H1 REST失败 · stale · bundled main_M5_H1 research seed · fetch unavailable`, fetchedAt: null, liveShare: 0 }; }

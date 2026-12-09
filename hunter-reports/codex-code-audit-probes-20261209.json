@@ -1,0 +1,112 @@
+{
+  "main": {
+    "segments": 119,
+    "segments_with_any_crossing_entry_trade": 111,
+    "module": {
+      "ma50": {
+        "trades": 67,
+        "cross_boundary_trades": 45,
+        "affected_segments": 45,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 3345.35,
+        "max_spill_bars": 197
+      },
+      "ts72": {
+        "trades": 70,
+        "cross_boundary_trades": 41,
+        "affected_segments": 41,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 3253.45,
+        "max_spill_bars": 197
+      },
+      "ichimoku": {
+        "trades": 104,
+        "cross_boundary_trades": 50,
+        "affected_segments": 50,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 3597.34,
+        "max_spill_bars": 81
+      },
+      "price_action": {
+        "trades": 187,
+        "cross_boundary_trades": 77,
+        "affected_segments": 77,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 1511.0,
+        "max_spill_bars": 22
+      },
+      "mean_reversion": {
+        "trades": 199,
+        "cross_boundary_trades": 55,
+        "affected_segments": 55,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 170.48,
+        "max_spill_bars": 31
+      },
+      "breakout": {
+        "trades": 63,
+        "cross_boundary_trades": 37,
+        "affected_segments": 37,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 2783.89,
+        "max_spill_bars": 243
+      },
+      "smc": {
+        "trades": 60,
+        "cross_boundary_trades": 31,
+        "affected_segments": 31,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 2818.95,
+        "max_spill_bars": 243
+      }
+    }
+  },
+  "long": {
+    "segments": 472,
+    "segments_with_any_crossing_entry_trade": 431,
+    "module": {
+      "ma50": {
+        "trades": 253,
+        "cross_boundary_trades": 159,
+        "affected_segments": 159,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 10072.53,
+        "max_spill_bars": 261
+      },
+      "ts72": {
+        "trades": 261,
+        "cross_boundary_trades": 160,
+        "affected_segments": 160,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 8966.63,
+        "max_spill_bars": 249
+      },
+      "ichimoku": {
+        "trades": 472,
+        "cross_boundary_trades": 213,
+        "affected_segments": 213,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 11700.83,
+        "max_spill_bars": 86
+      },
+      "price_action": {
+        "trades": 674,
+        "cross_boundary_trades": 275,
+        "affected_segments": 275,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 3177.34,
+        "max_spill_bars": 24
+      },
+      "mean_reversion": {
+        "trades": 720,
+        "cross_boundary_trades": 218,
+        "affected_segments": 218,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 2465.92,
+        "max_spill_bars": 49
+      },
+      "breakout": {
+        "trades": 207,
+        "cross_boundary_trades": 135,
+        "affected_segments": 135,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 5674.66,
+        "max_spill_bars": 478
+      },
+      "smc": {
+        "trades": 191,
+        "cross_boundary_trades": 121,
+        "affected_segments": 121,
+        "crossing_trade_eventual_pnl_sum_0.02lot": 5325.93,
+        "max_spill_bars": 478
+      }
+    }
+  }
+}

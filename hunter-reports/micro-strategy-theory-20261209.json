@@ -1,0 +1,3697 @@
+{
+ "note": "价格行为与交易理论全谱挖掘 2026-12-09: 十大理论思路级独立重写; 数据无成交量, Wyckoff量价/市场轮廓/订单流为价格振幅代理降级; 证据门=长数据IS PF>=1.0且全样本PF>=1.1且长笔数>=30; 口径 H1/硬止损2ATR/0.02手$2每点/成本0.96U每笔; 过门仅core-candidate待审核中心复核",
+ "total": 30,
+ "passed": 19,
+ "strategies": [
+  {
+   "id": "theory-wyckoff_spring",
+   "family": "wyckoff",
+   "rule": "Wyckoff Spring/Upthrust 区间扫损收回(无量降级)",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 127,
+      "pf": 0.94,
+      "net": -395,
+      "maxdd": -1243,
+      "is": {
+       "trades": 90,
+       "pf": 1.01,
+       "net": 49,
+       "maxdd": -1186
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 0.73,
+       "net": -444,
+       "maxdd": -1243
+      }
+     },
+     "long": {
+      "trades": 472,
+      "pf": 0.93,
+      "net": -1447,
+      "maxdd": -4284,
+      "is": {
+       "trades": 329,
+       "pf": 0.83,
+       "net": -2176,
+       "maxdd": -4284
+      },
+      "oos": {
+       "trades": 143,
+       "pf": 1.1,
+       "net": 730,
+       "maxdd": -1095
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 45,
+      "pf": 1.35,
+      "net": 234,
+      "maxdd": -195,
+      "is": {
+       "trades": 34,
+       "pf": 1.26,
+       "net": 147,
+       "maxdd": -195
+      },
+      "oos": {
+       "trades": 11,
+       "pf": 1.93,
+       "net": 87,
+       "maxdd": -66
+      }
+     },
+     "long": {
+      "trades": 171,
+      "pf": 0.86,
+      "net": -413,
+      "maxdd": -828,
+      "is": {
+       "trades": 110,
+       "pf": 0.85,
+       "net": -248,
+       "maxdd": -618
+      },
+      "oos": {
+       "trades": 61,
+       "pf": 0.87,
+       "net": -165,
+       "maxdd": -547
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 34,
+      "pf": 1.24,
+      "net": 128,
+      "maxdd": -223,
+      "is": {
+       "trades": 25,
+       "pf": 1.14,
+       "net": 63,
+       "maxdd": -223
+      },
+      "oos": {
+       "trades": 9,
+       "pf": 1.78,
+       "net": 65,
+       "maxdd": -70
+      }
+     },
+     "long": {
+      "trades": 133,
+      "pf": 1.06,
+      "net": 111,
+      "maxdd": -394,
+      "is": {
+       "trades": 92,
+       "pf": 0.97,
+       "net": -44,
+       "maxdd": -394
+      },
+      "oos": {
+       "trades": 41,
+       "pf": 1.25,
+       "net": 155,
+       "maxdd": -261
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-wyckoff_sos",
+   "family": "wyckoff",
+   "rule": "Wyckoff SOS/SOW 区间突破",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 63,
+      "pf": 1.32,
+      "net": 988,
+      "maxdd": -808,
+      "is": {
+       "trades": 47,
+       "pf": 1.19,
+       "net": 457,
+       "maxdd": -670
+      },
+      "oos": {
+       "trades": 16,
+       "pf": 1.86,
+       "net": 531,
+       "maxdd": -448
+      }
+     },
+     "long": {
+      "trades": 205,
+      "pf": 1.16,
+      "net": 1485,
+      "maxdd": -1773,
+      "is": {
+       "trades": 124,
+       "pf": 1.66,
+       "net": 2854,
+       "maxdd": -906
+      },
+      "oos": {
+       "trades": 81,
+       "pf": 0.74,
+       "net": -1369,
+       "maxdd": -1773
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 115,
+      "pf": 1.4,
+      "net": 1313,
+      "maxdd": -651,
+      "is": {
+       "trades": 82,
+       "pf": 1.23,
+       "net": 601,
+       "maxdd": -562
+      },
+      "oos": {
+       "trades": 33,
+       "pf": 2.1,
+       "net": 712,
+       "maxdd": -305
+      }
+     },
+     "long": {
+      "trades": 440,
+      "pf": 1.16,
+      "net": 1850,
+      "maxdd": -1925,
+      "is": {
+       "trades": 303,
+       "pf": 1.28,
+       "net": 1723,
+       "maxdd": -834
+      },
+      "oos": {
+       "trades": 137,
+       "pf": 1.02,
+       "net": 126,
+       "maxdd": -1925
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 124,
+      "pf": 1.2,
+      "net": 711,
+      "maxdd": -662,
+      "is": {
+       "trades": 87,
+       "pf": 1.06,
+       "net": 156,
+       "maxdd": -615
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.71,
+       "net": 555,
+       "maxdd": -320
+      }
+     },
+     "long": {
+      "trades": 444,
+      "pf": 1.18,
+      "net": 2045,
+      "maxdd": -1147,
+      "is": {
+       "trades": 298,
+       "pf": 1.23,
+       "net": 1472,
+       "maxdd": -1095
+      },
+      "oos": {
+       "trades": 146,
+       "pf": 1.12,
+       "net": 574,
+       "maxdd": -1147
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-dow_structure",
+   "family": "dow",
+   "rule": "道氏 HH/HL 结构趋势",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 24,
+      "pf": 0.08,
+      "net": -1617,
+      "maxdd": -1755,
+      "is": {
+       "trades": 6,
+       "pf": 0.0,
+       "net": -486,
+       "maxdd": -486
+      },
+      "oos": {
+       "trades": 18,
+       "pf": 0.11,
+       "net": -1131,
+       "maxdd": -1269
+      }
+     },
+     "long": {
+      "trades": 118,
+      "pf": 0.98,
+      "net": -110,
+      "maxdd": -2610,
+      "is": {
+       "trades": 100,
+       "pf": 1.27,
+       "net": 1083,
+       "maxdd": -2610
+      },
+      "oos": {
+       "trades": 18,
+       "pf": 0.26,
+       "net": -1194,
+       "maxdd": -1616
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 31,
+      "pf": 1.26,
+      "net": 168,
+      "maxdd": -265,
+      "is": {
+       "trades": 19,
+       "pf": 1.24,
+       "net": 105,
+       "maxdd": -190
+      },
+      "oos": {
+       "trades": 12,
+       "pf": 1.3,
+       "net": 63,
+       "maxdd": -75
+      }
+     },
+     "long": {
+      "trades": 297,
+      "pf": 1.3,
+      "net": 2076,
+      "maxdd": -1367,
+      "is": {
+       "trades": 201,
+       "pf": 1.41,
+       "net": 1618,
+       "maxdd": -755
+      },
+      "oos": {
+       "trades": 96,
+       "pf": 1.16,
+       "net": 458,
+       "maxdd": -1367
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 26,
+      "pf": 1.16,
+      "net": 101,
+      "maxdd": -242,
+      "is": {
+       "trades": 17,
+       "pf": 1.32,
+       "net": 131,
+       "maxdd": -203
+      },
+      "oos": {
+       "trades": 9,
+       "pf": 0.86,
+       "net": -30,
+       "maxdd": -92
+      }
+     },
+     "long": {
+      "trades": 290,
+      "pf": 1.44,
+      "net": 2574,
+      "maxdd": -806,
+      "is": {
+       "trades": 210,
+       "pf": 1.38,
+       "net": 1419,
+       "maxdd": -605
+      },
+      "oos": {
+       "trades": 80,
+       "pf": 1.55,
+       "net": 1156,
+       "maxdd": -806
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-dow_breakout",
+   "family": "dow",
+   "rule": "道氏摆动高低点突破确认",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 134,
+      "pf": 1.23,
+      "net": 1094,
+      "maxdd": -1429,
+      "is": {
+       "trades": 91,
+       "pf": 1.24,
+       "net": 809,
+       "maxdd": -941
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.21,
+       "net": 285,
+       "maxdd": -594
+      }
+     },
+     "long": {
+      "trades": 443,
+      "pf": 1.34,
+      "net": 5143,
+      "maxdd": -1416,
+      "is": {
+       "trades": 302,
+       "pf": 1.36,
+       "net": 3377,
+       "maxdd": -1269
+      },
+      "oos": {
+       "trades": 141,
+       "pf": 1.31,
+       "net": 1766,
+       "maxdd": -1416
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 123,
+      "pf": 1.56,
+      "net": 1726,
+      "maxdd": -616,
+      "is": {
+       "trades": 86,
+       "pf": 1.41,
+       "net": 948,
+       "maxdd": -411
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 2.04,
+       "net": 778,
+       "maxdd": -330
+      }
+     },
+     "long": {
+      "trades": 496,
+      "pf": 1.37,
+      "net": 4384,
+      "maxdd": -1408,
+      "is": {
+       "trades": 338,
+       "pf": 1.43,
+       "net": 3021,
+       "maxdd": -605
+      },
+      "oos": {
+       "trades": 158,
+       "pf": 1.27,
+       "net": 1363,
+       "maxdd": -1408
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 125,
+      "pf": 1.43,
+      "net": 1354,
+      "maxdd": -664,
+      "is": {
+       "trades": 88,
+       "pf": 1.31,
+       "net": 721,
+       "maxdd": -457
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.76,
+       "net": 633,
+       "maxdd": -326
+      }
+     },
+     "long": {
+      "trades": 486,
+      "pf": 1.45,
+      "net": 4759,
+      "maxdd": -708,
+      "is": {
+       "trades": 343,
+       "pf": 1.38,
+       "net": 2583,
+       "maxdd": -708
+      },
+      "oos": {
+       "trades": 143,
+       "pf": 1.57,
+       "net": 2175,
+       "maxdd": -510
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-elliott_impulse",
+   "family": "elliott",
+   "rule": "艾略特推动浪回撤再启动(代理)",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 85,
+      "pf": 1.02,
+      "net": 57,
+      "maxdd": -662,
+      "is": {
+       "trades": 57,
+       "pf": 1.21,
+       "net": 452,
+       "maxdd": -571
+      },
+      "oos": {
+       "trades": 28,
+       "pf": 0.63,
+       "net": -395,
+       "maxdd": -662
+      }
+     },
+     "long": {
+      "trades": 324,
+      "pf": 1.03,
+      "net": 347,
+      "maxdd": -2568,
+      "is": {
+       "trades": 218,
+       "pf": 0.87,
+       "net": -1074,
+       "maxdd": -2568
+      },
+      "oos": {
+       "trades": 106,
+       "pf": 1.33,
+       "net": 1421,
+       "maxdd": -881
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 78,
+      "pf": 1.39,
+      "net": 637,
+      "maxdd": -378,
+      "is": {
+       "trades": 55,
+       "pf": 1.38,
+       "net": 488,
+       "maxdd": -378
+      },
+      "oos": {
+       "trades": 23,
+       "pf": 1.42,
+       "net": 149,
+       "maxdd": -160
+      }
+     },
+     "long": {
+      "trades": 340,
+      "pf": 1.17,
+      "net": 1232,
+      "maxdd": -1195,
+      "is": {
+       "trades": 245,
+       "pf": 1.04,
+       "net": 166,
+       "maxdd": -1127
+      },
+      "oos": {
+       "trades": 95,
+       "pf": 1.41,
+       "net": 1066,
+       "maxdd": -1195
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 72,
+      "pf": 1.32,
+      "net": 502,
+      "maxdd": -324,
+      "is": {
+       "trades": 54,
+       "pf": 1.27,
+       "net": 328,
+       "maxdd": -324
+      },
+      "oos": {
+       "trades": 18,
+       "pf": 1.51,
+       "net": 175,
+       "maxdd": -138
+      }
+     },
+     "long": {
+      "trades": 288,
+      "pf": 1.41,
+      "net": 2310,
+      "maxdd": -996,
+      "is": {
+       "trades": 201,
+       "pf": 1.16,
+       "net": 579,
+       "maxdd": -964
+      },
+      "oos": {
+       "trades": 87,
+       "pf": 1.9,
+       "net": 1732,
+       "maxdd": -402
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-elliott_ext_fade",
+   "family": "elliott",
+   "rule": "艾略特1.618扩展衰竭反打(代理)",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     },
+     "long": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     },
+     "long": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     },
+     "long": {
+      "trades": 0,
+      "pf": 0,
+      "net": 0,
+      "maxdd": 0,
+      "is": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      },
+      "oos": {
+       "trades": 0,
+       "pf": 0,
+       "net": 0,
+       "maxdd": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-ict_sweep",
+   "family": "ict_smc",
+   "rule": "ICT 流动性扫荡反转",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 201,
+      "pf": 1.03,
+      "net": 232,
+      "maxdd": -1351,
+      "is": {
+       "trades": 140,
+       "pf": 1.1,
+       "net": 594,
+       "maxdd": -1351
+      },
+      "oos": {
+       "trades": 61,
+       "pf": 0.85,
+       "net": -363,
+       "maxdd": -884
+      }
+     },
+     "long": {
+      "trades": 714,
+      "pf": 0.9,
+      "net": -2770,
+      "maxdd": -4268,
+      "is": {
+       "trades": 488,
+       "pf": 0.83,
+       "net": -2733,
+       "maxdd": -4142
+      },
+      "oos": {
+       "trades": 226,
+       "pf": 1.0,
+       "net": -36,
+       "maxdd": -1458
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 80,
+      "pf": 1.7,
+      "net": 877,
+      "maxdd": -218,
+      "is": {
+       "trades": 58,
+       "pf": 1.59,
+       "net": 628,
+       "maxdd": -218
+      },
+      "oos": {
+       "trades": 22,
+       "pf": 2.37,
+       "net": 249,
+       "maxdd": -83
+      }
+     },
+     "long": {
+      "trades": 306,
+      "pf": 0.87,
+      "net": -637,
+      "maxdd": -1164,
+      "is": {
+       "trades": 207,
+       "pf": 0.8,
+       "net": -578,
+       "maxdd": -1002
+      },
+      "oos": {
+       "trades": 99,
+       "pf": 0.97,
+       "net": -58,
+       "maxdd": -415
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 60,
+      "pf": 1.72,
+      "net": 619,
+      "maxdd": -183,
+      "is": {
+       "trades": 46,
+       "pf": 1.47,
+       "net": 366,
+       "maxdd": -183
+      },
+      "oos": {
+       "trades": 14,
+       "pf": 4.56,
+       "net": 253,
+       "maxdd": -27
+      }
+     },
+     "long": {
+      "trades": 213,
+      "pf": 0.91,
+      "net": -303,
+      "maxdd": -879,
+      "is": {
+       "trades": 137,
+       "pf": 0.85,
+       "net": -255,
+       "maxdd": -582
+      },
+      "oos": {
+       "trades": 76,
+       "pf": 0.97,
+       "net": -48,
+       "maxdd": -377
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-ict_orderblock",
+   "family": "ict_smc",
+   "rule": "ICT 订单块回踩",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 119,
+      "pf": 1.7,
+      "net": 2527,
+      "maxdd": -602,
+      "is": {
+       "trades": 75,
+       "pf": 1.78,
+       "net": 1925,
+       "maxdd": -414
+      },
+      "oos": {
+       "trades": 44,
+       "pf": 1.51,
+       "net": 602,
+       "maxdd": -602
+      }
+     },
+     "long": {
+      "trades": 553,
+      "pf": 0.91,
+      "net": -1676,
+      "maxdd": -4368,
+      "is": {
+       "trades": 380,
+       "pf": 0.78,
+       "net": -2722,
+       "maxdd": -4056
+      },
+      "oos": {
+       "trades": 173,
+       "pf": 1.17,
+       "net": 1046,
+       "maxdd": -1336
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 89,
+      "pf": 2.13,
+      "net": 2199,
+      "maxdd": -386,
+      "is": {
+       "trades": 59,
+       "pf": 2.05,
+       "net": 1595,
+       "maxdd": -386
+      },
+      "oos": {
+       "trades": 30,
+       "pf": 2.37,
+       "net": 604,
+       "maxdd": -192
+      }
+     },
+     "long": {
+      "trades": 381,
+      "pf": 1.06,
+      "net": 581,
+      "maxdd": -1834,
+      "is": {
+       "trades": 256,
+       "pf": 1.01,
+       "net": 57,
+       "maxdd": -1291
+      },
+      "oos": {
+       "trades": 125,
+       "pf": 1.14,
+       "net": 524,
+       "maxdd": -861
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 82,
+      "pf": 2.07,
+      "net": 1942,
+      "maxdd": -359,
+      "is": {
+       "trades": 56,
+       "pf": 2.02,
+       "net": 1395,
+       "maxdd": -359
+      },
+      "oos": {
+       "trades": 26,
+       "pf": 2.23,
+       "net": 547,
+       "maxdd": -195
+      }
+     },
+     "long": {
+      "trades": 340,
+      "pf": 1.12,
+      "net": 936,
+      "maxdd": -1384,
+      "is": {
+       "trades": 228,
+       "pf": 0.99,
+       "net": -30,
+       "maxdd": -1165
+      },
+      "oos": {
+       "trades": 112,
+       "pf": 1.35,
+       "net": 966,
+       "maxdd": -445
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-ict_fvg_retest",
+   "family": "ict_smc",
+   "rule": "ICT FVG 回补入场",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 369,
+      "pf": 0.9,
+      "net": -869,
+      "maxdd": -2315,
+      "is": {
+       "trades": 259,
+       "pf": 0.99,
+       "net": -48,
+       "maxdd": -1259
+      },
+      "oos": {
+       "trades": 110,
+       "pf": 0.69,
+       "net": -821,
+       "maxdd": -1537
+      }
+     },
+     "long": {
+      "trades": 1180,
+      "pf": 1.23,
+      "net": 5343,
+      "maxdd": -1757,
+      "is": {
+       "trades": 755,
+       "pf": 1.44,
+       "net": 5577,
+       "maxdd": -835
+      },
+      "oos": {
+       "trades": 425,
+       "pf": 0.98,
+       "net": -234,
+       "maxdd": -1757
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 200,
+      "pf": 1.27,
+      "net": 1056,
+      "maxdd": -523,
+      "is": {
+       "trades": 145,
+       "pf": 1.23,
+       "net": 671,
+       "maxdd": -345
+      },
+      "oos": {
+       "trades": 55,
+       "pf": 1.39,
+       "net": 385,
+       "maxdd": -415
+      }
+     },
+     "long": {
+      "trades": 756,
+      "pf": 1.23,
+      "net": 3354,
+      "maxdd": -1410,
+      "is": {
+       "trades": 507,
+       "pf": 1.37,
+       "net": 3120,
+       "maxdd": -851
+      },
+      "oos": {
+       "trades": 249,
+       "pf": 1.04,
+       "net": 234,
+       "maxdd": -1410
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 179,
+      "pf": 1.18,
+      "net": 682,
+      "maxdd": -622,
+      "is": {
+       "trades": 134,
+       "pf": 1.14,
+       "net": 411,
+       "maxdd": -510
+      },
+      "oos": {
+       "trades": 45,
+       "pf": 1.28,
+       "net": 271,
+       "maxdd": -487
+      }
+     },
+     "long": {
+      "trades": 655,
+      "pf": 1.32,
+      "net": 4042,
+      "maxdd": -997,
+      "is": {
+       "trades": 451,
+       "pf": 1.38,
+       "net": 2914,
+       "maxdd": -997
+      },
+      "oos": {
+       "trades": 204,
+       "pf": 1.23,
+       "net": 1128,
+       "maxdd": -988
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-ict_mss",
+   "family": "ict_smc",
+   "rule": "ICT 市场结构转变MSS",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 117,
+      "pf": 0.93,
+      "net": -329,
+      "maxdd": -1624,
+      "is": {
+       "trades": 84,
+       "pf": 0.97,
+       "net": -111,
+       "maxdd": -1381
+      },
+      "oos": {
+       "trades": 33,
+       "pf": 0.83,
+       "net": -218,
+       "maxdd": -589
+      }
+     },
+     "long": {
+      "trades": 341,
+      "pf": 1.11,
+      "net": 1358,
+      "maxdd": -1059,
+      "is": {
+       "trades": 224,
+       "pf": 1.2,
+       "net": 1305,
+       "maxdd": -1059
+      },
+      "oos": {
+       "trades": 117,
+       "pf": 1.01,
+       "net": 52,
+       "maxdd": -1034
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 74,
+      "pf": 1.83,
+      "net": 1215,
+      "maxdd": -256,
+      "is": {
+       "trades": 51,
+       "pf": 1.79,
+       "net": 867,
+       "maxdd": -256
+      },
+      "oos": {
+       "trades": 23,
+       "pf": 1.93,
+       "net": 348,
+       "maxdd": -175
+      }
+     },
+     "long": {
+      "trades": 259,
+      "pf": 1.33,
+      "net": 1701,
+      "maxdd": -851,
+      "is": {
+       "trades": 171,
+       "pf": 1.3,
+       "net": 889,
+       "maxdd": -421
+      },
+      "oos": {
+       "trades": 88,
+       "pf": 1.36,
+       "net": 811,
+       "maxdd": -851
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 64,
+      "pf": 1.98,
+      "net": 1252,
+      "maxdd": -241,
+      "is": {
+       "trades": 44,
+       "pf": 2.12,
+       "net": 948,
+       "maxdd": -241
+      },
+      "oos": {
+       "trades": 20,
+       "pf": 1.71,
+       "net": 303,
+       "maxdd": -178
+      }
+     },
+     "long": {
+      "trades": 234,
+      "pf": 1.48,
+      "net": 1957,
+      "maxdd": -533,
+      "is": {
+       "trades": 155,
+       "pf": 1.33,
+       "net": 816,
+       "maxdd": -295
+      },
+      "oos": {
+       "trades": 79,
+       "pf": 1.7,
+       "net": 1141,
+       "maxdd": -533
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-ict_killzone",
+   "family": "ict_smc",
+   "rule": "ICT Kill Zone 时段突破",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 139,
+      "pf": 0.89,
+      "net": -726,
+      "maxdd": -2523,
+      "is": {
+       "trades": 103,
+       "pf": 0.72,
+       "net": -1411,
+       "maxdd": -2523
+      },
+      "oos": {
+       "trades": 36,
+       "pf": 1.52,
+       "net": 685,
+       "maxdd": -482
+      }
+     },
+     "long": {
+      "trades": 472,
+      "pf": 1.22,
+      "net": 3640,
+      "maxdd": -2844,
+      "is": {
+       "trades": 321,
+       "pf": 1.48,
+       "net": 4275,
+       "maxdd": -1542
+      },
+      "oos": {
+       "trades": 151,
+       "pf": 0.91,
+       "net": -636,
+       "maxdd": -2844
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 107,
+      "pf": 1.3,
+      "net": 904,
+      "maxdd": -1077,
+      "is": {
+       "trades": 76,
+       "pf": 0.99,
+       "net": -15,
+       "maxdd": -1077
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 2.6,
+       "net": 919,
+       "maxdd": -269
+      }
+     },
+     "long": {
+      "trades": 486,
+      "pf": 1.23,
+      "net": 2607,
+      "maxdd": -1974,
+      "is": {
+       "trades": 342,
+       "pf": 1.48,
+       "net": 3138,
+       "maxdd": -733
+      },
+      "oos": {
+       "trades": 144,
+       "pf": 0.89,
+       "net": -531,
+       "maxdd": -1974
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 104,
+      "pf": 1.22,
+      "net": 646,
+      "maxdd": -917,
+      "is": {
+       "trades": 76,
+       "pf": 0.94,
+       "net": -142,
+       "maxdd": -917
+      },
+      "oos": {
+       "trades": 28,
+       "pf": 2.41,
+       "net": 788,
+       "maxdd": -308
+      }
+     },
+     "long": {
+      "trades": 466,
+      "pf": 1.29,
+      "net": 2930,
+      "maxdd": -1295,
+      "is": {
+       "trades": 332,
+       "pf": 1.44,
+       "net": 2734,
+       "maxdd": -776
+      },
+      "oos": {
+       "trades": 134,
+       "pf": 1.05,
+       "net": 197,
+       "maxdd": -1295
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-candle_engulf",
+   "family": "candlestick",
+   "rule": "酒田吞没形态",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 460,
+      "pf": 0.9,
+      "net": -1103,
+      "maxdd": -1685,
+      "is": {
+       "trades": 324,
+       "pf": 0.95,
+       "net": -355,
+       "maxdd": -912
+      },
+      "oos": {
+       "trades": 136,
+       "pf": 0.75,
+       "net": -749,
+       "maxdd": -974
+      }
+     },
+     "long": {
+      "trades": 1225,
+      "pf": 0.9,
+      "net": -3071,
+      "maxdd": -4488,
+      "is": {
+       "trades": 858,
+       "pf": 0.89,
+       "net": -2045,
+       "maxdd": -3376
+      },
+      "oos": {
+       "trades": 367,
+       "pf": 0.91,
+       "net": -1026,
+       "maxdd": -1681
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 250,
+      "pf": 1.08,
+      "net": 391,
+      "maxdd": -661,
+      "is": {
+       "trades": 179,
+       "pf": 1.09,
+       "net": 338,
+       "maxdd": -527
+      },
+      "oos": {
+       "trades": 71,
+       "pf": 1.04,
+       "net": 54,
+       "maxdd": -496
+      }
+     },
+     "long": {
+      "trades": 726,
+      "pf": 0.97,
+      "net": -420,
+      "maxdd": -1898,
+      "is": {
+       "trades": 513,
+       "pf": 1.0,
+       "net": 23,
+       "maxdd": -1012
+      },
+      "oos": {
+       "trades": 213,
+       "pf": 0.92,
+       "net": -442,
+       "maxdd": -1511
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 219,
+      "pf": 1.16,
+      "net": 695,
+      "maxdd": -521,
+      "is": {
+       "trades": 154,
+       "pf": 1.24,
+       "net": 705,
+       "maxdd": -443
+      },
+      "oos": {
+       "trades": 65,
+       "pf": 0.99,
+       "net": -10,
+       "maxdd": -463
+      }
+     },
+     "long": {
+      "trades": 653,
+      "pf": 1.01,
+      "net": 184,
+      "maxdd": -1566,
+      "is": {
+       "trades": 463,
+       "pf": 1.0,
+       "net": 14,
+       "maxdd": -1109
+      },
+      "oos": {
+       "trades": 190,
+       "pf": 1.04,
+       "net": 170,
+       "maxdd": -959
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-candle_hammer",
+   "family": "candlestick",
+   "rule": "锤子/上吊流星",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 149,
+      "pf": 0.79,
+      "net": -1040,
+      "maxdd": -1445,
+      "is": {
+       "trades": 106,
+       "pf": 0.7,
+       "net": -1131,
+       "maxdd": -1406
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.09,
+       "net": 92,
+       "maxdd": -426
+      }
+     },
+     "long": {
+      "trades": 479,
+      "pf": 0.79,
+      "net": -2998,
+      "maxdd": -3434,
+      "is": {
+       "trades": 310,
+       "pf": 0.8,
+       "net": -1670,
+       "maxdd": -2241
+      },
+      "oos": {
+       "trades": 169,
+       "pf": 0.79,
+       "net": -1328,
+       "maxdd": -1872
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 47,
+      "pf": 0.65,
+      "net": -366,
+      "maxdd": -509,
+      "is": {
+       "trades": 33,
+       "pf": 0.53,
+       "net": -391,
+       "maxdd": -484
+      },
+      "oos": {
+       "trades": 14,
+       "pf": 1.12,
+       "net": 25,
+       "maxdd": -67
+      }
+     },
+     "long": {
+      "trades": 199,
+      "pf": 0.67,
+      "net": -1472,
+      "maxdd": -1528,
+      "is": {
+       "trades": 133,
+       "pf": 0.89,
+       "net": -276,
+       "maxdd": -478
+      },
+      "oos": {
+       "trades": 66,
+       "pf": 0.4,
+       "net": -1195,
+       "maxdd": -1232
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 46,
+      "pf": 0.43,
+      "net": -623,
+      "maxdd": -699,
+      "is": {
+       "trades": 31,
+       "pf": 0.29,
+       "net": -603,
+       "maxdd": -672
+      },
+      "oos": {
+       "trades": 15,
+       "pf": 0.92,
+       "net": -20,
+       "maxdd": -79
+      }
+     },
+     "long": {
+      "trades": 159,
+      "pf": 0.69,
+      "net": -1066,
+      "maxdd": -1272,
+      "is": {
+       "trades": 107,
+       "pf": 0.92,
+       "net": -160,
+       "maxdd": -496
+      },
+      "oos": {
+       "trades": 52,
+       "pf": 0.39,
+       "net": -906,
+       "maxdd": -929
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-candle_star",
+   "family": "candlestick",
+   "rule": "晨星/黄昏星",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 202,
+      "pf": 1.25,
+      "net": 1304,
+      "maxdd": -1566,
+      "is": {
+       "trades": 152,
+       "pf": 1.1,
+       "net": 439,
+       "maxdd": -1566
+      },
+      "oos": {
+       "trades": 50,
+       "pf": 2.13,
+       "net": 864,
+       "maxdd": -441
+      }
+     },
+     "long": {
+      "trades": 810,
+      "pf": 1.2,
+      "net": 3691,
+      "maxdd": -1363,
+      "is": {
+       "trades": 569,
+       "pf": 1.12,
+       "net": 1382,
+       "maxdd": -1100
+      },
+      "oos": {
+       "trades": 241,
+       "pf": 1.33,
+       "net": 2308,
+       "maxdd": -1363
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 110,
+      "pf": 1.46,
+      "net": 1022,
+      "maxdd": -574,
+      "is": {
+       "trades": 83,
+       "pf": 1.23,
+       "net": 422,
+       "maxdd": -574
+      },
+      "oos": {
+       "trades": 27,
+       "pf": 2.54,
+       "net": 599,
+       "maxdd": -204
+      }
+     },
+     "long": {
+      "trades": 502,
+      "pf": 1.2,
+      "net": 2015,
+      "maxdd": -1310,
+      "is": {
+       "trades": 337,
+       "pf": 1.18,
+       "net": 1056,
+       "maxdd": -540
+      },
+      "oos": {
+       "trades": 165,
+       "pf": 1.23,
+       "net": 959,
+       "maxdd": -1310
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 104,
+      "pf": 1.41,
+      "net": 868,
+      "maxdd": -473,
+      "is": {
+       "trades": 78,
+       "pf": 1.26,
+       "net": 428,
+       "maxdd": -473
+      },
+      "oos": {
+       "trades": 26,
+       "pf": 2.01,
+       "net": 440,
+       "maxdd": -268
+      }
+     },
+     "long": {
+      "trades": 439,
+      "pf": 1.36,
+      "net": 3022,
+      "maxdd": -807,
+      "is": {
+       "trades": 296,
+       "pf": 1.31,
+       "net": 1540,
+       "maxdd": -606
+      },
+      "oos": {
+       "trades": 143,
+       "pf": 1.44,
+       "net": 1482,
+       "maxdd": -807
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-candle_doji",
+   "family": "candlestick",
+   "rule": "十字星极值反转",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 74,
+      "pf": 0.71,
+      "net": -615,
+      "maxdd": -706,
+      "is": {
+       "trades": 48,
+       "pf": 0.87,
+       "net": -192,
+       "maxdd": -360
+      },
+      "oos": {
+       "trades": 26,
+       "pf": 0.38,
+       "net": -424,
+       "maxdd": -442
+      }
+     },
+     "long": {
+      "trades": 342,
+      "pf": 0.78,
+      "net": -2081,
+      "maxdd": -2201,
+      "is": {
+       "trades": 261,
+       "pf": 0.76,
+       "net": -1636,
+       "maxdd": -2201
+      },
+      "oos": {
+       "trades": 81,
+       "pf": 0.83,
+       "net": -445,
+       "maxdd": -844
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 26,
+      "pf": 0.76,
+      "net": -105,
+      "maxdd": -184,
+      "is": {
+       "trades": 15,
+       "pf": 0.91,
+       "net": -22,
+       "maxdd": -184
+      },
+      "oos": {
+       "trades": 11,
+       "pf": 0.57,
+       "net": -83,
+       "maxdd": -118
+      }
+     },
+     "long": {
+      "trades": 128,
+      "pf": 0.68,
+      "net": -785,
+      "maxdd": -916,
+      "is": {
+       "trades": 97,
+       "pf": 0.73,
+       "net": -478,
+       "maxdd": -764
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 0.56,
+       "net": -307,
+       "maxdd": -437
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 21,
+      "pf": 1.06,
+      "net": 18,
+      "maxdd": -116,
+      "is": {
+       "trades": 10,
+       "pf": 1.61,
+       "net": 78,
+       "maxdd": -116
+      },
+      "oos": {
+       "trades": 11,
+       "pf": 0.65,
+       "net": -59,
+       "maxdd": -83
+      }
+     },
+     "long": {
+      "trades": 98,
+      "pf": 0.79,
+      "net": -384,
+      "maxdd": -720,
+      "is": {
+       "trades": 73,
+       "pf": 0.91,
+       "net": -114,
+       "maxdd": -620
+      },
+      "oos": {
+       "trades": 25,
+       "pf": 0.54,
+       "net": -270,
+       "maxdd": -411
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-candle_soldiers",
+   "family": "candlestick",
+   "rule": "三兵/三鸦",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 299,
+      "pf": 1.05,
+      "net": 372,
+      "maxdd": -1785,
+      "is": {
+       "trades": 209,
+       "pf": 0.91,
+       "net": -531,
+       "maxdd": -1785
+      },
+      "oos": {
+       "trades": 90,
+       "pf": 1.41,
+       "net": 904,
+       "maxdd": -295
+      }
+     },
+     "long": {
+      "trades": 1021,
+      "pf": 1.21,
+      "net": 5142,
+      "maxdd": -2010,
+      "is": {
+       "trades": 685,
+       "pf": 1.26,
+       "net": 3814,
+       "maxdd": -1375
+      },
+      "oos": {
+       "trades": 336,
+       "pf": 1.14,
+       "net": 1327,
+       "maxdd": -2010
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 178,
+      "pf": 1.39,
+      "net": 1550,
+      "maxdd": -611,
+      "is": {
+       "trades": 124,
+       "pf": 1.16,
+       "net": 500,
+       "maxdd": -611
+      },
+      "oos": {
+       "trades": 54,
+       "pf": 2.13,
+       "net": 1050,
+       "maxdd": -181
+      }
+     },
+     "long": {
+      "trades": 703,
+      "pf": 1.24,
+      "net": 3667,
+      "maxdd": -1520,
+      "is": {
+       "trades": 478,
+       "pf": 1.34,
+       "net": 3054,
+       "maxdd": -932
+      },
+      "oos": {
+       "trades": 225,
+       "pf": 1.1,
+       "net": 613,
+       "maxdd": -1520
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 164,
+      "pf": 1.33,
+      "net": 1242,
+      "maxdd": -772,
+      "is": {
+       "trades": 116,
+       "pf": 1.09,
+       "net": 259,
+       "maxdd": -772
+      },
+      "oos": {
+       "trades": 48,
+       "pf": 2.13,
+       "net": 983,
+       "maxdd": -137
+      }
+     },
+     "long": {
+      "trades": 642,
+      "pf": 1.32,
+      "net": 4169,
+      "maxdd": -1212,
+      "is": {
+       "trades": 442,
+       "pf": 1.36,
+       "net": 2910,
+       "maxdd": -1212
+      },
+      "oos": {
+       "trades": 200,
+       "pf": 1.25,
+       "net": 1259,
+       "maxdd": -1019
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-harmonic_abcd",
+   "family": "harmonic",
+   "rule": "谐波 ABCD PRZ反转",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 55,
+      "pf": 1.06,
+      "net": 124,
+      "maxdd": -705,
+      "is": {
+       "trades": 40,
+       "pf": 1.11,
+       "net": 172,
+       "maxdd": -705
+      },
+      "oos": {
+       "trades": 15,
+       "pf": 0.9,
+       "net": -48,
+       "maxdd": -300
+      }
+     },
+     "long": {
+      "trades": 222,
+      "pf": 0.91,
+      "net": -828,
+      "maxdd": -1641,
+      "is": {
+       "trades": 152,
+       "pf": 0.94,
+       "net": -346,
+       "maxdd": -1481
+      },
+      "oos": {
+       "trades": 70,
+       "pf": 0.85,
+       "net": -481,
+       "maxdd": -1218
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 42,
+      "pf": 1.29,
+      "net": 252,
+      "maxdd": -407,
+      "is": {
+       "trades": 32,
+       "pf": 1.29,
+       "net": 225,
+       "maxdd": -407
+      },
+      "oos": {
+       "trades": 10,
+       "pf": 1.25,
+       "net": 28,
+       "maxdd": -70
+      }
+     },
+     "long": {
+      "trades": 155,
+      "pf": 1.0,
+      "net": -2,
+      "maxdd": -559,
+      "is": {
+       "trades": 108,
+       "pf": 1.09,
+       "net": 201,
+       "maxdd": -559
+      },
+      "oos": {
+       "trades": 47,
+       "pf": 0.85,
+       "net": -203,
+       "maxdd": -406
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 32,
+      "pf": 1.4,
+      "net": 274,
+      "maxdd": -327,
+      "is": {
+       "trades": 24,
+       "pf": 1.54,
+       "net": 298,
+       "maxdd": -327
+      },
+      "oos": {
+       "trades": 8,
+       "pf": 0.82,
+       "net": -24,
+       "maxdd": -97
+      }
+     },
+     "long": {
+      "trades": 126,
+      "pf": 1.2,
+      "net": 534,
+      "maxdd": -392,
+      "is": {
+       "trades": 92,
+       "pf": 1.16,
+       "net": 278,
+       "maxdd": -392
+      },
+      "oos": {
+       "trades": 34,
+       "pf": 1.3,
+       "net": 256,
+       "maxdd": -269
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-harmonic_xabcd",
+   "family": "harmonic",
+   "rule": "谐波 Gartley/Bat/Butterfly PRZ反转",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 52,
+      "pf": 0.71,
+      "net": -683,
+      "maxdd": -1093,
+      "is": {
+       "trades": 42,
+       "pf": 0.58,
+       "net": -843,
+       "maxdd": -1037
+      },
+      "oos": {
+       "trades": 10,
+       "pf": 1.49,
+       "net": 161,
+       "maxdd": -135
+      }
+     },
+     "long": {
+      "trades": 145,
+      "pf": 0.76,
+      "net": -1400,
+      "maxdd": -1781,
+      "is": {
+       "trades": 91,
+       "pf": 0.96,
+       "net": -103,
+       "maxdd": -977
+      },
+      "oos": {
+       "trades": 54,
+       "pf": 0.56,
+       "net": -1298,
+       "maxdd": -1361
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 43,
+      "pf": 0.74,
+      "net": -377,
+      "maxdd": -771,
+      "is": {
+       "trades": 39,
+       "pf": 0.51,
+       "net": -704,
+       "maxdd": -749
+      },
+      "oos": {
+       "trades": 4,
+       "pf": 8.23,
+       "net": 327,
+       "maxdd": -23
+      }
+     },
+     "long": {
+      "trades": 119,
+      "pf": 0.78,
+      "net": -716,
+      "maxdd": -1211,
+      "is": {
+       "trades": 78,
+       "pf": 1.24,
+       "net": 362,
+       "maxdd": -492
+      },
+      "oos": {
+       "trades": 41,
+       "pf": 0.39,
+       "net": -1077,
+       "maxdd": -1078
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 42,
+      "pf": 0.71,
+      "net": -411,
+      "maxdd": -819,
+      "is": {
+       "trades": 38,
+       "pf": 0.46,
+       "net": -745,
+       "maxdd": -809
+      },
+      "oos": {
+       "trades": 4,
+       "pf": 11.12,
+       "net": 334,
+       "maxdd": -23
+      }
+     },
+     "long": {
+      "trades": 103,
+      "pf": 0.97,
+      "net": -86,
+      "maxdd": -736,
+      "is": {
+       "trades": 65,
+       "pf": 1.42,
+       "net": 540,
+       "maxdd": -370
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 0.48,
+       "net": -627,
+       "maxdd": -628
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-profile_breakout",
+   "family": "market_profile",
+   "rule": "市场轮廓价值区突破(振幅加权代理)",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 48,
+      "pf": 1.33,
+      "net": 785,
+      "maxdd": -594,
+      "is": {
+       "trades": 35,
+       "pf": 1.11,
+       "net": 188,
+       "maxdd": -594
+      },
+      "oos": {
+       "trades": 13,
+       "pf": 2.0,
+       "net": 597,
+       "maxdd": -454
+      }
+     },
+     "long": {
+      "trades": 162,
+      "pf": 1.26,
+      "net": 1784,
+      "maxdd": -2023,
+      "is": {
+       "trades": 113,
+       "pf": 0.93,
+       "net": -311,
+       "maxdd": -2008
+      },
+      "oos": {
+       "trades": 49,
+       "pf": 1.97,
+       "net": 2095,
+       "maxdd": -504
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 113,
+      "pf": 1.32,
+      "net": 922,
+      "maxdd": -762,
+      "is": {
+       "trades": 78,
+       "pf": 1.21,
+       "net": 439,
+       "maxdd": -444
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 1.61,
+       "net": 483,
+       "maxdd": -483
+      }
+     },
+     "long": {
+      "trades": 396,
+      "pf": 1.16,
+      "net": 1661,
+      "maxdd": -1874,
+      "is": {
+       "trades": 268,
+       "pf": 1.14,
+       "net": 893,
+       "maxdd": -1761
+      },
+      "oos": {
+       "trades": 128,
+       "pf": 1.2,
+       "net": 768,
+       "maxdd": -1237
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 113,
+      "pf": 1.25,
+      "net": 705,
+      "maxdd": -726,
+      "is": {
+       "trades": 75,
+       "pf": 1.18,
+       "net": 352,
+       "maxdd": -456
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 1.4,
+       "net": 354,
+       "maxdd": -524
+      }
+     },
+     "long": {
+      "trades": 404,
+      "pf": 1.2,
+      "net": 1940,
+      "maxdd": -2075,
+      "is": {
+       "trades": 277,
+       "pf": 1.07,
+       "net": 440,
+       "maxdd": -2020
+      },
+      "oos": {
+       "trades": 127,
+       "pf": 1.46,
+       "net": 1500,
+       "maxdd": -575
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-profile_poc",
+   "family": "market_profile",
+   "rule": "POC 磁吸拒绝(代理)",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 57,
+      "pf": 2.27,
+      "net": 2035,
+      "maxdd": -514,
+      "is": {
+       "trades": 45,
+       "pf": 2.1,
+       "net": 1485,
+       "maxdd": -514
+      },
+      "oos": {
+       "trades": 12,
+       "pf": 3.21,
+       "net": 550,
+       "maxdd": -110
+      }
+     },
+     "long": {
+      "trades": 266,
+      "pf": 1.34,
+      "net": 2806,
+      "maxdd": -1672,
+      "is": {
+       "trades": 180,
+       "pf": 1.29,
+       "net": 1507,
+       "maxdd": -1672
+      },
+      "oos": {
+       "trades": 86,
+       "pf": 1.42,
+       "net": 1298,
+       "maxdd": -720
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 50,
+      "pf": 2.77,
+      "net": 1602,
+      "maxdd": -220,
+      "is": {
+       "trades": 38,
+       "pf": 2.32,
+       "net": 990,
+       "maxdd": -220
+      },
+      "oos": {
+       "trades": 12,
+       "pf": 4.85,
+       "net": 613,
+       "maxdd": -110
+      }
+     },
+     "long": {
+      "trades": 214,
+      "pf": 1.87,
+      "net": 3680,
+      "maxdd": -689,
+      "is": {
+       "trades": 158,
+       "pf": 1.68,
+       "net": 2082,
+       "maxdd": -689
+      },
+      "oos": {
+       "trades": 56,
+       "pf": 2.38,
+       "net": 1598,
+       "maxdd": -422
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 47,
+      "pf": 3.48,
+      "net": 1704,
+      "maxdd": -106,
+      "is": {
+       "trades": 32,
+       "pf": 3.18,
+       "net": 1105,
+       "maxdd": -106
+      },
+      "oos": {
+       "trades": 15,
+       "pf": 4.34,
+       "net": 598,
+       "maxdd": -62
+      }
+     },
+     "long": {
+      "trades": 189,
+      "pf": 2.03,
+      "net": 3772,
+      "maxdd": -563,
+      "is": {
+       "trades": 143,
+       "pf": 1.68,
+       "net": 1934,
+       "maxdd": -563
+      },
+      "oos": {
+       "trades": 46,
+       "pf": 3.17,
+       "net": 1838,
+       "maxdd": -284
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-gann_angle",
+   "family": "gann",
+   "rule": "江恩1x1角度线代理",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 124,
+      "pf": 0.96,
+      "net": -240,
+      "maxdd": -1027,
+      "is": {
+       "trades": 82,
+       "pf": 0.98,
+       "net": -108,
+       "maxdd": -1027
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 0.93,
+       "net": -132,
+       "maxdd": -995
+      }
+     },
+     "long": {
+      "trades": 469,
+      "pf": 0.93,
+      "net": -1522,
+      "maxdd": -3591,
+      "is": {
+       "trades": 336,
+       "pf": 0.86,
+       "net": -2079,
+       "maxdd": -3237
+      },
+      "oos": {
+       "trades": 133,
+       "pf": 1.07,
+       "net": 557,
+       "maxdd": -1367
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 76,
+      "pf": 1.59,
+      "net": 740,
+      "maxdd": -283,
+      "is": {
+       "trades": 56,
+       "pf": 1.25,
+       "net": 269,
+       "maxdd": -283
+      },
+      "oos": {
+       "trades": 20,
+       "pf": 3.6,
+       "net": 472,
+       "maxdd": -92
+      }
+     },
+     "long": {
+      "trades": 310,
+      "pf": 1.09,
+      "net": 460,
+      "maxdd": -797,
+      "is": {
+       "trades": 206,
+       "pf": 1.13,
+       "net": 379,
+       "maxdd": -506
+      },
+      "oos": {
+       "trades": 104,
+       "pf": 1.04,
+       "net": 81,
+       "maxdd": -612
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 61,
+      "pf": 1.75,
+      "net": 694,
+      "maxdd": -314,
+      "is": {
+       "trades": 45,
+       "pf": 1.38,
+       "net": 295,
+       "maxdd": -314
+      },
+      "oos": {
+       "trades": 16,
+       "pf": 3.89,
+       "net": 399,
+       "maxdd": -96
+      }
+     },
+     "long": {
+      "trades": 251,
+      "pf": 1.26,
+      "net": 931,
+      "maxdd": -462,
+      "is": {
+       "trades": 176,
+       "pf": 1.17,
+       "net": 360,
+       "maxdd": -425
+      },
+      "oos": {
+       "trades": 75,
+       "pf": 1.42,
+       "net": 571,
+       "maxdd": -242
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-gann_time",
+   "family": "gann",
+   "rule": "江恩时间周期窗代理",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 64,
+      "pf": 1.52,
+      "net": 1655,
+      "maxdd": -966,
+      "is": {
+       "trades": 52,
+       "pf": 1.25,
+       "net": 676,
+       "maxdd": -966
+      },
+      "oos": {
+       "trades": 12,
+       "pf": 3.2,
+       "net": 979,
+       "maxdd": -235
+      }
+     },
+     "long": {
+      "trades": 273,
+      "pf": 1.22,
+      "net": 2524,
+      "maxdd": -2146,
+      "is": {
+       "trades": 182,
+       "pf": 1.28,
+       "net": 1911,
+       "maxdd": -1667
+      },
+      "oos": {
+       "trades": 91,
+       "pf": 1.13,
+       "net": 612,
+       "maxdd": -2146
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 95,
+      "pf": 1.53,
+      "net": 1361,
+      "maxdd": -593,
+      "is": {
+       "trades": 70,
+       "pf": 1.25,
+       "net": 504,
+       "maxdd": -593
+      },
+      "oos": {
+       "trades": 25,
+       "pf": 2.63,
+       "net": 857,
+       "maxdd": -258
+      }
+     },
+     "long": {
+      "trades": 402,
+      "pf": 1.21,
+      "net": 2070,
+      "maxdd": -1124,
+      "is": {
+       "trades": 281,
+       "pf": 1.15,
+       "net": 908,
+       "maxdd": -953
+      },
+      "oos": {
+       "trades": 121,
+       "pf": 1.31,
+       "net": 1162,
+       "maxdd": -1124
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 99,
+      "pf": 1.22,
+      "net": 636,
+      "maxdd": -688,
+      "is": {
+       "trades": 72,
+       "pf": 1.0,
+       "net": 4,
+       "maxdd": -688
+      },
+      "oos": {
+       "trades": 27,
+       "pf": 1.95,
+       "net": 632,
+       "maxdd": -265
+      }
+     },
+     "long": {
+      "trades": 372,
+      "pf": 1.29,
+      "net": 2474,
+      "maxdd": -665,
+      "is": {
+       "trades": 257,
+       "pf": 1.18,
+       "net": 973,
+       "maxdd": -665
+      },
+      "oos": {
+       "trades": 115,
+       "pf": 1.46,
+       "net": 1501,
+       "maxdd": -642
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-orderflow_delta",
+   "family": "order_flow",
+   "rule": "订单流Delta代理方向",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 184,
+      "pf": 1.25,
+      "net": 1248,
+      "maxdd": -1487,
+      "is": {
+       "trades": 127,
+       "pf": 1.28,
+       "net": 972,
+       "maxdd": -1199
+      },
+      "oos": {
+       "trades": 57,
+       "pf": 1.19,
+       "net": 276,
+       "maxdd": -526
+      }
+     },
+     "long": {
+      "trades": 737,
+      "pf": 1.33,
+      "net": 5619,
+      "maxdd": -2418,
+      "is": {
+       "trades": 502,
+       "pf": 1.59,
+       "net": 5597,
+       "maxdd": -563
+      },
+      "oos": {
+       "trades": 235,
+       "pf": 1.0,
+       "net": 22,
+       "maxdd": -2418
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 137,
+      "pf": 1.61,
+      "net": 1862,
+      "maxdd": -627,
+      "is": {
+       "trades": 101,
+       "pf": 1.39,
+       "net": 942,
+       "maxdd": -627
+      },
+      "oos": {
+       "trades": 36,
+       "pf": 2.56,
+       "net": 920,
+       "maxdd": -265
+      }
+     },
+     "long": {
+      "trades": 616,
+      "pf": 1.29,
+      "net": 3893,
+      "maxdd": -2021,
+      "is": {
+       "trades": 423,
+       "pf": 1.52,
+       "net": 3850,
+       "maxdd": -535
+      },
+      "oos": {
+       "trades": 193,
+       "pf": 1.01,
+       "net": 43,
+       "maxdd": -2021
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 140,
+      "pf": 1.41,
+      "net": 1304,
+      "maxdd": -637,
+      "is": {
+       "trades": 102,
+       "pf": 1.24,
+       "net": 607,
+       "maxdd": -637
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 1.98,
+       "net": 697,
+       "maxdd": -256
+      }
+     },
+     "long": {
+      "trades": 576,
+      "pf": 1.36,
+      "net": 4173,
+      "maxdd": -1141,
+      "is": {
+       "trades": 400,
+       "pf": 1.45,
+       "net": 3163,
+       "maxdd": -774
+      },
+      "oos": {
+       "trades": 176,
+       "pf": 1.22,
+       "net": 1010,
+       "maxdd": -1141
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-orderflow_absorb",
+   "family": "order_flow",
+   "rule": "吸收/衰竭反打(代理)",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 43,
+      "pf": 0.81,
+      "net": -316,
+      "maxdd": -480,
+      "is": {
+       "trades": 34,
+       "pf": 0.87,
+       "net": -173,
+       "maxdd": -480
+      },
+      "oos": {
+       "trades": 9,
+       "pf": 0.51,
+       "net": -143,
+       "maxdd": -288
+      }
+     },
+     "long": {
+      "trades": 133,
+      "pf": 0.98,
+      "net": -77,
+      "maxdd": -1204,
+      "is": {
+       "trades": 81,
+       "pf": 0.91,
+       "net": -220,
+       "maxdd": -805
+      },
+      "oos": {
+       "trades": 52,
+       "pf": 1.07,
+       "net": 143,
+       "maxdd": -550
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 14,
+      "pf": 1.42,
+      "net": 152,
+      "maxdd": -244,
+      "is": {
+       "trades": 10,
+       "pf": 1.49,
+       "net": 166,
+       "maxdd": -244
+      },
+      "oos": {
+       "trades": 4,
+       "pf": 0.39,
+       "net": -14,
+       "maxdd": -23
+      }
+     },
+     "long": {
+      "trades": 52,
+      "pf": 0.95,
+      "net": -53,
+      "maxdd": -561,
+      "is": {
+       "trades": 36,
+       "pf": 0.56,
+       "net": -320,
+       "maxdd": -435
+      },
+      "oos": {
+       "trades": 16,
+       "pf": 1.81,
+       "net": 267,
+       "maxdd": -199
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 8,
+      "pf": 1.75,
+      "net": 164,
+      "maxdd": -149,
+      "is": {
+       "trades": 7,
+       "pf": 1.8,
+       "net": 170,
+       "maxdd": -149
+      },
+      "oos": {
+       "trades": 1,
+       "pf": 0.0,
+       "net": -7,
+       "maxdd": -7
+      }
+     },
+     "long": {
+      "trades": 39,
+      "pf": 1.3,
+      "net": 174,
+      "maxdd": -328,
+      "is": {
+       "trades": 28,
+       "pf": 0.64,
+       "net": -144,
+       "maxdd": -272
+      },
+      "oos": {
+       "trades": 11,
+       "pf": 2.76,
+       "net": 318,
+       "maxdd": -73
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_double",
+   "family": "classic_pattern",
+   "rule": "双顶/双底",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 157,
+      "pf": 0.81,
+      "net": -1009,
+      "maxdd": -1656,
+      "is": {
+       "trades": 99,
+       "pf": 0.72,
+       "net": -1044,
+       "maxdd": -1338
+      },
+      "oos": {
+       "trades": 58,
+       "pf": 1.02,
+       "net": 35,
+       "maxdd": -506
+      }
+     },
+     "long": {
+      "trades": 578,
+      "pf": 1.09,
+      "net": 1464,
+      "maxdd": -2008,
+      "is": {
+       "trades": 425,
+       "pf": 1.08,
+       "net": 789,
+       "maxdd": -2008
+      },
+      "oos": {
+       "trades": 153,
+       "pf": 1.13,
+       "net": 675,
+       "maxdd": -769
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 101,
+      "pf": 0.95,
+      "net": -125,
+      "maxdd": -841,
+      "is": {
+       "trades": 64,
+       "pf": 0.77,
+       "net": -414,
+       "maxdd": -691
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.59,
+       "net": 289,
+       "maxdd": -203
+      }
+     },
+     "long": {
+      "trades": 430,
+      "pf": 1.15,
+      "net": 1249,
+      "maxdd": -1268,
+      "is": {
+       "trades": 302,
+       "pf": 1.35,
+       "net": 1609,
+       "maxdd": -576
+      },
+      "oos": {
+       "trades": 128,
+       "pf": 0.9,
+       "net": -361,
+       "maxdd": -1268
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 93,
+      "pf": 0.89,
+      "net": -235,
+      "maxdd": -875,
+      "is": {
+       "trades": 64,
+       "pf": 0.73,
+       "net": -444,
+       "maxdd": -766
+      },
+      "oos": {
+       "trades": 29,
+       "pf": 1.4,
+       "net": 209,
+       "maxdd": -162
+      }
+     },
+     "long": {
+      "trades": 376,
+      "pf": 1.33,
+      "net": 2201,
+      "maxdd": -635,
+      "is": {
+       "trades": 263,
+       "pf": 1.45,
+       "net": 1766,
+       "maxdd": -635
+      },
+      "oos": {
+       "trades": 113,
+       "pf": 1.16,
+       "net": 435,
+       "maxdd": -585
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_hs",
+   "family": "classic_pattern",
+   "rule": "头肩顶/底",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 133,
+      "pf": 0.83,
+      "net": -855,
+      "maxdd": -1676,
+      "is": {
+       "trades": 87,
+       "pf": 1.04,
+       "net": 125,
+       "maxdd": -1357
+      },
+      "oos": {
+       "trades": 46,
+       "pf": 0.43,
+       "net": -980,
+       "maxdd": -980
+      }
+     },
+     "long": {
+      "trades": 474,
+      "pf": 1.25,
+      "net": 3565,
+      "maxdd": -1529,
+      "is": {
+       "trades": 326,
+       "pf": 1.59,
+       "net": 4561,
+       "maxdd": -586
+      },
+      "oos": {
+       "trades": 148,
+       "pf": 0.84,
+       "net": -996,
+       "maxdd": -1529
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 74,
+      "pf": 1.25,
+      "net": 450,
+      "maxdd": -406,
+      "is": {
+       "trades": 53,
+       "pf": 1.33,
+       "net": 470,
+       "maxdd": -406
+      },
+      "oos": {
+       "trades": 21,
+       "pf": 0.95,
+       "net": -20,
+       "maxdd": -289
+      }
+     },
+     "long": {
+      "trades": 377,
+      "pf": 1.34,
+      "net": 2638,
+      "maxdd": -845,
+      "is": {
+       "trades": 269,
+       "pf": 1.62,
+       "net": 2940,
+       "maxdd": -800
+      },
+      "oos": {
+       "trades": 108,
+       "pf": 0.9,
+       "net": -302,
+       "maxdd": -845
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 79,
+      "pf": 1.07,
+      "net": 154,
+      "maxdd": -427,
+      "is": {
+       "trades": 58,
+       "pf": 1.11,
+       "net": 184,
+       "maxdd": -427
+      },
+      "oos": {
+       "trades": 21,
+       "pf": 0.93,
+       "net": -31,
+       "maxdd": -268
+      }
+     },
+     "long": {
+      "trades": 343,
+      "pf": 1.35,
+      "net": 2423,
+      "maxdd": -678,
+      "is": {
+       "trades": 241,
+       "pf": 1.66,
+       "net": 2718,
+       "maxdd": -533
+      },
+      "oos": {
+       "trades": 102,
+       "pf": 0.89,
+       "net": -296,
+       "maxdd": -678
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_triangle",
+   "family": "classic_pattern",
+   "rule": "三角收敛突破",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 68,
+      "pf": 0.81,
+      "net": -706,
+      "maxdd": -2030,
+      "is": {
+       "trades": 50,
+       "pf": 0.49,
+       "net": -1419,
+       "maxdd": -1495
+      },
+      "oos": {
+       "trades": 18,
+       "pf": 1.8,
+       "net": 713,
+       "maxdd": -631
+      }
+     },
+     "long": {
+      "trades": 209,
+      "pf": 1.07,
+      "net": 712,
+      "maxdd": -1511,
+      "is": {
+       "trades": 149,
+       "pf": 1.3,
+       "net": 1797,
+       "maxdd": -1375
+      },
+      "oos": {
+       "trades": 60,
+       "pf": 0.7,
+       "net": -1086,
+       "maxdd": -1511
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 76,
+      "pf": 1.65,
+      "net": 1140,
+      "maxdd": -396,
+      "is": {
+       "trades": 62,
+       "pf": 1.1,
+       "net": 145,
+       "maxdd": -382
+      },
+      "oos": {
+       "trades": 14,
+       "pf": 4.95,
+       "net": 995,
+       "maxdd": -112
+      }
+     },
+     "long": {
+      "trades": 372,
+      "pf": 1.23,
+      "net": 1959,
+      "maxdd": -1203,
+      "is": {
+       "trades": 253,
+       "pf": 1.34,
+       "net": 1751,
+       "maxdd": -643
+      },
+      "oos": {
+       "trades": 119,
+       "pf": 1.06,
+       "net": 208,
+       "maxdd": -1203
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 71,
+      "pf": 1.57,
+      "net": 935,
+      "maxdd": -540,
+      "is": {
+       "trades": 56,
+       "pf": 1.09,
+       "net": 119,
+       "maxdd": -540
+      },
+      "oos": {
+       "trades": 15,
+       "pf": 4.04,
+       "net": 815,
+       "maxdd": -178
+      }
+     },
+     "long": {
+      "trades": 366,
+      "pf": 1.29,
+      "net": 2259,
+      "maxdd": -753,
+      "is": {
+       "trades": 252,
+       "pf": 1.35,
+       "net": 1692,
+       "maxdd": -632
+      },
+      "oos": {
+       "trades": 114,
+       "pf": 1.19,
+       "net": 568,
+       "maxdd": -753
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_flag",
+   "family": "classic_pattern",
+   "rule": "旗形延续突破",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 29,
+      "pf": 1.57,
+      "net": 543,
+      "maxdd": -293,
+      "is": {
+       "trades": 20,
+       "pf": 1.25,
+       "net": 177,
+       "maxdd": -192
+      },
+      "oos": {
+       "trades": 9,
+       "pf": 2.6,
+       "net": 366,
+       "maxdd": -183
+      }
+     },
+     "long": {
+      "trades": 135,
+      "pf": 1.07,
+      "net": 300,
+      "maxdd": -627,
+      "is": {
+       "trades": 98,
+       "pf": 1.05,
+       "net": 152,
+       "maxdd": -627
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.09,
+       "net": 148,
+       "maxdd": -489
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 31,
+      "pf": 1.18,
+      "net": 181,
+      "maxdd": -419,
+      "is": {
+       "trades": 19,
+       "pf": 0.85,
+       "net": -111,
+       "maxdd": -298
+      },
+      "oos": {
+       "trades": 12,
+       "pf": 2.14,
+       "net": 292,
+       "maxdd": -257
+      }
+     },
+     "long": {
+      "trades": 128,
+      "pf": 0.93,
+      "net": -279,
+      "maxdd": -809,
+      "is": {
+       "trades": 93,
+       "pf": 1.0,
+       "net": 8,
+       "maxdd": -679
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 0.81,
+       "net": -287,
+       "maxdd": -809
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 28,
+      "pf": 1.21,
+      "net": 202,
+      "maxdd": -377,
+      "is": {
+       "trades": 20,
+       "pf": 0.81,
+       "net": -141,
+       "maxdd": -377
+      },
+      "oos": {
+       "trades": 8,
+       "pf": 2.66,
+       "net": 342,
+       "maxdd": -207
+      }
+     },
+     "long": {
+      "trades": 132,
+      "pf": 0.9,
+      "net": -379,
+      "maxdd": -873,
+      "is": {
+       "trades": 99,
+       "pf": 0.99,
+       "net": -29,
+       "maxdd": -670
+      },
+      "oos": {
+       "trades": 33,
+       "pf": 0.77,
+       "net": -351,
+       "maxdd": -873
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_wedge",
+   "family": "classic_pattern",
+   "rule": "楔形反转",
+   "best_variant": null,
+   "tier": "C-eliminated",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 78,
+      "pf": 0.94,
+      "net": -208,
+      "maxdd": -1290,
+      "is": {
+       "trades": 50,
+       "pf": 1.06,
+       "net": 124,
+       "maxdd": -1062
+      },
+      "oos": {
+       "trades": 28,
+       "pf": 0.7,
+       "net": -332,
+       "maxdd": -605
+      }
+     },
+     "long": {
+      "trades": 268,
+      "pf": 1.06,
+      "net": 540,
+      "maxdd": -808,
+      "is": {
+       "trades": 181,
+       "pf": 1.06,
+       "net": 327,
+       "maxdd": -752
+      },
+      "oos": {
+       "trades": 87,
+       "pf": 1.06,
+       "net": 214,
+       "maxdd": -808
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 36,
+      "pf": 0.78,
+      "net": -139,
+      "maxdd": -346,
+      "is": {
+       "trades": 26,
+       "pf": 0.52,
+       "net": -285,
+       "maxdd": -335
+      },
+      "oos": {
+       "trades": 10,
+       "pf": 4.29,
+       "net": 146,
+       "maxdd": -24
+      }
+     },
+     "long": {
+      "trades": 129,
+      "pf": 0.77,
+      "net": -625,
+      "maxdd": -770,
+      "is": {
+       "trades": 78,
+       "pf": 0.91,
+       "net": -121,
+       "maxdd": -373
+      },
+      "oos": {
+       "trades": 51,
+       "pf": 0.63,
+       "net": -504,
+       "maxdd": -530
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 30,
+      "pf": 0.61,
+      "net": -214,
+      "maxdd": -381,
+      "is": {
+       "trades": 22,
+       "pf": 0.43,
+       "net": -253,
+       "maxdd": -292
+      },
+      "oos": {
+       "trades": 8,
+       "pf": 1.35,
+       "net": 39,
+       "maxdd": -110
+      }
+     },
+     "long": {
+      "trades": 97,
+      "pf": 0.99,
+      "net": -20,
+      "maxdd": -276,
+      "is": {
+       "trades": 63,
+       "pf": 1.01,
+       "net": 14,
+       "maxdd": -276
+      },
+      "oos": {
+       "trades": 34,
+       "pf": 0.96,
+       "net": -34,
+       "maxdd": -175
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "theory-pattern_cup",
+   "family": "classic_pattern",
+   "rule": "杯柄突破",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 34,
+      "pf": 1.37,
+      "net": 613,
+      "maxdd": -741,
+      "is": {
+       "trades": 25,
+       "pf": 1.13,
+       "net": 170,
+       "maxdd": -741
+      },
+      "oos": {
+       "trades": 9,
+       "pf": 2.22,
+       "net": 443,
+       "maxdd": -358
+      }
+     },
+     "long": {
+      "trades": 134,
+      "pf": 1.08,
+      "net": 602,
+      "maxdd": -1774,
+      "is": {
+       "trades": 100,
+       "pf": 1.0,
+       "net": -4,
+       "maxdd": -1774
+      },
+      "oos": {
+       "trades": 34,
+       "pf": 1.32,
+       "net": 606,
+       "maxdd": -1048
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 99,
+      "pf": 1.41,
+      "net": 1031,
+      "maxdd": -705,
+      "is": {
+       "trades": 68,
+       "pf": 1.28,
+       "net": 535,
+       "maxdd": -578
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 1.82,
+       "net": 496,
+       "maxdd": -292
+      }
+     },
+     "long": {
+      "trades": 362,
+      "pf": 1.09,
+      "net": 960,
+      "maxdd": -1765,
+      "is": {
+       "trades": 243,
+       "pf": 1.09,
+       "net": 571,
+       "maxdd": -1669
+      },
+      "oos": {
+       "trades": 119,
+       "pf": 1.1,
+       "net": 389,
+       "maxdd": -1455
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 92,
+      "pf": 1.49,
+      "net": 1101,
+      "maxdd": -549,
+      "is": {
+       "trades": 62,
+       "pf": 1.35,
+       "net": 584,
+       "maxdd": -508
+      },
+      "oos": {
+       "trades": 30,
+       "pf": 1.91,
+       "net": 517,
+       "maxdd": -224
+      }
+     },
+     "long": {
+      "trades": 362,
+      "pf": 1.16,
+      "net": 1530,
+      "maxdd": -1815,
+      "is": {
+       "trades": 249,
+       "pf": 1.04,
+       "net": 223,
+       "maxdd": -1815
+      },
+      "oos": {
+       "trades": 113,
+       "pf": 1.42,
+       "net": 1307,
+       "maxdd": -663
+      }
+     }
+    }
+   }
+  }
+ ]
+}

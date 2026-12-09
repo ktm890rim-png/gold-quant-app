@@ -3,8 +3,7 @@
  *
  * 提供三类能力，ChartView 只需 import 本文件即可接线：
  * 1. 主图叠加线：EMA / SMA / 布林带 / VWAP / 唐奇安通道（TradingView 风格配色）
- * 2. 买卖信号标记：买入青色上箭头（K线下方，文字如 'BUY 2650.5'），
- *    卖出红色下箭头（K线上方，文字如 'SELL 2650.5'）
+ * 2. 买卖信号标记：买入青色上箭头（K线下方），卖出红色下箭头（K线上方）
  * 3. 持仓价格线：开仓价（青）/ 止损 SL（红）/ 止盈 TP（科技绿）
  *
  * 所有句柄都可移除，切换指标/周期时先 remove 再重建，避免残留。
@@ -254,7 +253,7 @@ export function applyIndicatorOverlays(
 export interface TradeSignal {
   time: number | string;
   side: 'buy' | 'sell';
-  /** 成交/信号价格，用于标记文字，如 2650.5 -> 'BUY 2650.5' */
+  /** 成交/信号价格，用于标记文字。 */
   price: number;
   /** 自定义标记文字，优先级高于自动生成 */
   label?: string;
@@ -262,6 +261,28 @@ export interface TradeSignal {
 
 function formatPrice(price: number): string {
   return Number.isInteger(price) ? String(price) : price.toFixed(1);
+}
+
+/** Keep recent arrows, group same-candle fills, and space text independently
+ * above and below the chart. Candle indices avoid weekend-gap distortion. */
+export function declutterTradeSignals(signals: TradeSignal[], barTimes: number[], maxMarkers = 24, labelGapBars = 8): TradeSignal[] {
+  const indices = new Map(barTimes.map((time, index) => [time, index]));
+  const groups = new Map<string, { signal: TradeSignal; count: number }>();
+  for (const signal of signals) {
+    const time = chartTime(signal.time);
+    if (typeof time !== 'number' || !indices.has(time) || !Number.isFinite(signal.price) || signal.price <= 0) continue;
+    const key = `${time}:${signal.side}`;
+    const group = groups.get(key);
+    groups.set(key, { signal: { ...signal, time }, count: (group?.count ?? 0) + 1 });
+  }
+  const recent = [...groups.values()].sort((a, b) => Number(a.signal.time) - Number(b.signal.time)).slice(-Math.max(0, maxMarkers));
+  const lastLabel = { buy: Infinity, sell: Infinity };
+  return recent.reverse().map(({ signal, count }) => {
+    const index = indices.get(Number(signal.time))!;
+    const show = lastLabel[signal.side] - index >= labelGapBars;
+    if (show) lastLabel[signal.side] = index;
+    return { ...signal, label: show ? `${signal.side.toUpperCase()}${count > 1 ? ` ×${count}` : ''}` : '' };
+  }).reverse();
 }
 
 /** 把交易信号转成 lightweight-charts 标记（已按时间升序排列） */

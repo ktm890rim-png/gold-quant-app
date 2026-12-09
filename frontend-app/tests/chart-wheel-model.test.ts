@@ -12,7 +12,7 @@ test('desk observes real fills and nested risk vetoes without executing or reche
   const engine = new WorkEngine(bus, risk, trader);
   const desk = new WheelDeskObserver(engine, bus, trader, risk);
   const entry = { type: 'SIGNAL_LONG' as const, ts: Date.now(), price: 2600, strategyKey: 'entry',
-    suggestedSize: .01, stopLoss: 2590, confidence: .8, reason: 'observed signal' };
+    suggestedSize: .01, stopLoss: 2590, takeProfit: 2620, confidence: .8, reason: 'observed signal' };
   try {
     expect(desk.getSnapshot().verdict).toBe('FLAT');
     expect(desk.getSnapshot().counters.signals).toBe(0);
@@ -62,7 +62,7 @@ test('emergency resume waits for fresh directional evidence instead of reviving 
   try {
     trader.markToMarket(2600, 40);
     bus.emit({ type: 'SIGNAL_SHORT', ts: Date.now(), price: 2600, strategyKey: 'short', suggestedSize: .01,
-      stopLoss: 2610, confidence: .8, reason: 'sell observation' }); bus.flush();
+      stopLoss: 2610, takeProfit: 2580, confidence: .8, reason: 'sell observation' }); bus.flush();
     expect(desk.getSnapshot().verdict).toBe('SELL');
     bus.emit({ type: 'EMERGENCY_STOP', ts: Date.now() });
     bus.emit({ type: 'EMERGENCY_RESUME', ts: Date.now() });

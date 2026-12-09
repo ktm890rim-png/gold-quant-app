@@ -10,6 +10,7 @@ export interface TerminalPosition {
   label?: string;
   pending?: boolean;
   floatingPnl?: number;
+  breakeven?: boolean;
   /** Broker-provided contract size; XAUUSD standard lot fallback is 100 oz. */
   contractSize?: number;
 }
@@ -30,6 +31,7 @@ export function positionLineSpecs(pos: TerminalPosition, mark?: number): (Create
     out.push(line(stopLoss, `${pos.label ?? ''} ${protectedStop ? '保本线' : '止损线'} ${stopLoss.toFixed(2)} ${protectedStop ? '锁盈' : '风险'}≈${Math.abs(money(stopLoss)).toFixed(2)} USD`, protectedStop ? '#a06bff' : '#ff5e7a', protectedStop ? LineStyle.Dotted : LineStyle.Dashed));
   }
   if (takeProfit && Number.isFinite(takeProfit)) out.push(line(takeProfit, `${pos.label ?? ''} 止盈线 ${takeProfit.toFixed(2)} 潜在≈${signed(money(takeProfit))} USD`, '#2ee6a8', LineStyle.Dashed));
+  if (pos.breakeven) out.push(line(entry, `${pos.label ?? ''} 保本线 ${entry.toFixed(2)} · SIM 零额外费用`, '#a06bff', LineStyle.Dotted));
   return out;
 }
 

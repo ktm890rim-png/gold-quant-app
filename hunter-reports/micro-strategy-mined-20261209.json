@@ -1,0 +1,4982 @@
+{
+ "note": "全网挖掘第一批 2026-12-09: TV公开指标思想+网络经典方法, 思路级独立重写; 证据门=长数据IS PF>=1.0且全样本PF>=1.1且长笔数>=30; 口径 H1/硬止损2ATR/0.02手$2每点/成本0.96U每笔",
+ "total": 25,
+ "passed": 24,
+ "strategies": [
+  {
+   "id": "mined-supertrend",
+   "family": "trend",
+   "rule": "Supertrend(10,3) ATR通道翻转",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 98,
+      "pf": 1.28,
+      "net": 1165,
+      "maxdd": -1444,
+      "is": {
+       "trades": 69,
+       "pf": 1.24,
+       "net": 694,
+       "maxdd": -1003
+      },
+      "oos": {
+       "trades": 29,
+       "pf": 1.4,
+       "net": 471,
+       "maxdd": -605
+      }
+     },
+     "long": {
+      "trades": 381,
+      "pf": 1.06,
+      "net": 914,
+      "maxdd": -1549,
+      "is": {
+       "trades": 263,
+       "pf": 1.22,
+       "net": 2089,
+       "maxdd": -927
+      },
+      "oos": {
+       "trades": 118,
+       "pf": 0.82,
+       "net": -1175,
+       "maxdd": -1549
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 115,
+      "pf": 1.54,
+      "net": 1689,
+      "maxdd": -690,
+      "is": {
+       "trades": 84,
+       "pf": 1.22,
+       "net": 574,
+       "maxdd": -640
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 2.97,
+       "net": 1115,
+       "maxdd": -220
+      }
+     },
+     "long": {
+      "trades": 497,
+      "pf": 1.12,
+      "net": 1559,
+      "maxdd": -1797,
+      "is": {
+       "trades": 331,
+       "pf": 1.26,
+       "net": 1874,
+       "maxdd": -668
+      },
+      "oos": {
+       "trades": 166,
+       "pf": 0.95,
+       "net": -315,
+       "maxdd": -1797
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 195,
+      "pf": 1.38,
+      "net": 1509,
+      "maxdd": -769,
+      "is": {
+       "trades": 138,
+       "pf": 1.27,
+       "net": 779,
+       "maxdd": -669
+      },
+      "oos": {
+       "trades": 57,
+       "pf": 1.69,
+       "net": 730,
+       "maxdd": -379
+      }
+     },
+     "long": {
+      "trades": 770,
+      "pf": 1.14,
+      "net": 2094,
+      "maxdd": -1084,
+      "is": {
+       "trades": 516,
+       "pf": 1.2,
+       "net": 1746,
+       "maxdd": -821
+      },
+      "oos": {
+       "trades": 254,
+       "pf": 1.05,
+       "net": 347,
+       "maxdd": -1084
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 125,
+      "pf": 1.4,
+      "net": 1288,
+      "maxdd": -609,
+      "is": {
+       "trades": 90,
+       "pf": 1.18,
+       "net": 461,
+       "maxdd": -609
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 2.16,
+       "net": 827,
+       "maxdd": -204
+      }
+     },
+     "long": {
+      "trades": 499,
+      "pf": 1.18,
+      "net": 2116,
+      "maxdd": -955,
+      "is": {
+       "trades": 345,
+       "pf": 1.18,
+       "net": 1346,
+       "maxdd": -873
+      },
+      "oos": {
+       "trades": 154,
+       "pf": 1.16,
+       "net": 770,
+       "maxdd": -955
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 138,
+      "pf": 1.57,
+      "net": 1748,
+      "maxdd": -651,
+      "is": {
+       "trades": 100,
+       "pf": 1.25,
+       "net": 629,
+       "maxdd": -620
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 3.05,
+       "net": 1119,
+       "maxdd": -201
+      }
+     },
+     "long": {
+      "trades": 613,
+      "pf": 1.14,
+      "net": 1763,
+      "maxdd": -1646,
+      "is": {
+       "trades": 406,
+       "pf": 1.27,
+       "net": 1908,
+       "maxdd": -609
+      },
+      "oos": {
+       "trades": 207,
+       "pf": 0.97,
+       "net": -144,
+       "maxdd": -1646
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-halftrend",
+   "family": "trend",
+   "rule": "HalfTrend式 ATR14x2 通道",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 145,
+      "pf": 1.4,
+      "net": 1901,
+      "maxdd": -1193,
+      "is": {
+       "trades": 102,
+       "pf": 1.28,
+       "net": 1012,
+       "maxdd": -1193
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.78,
+       "net": 889,
+       "maxdd": -262
+      }
+     },
+     "long": {
+      "trades": 559,
+      "pf": 1.04,
+      "net": 790,
+      "maxdd": -1745,
+      "is": {
+       "trades": 376,
+       "pf": 1.07,
+       "net": 820,
+       "maxdd": -1342
+      },
+      "oos": {
+       "trades": 183,
+       "pf": 1.0,
+       "net": -30,
+       "maxdd": -1612
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 127,
+      "pf": 1.72,
+      "net": 1981,
+      "maxdd": -504,
+      "is": {
+       "trades": 92,
+       "pf": 1.44,
+       "net": 948,
+       "maxdd": -504
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 2.72,
+       "net": 1033,
+       "maxdd": -191
+      }
+     },
+     "long": {
+      "trades": 538,
+      "pf": 1.18,
+      "net": 2398,
+      "maxdd": -1215,
+      "is": {
+       "trades": 362,
+       "pf": 1.24,
+       "net": 1901,
+       "maxdd": -731
+      },
+      "oos": {
+       "trades": 176,
+       "pf": 1.09,
+       "net": 497,
+       "maxdd": -1215
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 165,
+      "pf": 1.61,
+      "net": 1994,
+      "maxdd": -492,
+      "is": {
+       "trades": 117,
+       "pf": 1.51,
+       "net": 1212,
+       "maxdd": -492
+      },
+      "oos": {
+       "trades": 48,
+       "pf": 1.86,
+       "net": 782,
+       "maxdd": -246
+      }
+     },
+     "long": {
+      "trades": 700,
+      "pf": 1.16,
+      "net": 2427,
+      "maxdd": -970,
+      "is": {
+       "trades": 483,
+       "pf": 1.16,
+       "net": 1521,
+       "maxdd": -932
+      },
+      "oos": {
+       "trades": 217,
+       "pf": 1.17,
+       "net": 907,
+       "maxdd": -970
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 124,
+      "pf": 1.55,
+      "net": 1558,
+      "maxdd": -601,
+      "is": {
+       "trades": 89,
+       "pf": 1.31,
+       "net": 685,
+       "maxdd": -601
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 2.38,
+       "net": 874,
+       "maxdd": -171
+      }
+     },
+     "long": {
+      "trades": 516,
+      "pf": 1.24,
+      "net": 2866,
+      "maxdd": -716,
+      "is": {
+       "trades": 361,
+       "pf": 1.23,
+       "net": 1745,
+       "maxdd": -716
+      },
+      "oos": {
+       "trades": 155,
+       "pf": 1.27,
+       "net": 1121,
+       "maxdd": -629
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 151,
+      "pf": 1.77,
+      "net": 2031,
+      "maxdd": -472,
+      "is": {
+       "trades": 110,
+       "pf": 1.52,
+       "net": 1058,
+       "maxdd": -472
+      },
+      "oos": {
+       "trades": 41,
+       "pf": 2.61,
+       "net": 973,
+       "maxdd": -191
+      }
+     },
+     "long": {
+      "trades": 668,
+      "pf": 1.19,
+      "net": 2436,
+      "maxdd": -1228,
+      "is": {
+       "trades": 447,
+       "pf": 1.23,
+       "net": 1777,
+       "maxdd": -679
+      },
+      "oos": {
+       "trades": 221,
+       "pf": 1.13,
+       "net": 659,
+       "maxdd": -1228
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-utbot",
+   "family": "trend",
+   "rule": "UT Bot ATR跟踪线翻转",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 196,
+      "pf": 0.83,
+      "net": -1309,
+      "maxdd": -2076,
+      "is": {
+       "trades": 123,
+       "pf": 0.97,
+       "net": -158,
+       "maxdd": -1204
+      },
+      "oos": {
+       "trades": 73,
+       "pf": 0.58,
+       "net": -1150,
+       "maxdd": -1454
+      }
+     },
+     "long": {
+      "trades": 642,
+      "pf": 1.02,
+      "net": 549,
+      "maxdd": -1984,
+      "is": {
+       "trades": 446,
+       "pf": 1.08,
+       "net": 1022,
+       "maxdd": -1863
+      },
+      "oos": {
+       "trades": 196,
+       "pf": 0.94,
+       "net": -474,
+       "maxdd": -1892
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 148,
+      "pf": 1.06,
+      "net": 241,
+      "maxdd": -775,
+      "is": {
+       "trades": 106,
+       "pf": 1.02,
+       "net": 56,
+       "maxdd": -647
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 1.19,
+       "net": 185,
+       "maxdd": -438
+      }
+     },
+     "long": {
+      "trades": 561,
+      "pf": 1.04,
+      "net": 611,
+      "maxdd": -1718,
+      "is": {
+       "trades": 384,
+       "pf": 1.08,
+       "net": 676,
+       "maxdd": -901
+      },
+      "oos": {
+       "trades": 177,
+       "pf": 0.99,
+       "net": -65,
+       "maxdd": -1718
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 185,
+      "pf": 1.06,
+      "net": 251,
+      "maxdd": -816,
+      "is": {
+       "trades": 134,
+       "pf": 1.03,
+       "net": 87,
+       "maxdd": -660
+      },
+      "oos": {
+       "trades": 51,
+       "pf": 1.16,
+       "net": 163,
+       "maxdd": -482
+      }
+     },
+     "long": {
+      "trades": 697,
+      "pf": 1.0,
+      "net": 66,
+      "maxdd": -1337,
+      "is": {
+       "trades": 472,
+       "pf": 1.01,
+       "net": 128,
+       "maxdd": -1241
+      },
+      "oos": {
+       "trades": 225,
+       "pf": 0.99,
+       "net": -62,
+       "maxdd": -1283
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 132,
+      "pf": 1.07,
+      "net": 250,
+      "maxdd": -732,
+      "is": {
+       "trades": 92,
+       "pf": 1.1,
+       "net": 265,
+       "maxdd": -629
+      },
+      "oos": {
+       "trades": 40,
+       "pf": 0.99,
+       "net": -14,
+       "maxdd": -495
+      }
+     },
+     "long": {
+      "trades": 516,
+      "pf": 1.12,
+      "net": 1501,
+      "maxdd": -1170,
+      "is": {
+       "trades": 355,
+       "pf": 1.11,
+       "net": 848,
+       "maxdd": -1170
+      },
+      "oos": {
+       "trades": 161,
+       "pf": 1.14,
+       "net": 654,
+       "maxdd": -1119
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 184,
+      "pf": 1.05,
+      "net": 203,
+      "maxdd": -721,
+      "is": {
+       "trades": 131,
+       "pf": 1.05,
+       "net": 132,
+       "maxdd": -629
+      },
+      "oos": {
+       "trades": 53,
+       "pf": 1.07,
+       "net": 71,
+       "maxdd": -423
+      }
+     },
+     "long": {
+      "trades": 706,
+      "pf": 1.06,
+      "net": 798,
+      "maxdd": -1734,
+      "is": {
+       "trades": 477,
+       "pf": 1.1,
+       "net": 791,
+       "maxdd": -858
+      },
+      "oos": {
+       "trades": 229,
+       "pf": 1.0,
+       "net": 7,
+       "maxdd": -1734
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-chandelier",
+   "family": "trend",
+   "rule": "Chandelier Exit 22根3ATR突破",
+   "best_variant": "base",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 83,
+      "pf": 1.42,
+      "net": 1654,
+      "maxdd": -1812,
+      "is": {
+       "trades": 59,
+       "pf": 1.42,
+       "net": 1150,
+       "maxdd": -1030
+      },
+      "oos": {
+       "trades": 24,
+       "pf": 1.43,
+       "net": 504,
+       "maxdd": -901
+      }
+     },
+     "long": {
+      "trades": 318,
+      "pf": 1.28,
+      "net": 3558,
+      "maxdd": -1487,
+      "is": {
+       "trades": 222,
+       "pf": 1.46,
+       "net": 3548,
+       "maxdd": -966
+      },
+      "oos": {
+       "trades": 96,
+       "pf": 1.0,
+       "net": 10,
+       "maxdd": -1487
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 113,
+      "pf": 1.5,
+      "net": 1604,
+      "maxdd": -1042,
+      "is": {
+       "trades": 82,
+       "pf": 1.26,
+       "net": 679,
+       "maxdd": -769
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 2.42,
+       "net": 926,
+       "maxdd": -452
+      }
+     },
+     "long": {
+      "trades": 477,
+      "pf": 1.24,
+      "net": 2991,
+      "maxdd": -1466,
+      "is": {
+       "trades": 322,
+       "pf": 1.41,
+       "net": 2686,
+       "maxdd": -607
+      },
+      "oos": {
+       "trades": 155,
+       "pf": 1.05,
+       "net": 304,
+       "maxdd": -1466
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 190,
+      "pf": 1.4,
+      "net": 1567,
+      "maxdd": -1073,
+      "is": {
+       "trades": 131,
+       "pf": 1.37,
+       "net": 1028,
+       "maxdd": -745
+      },
+      "oos": {
+       "trades": 59,
+       "pf": 1.47,
+       "net": 539,
+       "maxdd": -603
+      }
+     },
+     "long": {
+      "trades": 777,
+      "pf": 1.18,
+      "net": 2673,
+      "maxdd": -941,
+      "is": {
+       "trades": 527,
+       "pf": 1.23,
+       "net": 2085,
+       "maxdd": -684
+      },
+      "oos": {
+       "trades": 250,
+       "pf": 1.09,
+       "net": 589,
+       "maxdd": -941
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 121,
+      "pf": 1.34,
+      "net": 1152,
+      "maxdd": -1088,
+      "is": {
+       "trades": 84,
+       "pf": 1.22,
+       "net": 555,
+       "maxdd": -783
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.73,
+       "net": 597,
+       "maxdd": -519
+      }
+     },
+     "long": {
+      "trades": 495,
+      "pf": 1.25,
+      "net": 2867,
+      "maxdd": -957,
+      "is": {
+       "trades": 344,
+       "pf": 1.26,
+       "net": 1805,
+       "maxdd": -957
+      },
+      "oos": {
+       "trades": 151,
+       "pf": 1.23,
+       "net": 1063,
+       "maxdd": -862
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 142,
+      "pf": 1.54,
+      "net": 1694,
+      "maxdd": -1029,
+      "is": {
+       "trades": 103,
+       "pf": 1.31,
+       "net": 774,
+       "maxdd": -752
+      },
+      "oos": {
+       "trades": 39,
+       "pf": 2.41,
+       "net": 920,
+       "maxdd": -457
+      }
+     },
+     "long": {
+      "trades": 593,
+      "pf": 1.26,
+      "net": 3049,
+      "maxdd": -1461,
+      "is": {
+       "trades": 394,
+       "pf": 1.41,
+       "net": 2624,
+       "maxdd": -552
+      },
+      "oos": {
+       "trades": 199,
+       "pf": 1.08,
+       "net": 424,
+       "maxdd": -1461
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-psar",
+   "family": "trend",
+   "rule": "Parabolic SAR",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 275,
+      "pf": 1.17,
+      "net": 1390,
+      "maxdd": -1129,
+      "is": {
+       "trades": 186,
+       "pf": 1.23,
+       "net": 1268,
+       "maxdd": -746
+      },
+      "oos": {
+       "trades": 89,
+       "pf": 1.05,
+       "net": 122,
+       "maxdd": -720
+      }
+     },
+     "long": {
+      "trades": 1033,
+      "pf": 1.21,
+      "net": 5314,
+      "maxdd": -1585,
+      "is": {
+       "trades": 725,
+       "pf": 1.22,
+       "net": 3550,
+       "maxdd": -1585
+      },
+      "oos": {
+       "trades": 308,
+       "pf": 1.18,
+       "net": 1765,
+       "maxdd": -1123
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 181,
+      "pf": 1.46,
+      "net": 1921,
+      "maxdd": -514,
+      "is": {
+       "trades": 128,
+       "pf": 1.35,
+       "net": 1129,
+       "maxdd": -514
+      },
+      "oos": {
+       "trades": 53,
+       "pf": 1.8,
+       "net": 792,
+       "maxdd": -239
+      }
+     },
+     "long": {
+      "trades": 740,
+      "pf": 1.25,
+      "net": 4126,
+      "maxdd": -1226,
+      "is": {
+       "trades": 516,
+       "pf": 1.26,
+       "net": 2616,
+       "maxdd": -1143
+      },
+      "oos": {
+       "trades": 224,
+       "pf": 1.24,
+       "net": 1510,
+       "maxdd": -1226
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 184,
+      "pf": 1.56,
+      "net": 2168,
+      "maxdd": -393,
+      "is": {
+       "trades": 126,
+       "pf": 1.51,
+       "net": 1439,
+       "maxdd": -393
+      },
+      "oos": {
+       "trades": 58,
+       "pf": 1.69,
+       "net": 728,
+       "maxdd": -317
+      }
+     },
+     "long": {
+      "trades": 778,
+      "pf": 1.27,
+      "net": 4318,
+      "maxdd": -1093,
+      "is": {
+       "trades": 547,
+       "pf": 1.27,
+       "net": 2665,
+       "maxdd": -1093
+      },
+      "oos": {
+       "trades": 231,
+       "pf": 1.27,
+       "net": 1653,
+       "maxdd": -1076
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 166,
+      "pf": 1.49,
+      "net": 1867,
+      "maxdd": -549,
+      "is": {
+       "trades": 117,
+       "pf": 1.41,
+       "net": 1161,
+       "maxdd": -549
+      },
+      "oos": {
+       "trades": 49,
+       "pf": 1.71,
+       "net": 706,
+       "maxdd": -240
+      }
+     },
+     "long": {
+      "trades": 675,
+      "pf": 1.31,
+      "net": 4383,
+      "maxdd": -1028,
+      "is": {
+       "trades": 471,
+       "pf": 1.28,
+       "net": 2482,
+       "maxdd": -853
+      },
+      "oos": {
+       "trades": 204,
+       "pf": 1.36,
+       "net": 1901,
+       "maxdd": -987
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 218,
+      "pf": 1.5,
+      "net": 2003,
+      "maxdd": -474,
+      "is": {
+       "trades": 153,
+       "pf": 1.39,
+       "net": 1178,
+       "maxdd": -474
+      },
+      "oos": {
+       "trades": 65,
+       "pf": 1.87,
+       "net": 826,
+       "maxdd": -239
+      }
+     },
+     "long": {
+      "trades": 894,
+      "pf": 1.26,
+      "net": 4178,
+      "maxdd": -1308,
+      "is": {
+       "trades": 616,
+       "pf": 1.28,
+       "net": 2701,
+       "maxdd": -1180
+      },
+      "oos": {
+       "trades": 278,
+       "pf": 1.24,
+       "net": 1478,
+       "maxdd": -1308
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-hull",
+   "family": "trend",
+   "rule": "Hull MA20 价格在其上做多",
+   "best_variant": null,
+   "tier": "C",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 651,
+      "pf": 0.83,
+      "net": -2276,
+      "maxdd": -2989,
+      "is": {
+       "trades": 468,
+       "pf": 0.83,
+       "net": -1597,
+       "maxdd": -1979
+      },
+      "oos": {
+       "trades": 183,
+       "pf": 0.83,
+       "net": -678,
+       "maxdd": -1203
+      }
+     },
+     "long": {
+      "trades": 2512,
+      "pf": 0.89,
+      "net": -4921,
+      "maxdd": -5165,
+      "is": {
+       "trades": 1757,
+       "pf": 0.9,
+       "net": -2842,
+       "maxdd": -3476
+      },
+      "oos": {
+       "trades": 755,
+       "pf": 0.88,
+       "net": -2079,
+       "maxdd": -3379
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 337,
+      "pf": 1.0,
+      "net": 20,
+      "maxdd": -1007,
+      "is": {
+       "trades": 242,
+       "pf": 0.94,
+       "net": -270,
+       "maxdd": -649
+      },
+      "oos": {
+       "trades": 95,
+       "pf": 1.18,
+       "net": 290,
+       "maxdd": -536
+      }
+     },
+     "long": {
+      "trades": 1365,
+      "pf": 0.95,
+      "net": -1105,
+      "maxdd": -1688,
+      "is": {
+       "trades": 960,
+       "pf": 0.94,
+       "net": -801,
+       "maxdd": -1374
+      },
+      "oos": {
+       "trades": 405,
+       "pf": 0.96,
+       "net": -304,
+       "maxdd": -1688
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 314,
+      "pf": 1.09,
+      "net": 476,
+      "maxdd": -872,
+      "is": {
+       "trades": 225,
+       "pf": 1.05,
+       "net": 204,
+       "maxdd": -506
+      },
+      "oos": {
+       "trades": 89,
+       "pf": 1.17,
+       "net": 271,
+       "maxdd": -586
+      }
+     },
+     "long": {
+      "trades": 1311,
+      "pf": 0.97,
+      "net": -674,
+      "maxdd": -1525,
+      "is": {
+       "trades": 919,
+       "pf": 0.96,
+       "net": -489,
+       "maxdd": -1196
+      },
+      "oos": {
+       "trades": 392,
+       "pf": 0.98,
+       "net": -185,
+       "maxdd": -1525
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 297,
+      "pf": 1.02,
+      "net": 93,
+      "maxdd": -876,
+      "is": {
+       "trades": 216,
+       "pf": 0.94,
+       "net": -230,
+       "maxdd": -724
+      },
+      "oos": {
+       "trades": 81,
+       "pf": 1.23,
+       "net": 323,
+       "maxdd": -432
+      }
+     },
+     "long": {
+      "trades": 1204,
+      "pf": 0.98,
+      "net": -285,
+      "maxdd": -1434,
+      "is": {
+       "trades": 844,
+       "pf": 0.95,
+       "net": -553,
+       "maxdd": -1434
+      },
+      "oos": {
+       "trades": 360,
+       "pf": 1.04,
+       "net": 268,
+       "maxdd": -1231
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 369,
+      "pf": 1.01,
+      "net": 31,
+      "maxdd": -1006,
+      "is": {
+       "trades": 263,
+       "pf": 0.94,
+       "net": -259,
+       "maxdd": -649
+      },
+      "oos": {
+       "trades": 106,
+       "pf": 1.18,
+       "net": 290,
+       "maxdd": -535
+      }
+     },
+     "long": {
+      "trades": 1489,
+      "pf": 0.95,
+      "net": -966,
+      "maxdd": -1636,
+      "is": {
+       "trades": 1040,
+       "pf": 0.95,
+       "net": -715,
+       "maxdd": -1334
+      },
+      "oos": {
+       "trades": 449,
+       "pf": 0.97,
+       "net": -251,
+       "maxdd": -1636
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-keltner",
+   "family": "breakout",
+   "rule": "Keltner通道1.5ATR突破",
+   "best_variant": "cloud+staged",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 81,
+      "pf": 1.37,
+      "net": 1343,
+      "maxdd": -1054,
+      "is": {
+       "trades": 60,
+       "pf": 1.3,
+       "net": 812,
+       "maxdd": -754
+      },
+      "oos": {
+       "trades": 21,
+       "pf": 1.58,
+       "net": 531,
+       "maxdd": -546
+      }
+     },
+     "long": {
+      "trades": 299,
+      "pf": 1.21,
+      "net": 2691,
+      "maxdd": -2350,
+      "is": {
+       "trades": 200,
+       "pf": 1.6,
+       "net": 4025,
+       "maxdd": -641
+      },
+      "oos": {
+       "trades": 99,
+       "pf": 0.77,
+       "net": -1334,
+       "maxdd": -2350
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 118,
+      "pf": 1.48,
+      "net": 1540,
+      "maxdd": -701,
+      "is": {
+       "trades": 89,
+       "pf": 1.2,
+       "net": 542,
+       "maxdd": -622
+      },
+      "oos": {
+       "trades": 29,
+       "pf": 3.05,
+       "net": 998,
+       "maxdd": -246
+      }
+     },
+     "long": {
+      "trades": 478,
+      "pf": 1.27,
+      "net": 3297,
+      "maxdd": -2038,
+      "is": {
+       "trades": 319,
+       "pf": 1.53,
+       "net": 3314,
+       "maxdd": -463
+      },
+      "oos": {
+       "trades": 159,
+       "pf": 1.0,
+       "net": -17,
+       "maxdd": -2038
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 202,
+      "pf": 1.36,
+      "net": 1455,
+      "maxdd": -749,
+      "is": {
+       "trades": 145,
+       "pf": 1.27,
+       "net": 818,
+       "maxdd": -608
+      },
+      "oos": {
+       "trades": 57,
+       "pf": 1.62,
+       "net": 637,
+       "maxdd": -415
+      }
+     },
+     "long": {
+      "trades": 790,
+      "pf": 1.19,
+      "net": 2890,
+      "maxdd": -1314,
+      "is": {
+       "trades": 534,
+       "pf": 1.29,
+       "net": 2578,
+       "maxdd": -688
+      },
+      "oos": {
+       "trades": 256,
+       "pf": 1.05,
+       "net": 312,
+       "maxdd": -1314
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 127,
+      "pf": 1.31,
+      "net": 1055,
+      "maxdd": -706,
+      "is": {
+       "trades": 96,
+       "pf": 1.12,
+       "net": 336,
+       "maxdd": -706
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 2.17,
+       "net": 718,
+       "maxdd": -251
+      }
+     },
+     "long": {
+      "trades": 499,
+      "pf": 1.26,
+      "net": 3016,
+      "maxdd": -1176,
+      "is": {
+       "trades": 344,
+       "pf": 1.33,
+       "net": 2243,
+       "maxdd": -761
+      },
+      "oos": {
+       "trades": 155,
+       "pf": 1.16,
+       "net": 773,
+       "maxdd": -1176
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 141,
+      "pf": 1.42,
+      "net": 1300,
+      "maxdd": -684,
+      "is": {
+       "trades": 106,
+       "pf": 1.11,
+       "net": 293,
+       "maxdd": -616
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 3.11,
+       "net": 1007,
+       "maxdd": -234
+      }
+     },
+     "long": {
+      "trades": 587,
+      "pf": 1.28,
+      "net": 3248,
+      "maxdd": -1891,
+      "is": {
+       "trades": 386,
+       "pf": 1.55,
+       "net": 3299,
+       "maxdd": -442
+      },
+      "oos": {
+       "trades": 201,
+       "pf": 0.99,
+       "net": -51,
+       "maxdd": -1891
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-donchian20",
+   "family": "breakout",
+   "rule": "Donchian20/海龟突破",
+   "best_variant": "base",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 82,
+      "pf": 1.5,
+      "net": 1864,
+      "maxdd": -1665,
+      "is": {
+       "trades": 60,
+       "pf": 1.45,
+       "net": 1213,
+       "maxdd": -1030
+      },
+      "oos": {
+       "trades": 22,
+       "pf": 1.64,
+       "net": 651,
+       "maxdd": -754
+      }
+     },
+     "long": {
+      "trades": 331,
+      "pf": 1.26,
+      "net": 3365,
+      "maxdd": -1393,
+      "is": {
+       "trades": 235,
+       "pf": 1.38,
+       "net": 3163,
+       "maxdd": -1230
+      },
+      "oos": {
+       "trades": 96,
+       "pf": 1.04,
+       "net": 203,
+       "maxdd": -1393
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 115,
+      "pf": 1.49,
+      "net": 1589,
+      "maxdd": -1021,
+      "is": {
+       "trades": 83,
+       "pf": 1.25,
+       "net": 642,
+       "maxdd": -769
+      },
+      "oos": {
+       "trades": 32,
+       "pf": 2.5,
+       "net": 947,
+       "maxdd": -431
+      }
+     },
+     "long": {
+      "trades": 472,
+      "pf": 1.24,
+      "net": 2919,
+      "maxdd": -1493,
+      "is": {
+       "trades": 320,
+       "pf": 1.36,
+       "net": 2450,
+       "maxdd": -702
+      },
+      "oos": {
+       "trades": 152,
+       "pf": 1.09,
+       "net": 469,
+       "maxdd": -1493
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 193,
+      "pf": 1.39,
+      "net": 1533,
+      "maxdd": -1082,
+      "is": {
+       "trades": 133,
+       "pf": 1.36,
+       "net": 1003,
+       "maxdd": -745
+      },
+      "oos": {
+       "trades": 60,
+       "pf": 1.46,
+       "net": 530,
+       "maxdd": -612
+      }
+     },
+     "long": {
+      "trades": 769,
+      "pf": 1.17,
+      "net": 2588,
+      "maxdd": -941,
+      "is": {
+       "trades": 521,
+       "pf": 1.21,
+       "net": 1919,
+       "maxdd": -700
+      },
+      "oos": {
+       "trades": 248,
+       "pf": 1.11,
+       "net": 669,
+       "maxdd": -941
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 122,
+      "pf": 1.33,
+      "net": 1116,
+      "maxdd": -1088,
+      "is": {
+       "trades": 85,
+       "pf": 1.2,
+       "net": 519,
+       "maxdd": -783
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.73,
+       "net": 597,
+       "maxdd": -519
+      }
+     },
+     "long": {
+      "trades": 492,
+      "pf": 1.22,
+      "net": 2585,
+      "maxdd": -957,
+      "is": {
+       "trades": 342,
+       "pf": 1.21,
+       "net": 1515,
+       "maxdd": -957
+      },
+      "oos": {
+       "trades": 150,
+       "pf": 1.23,
+       "net": 1070,
+       "maxdd": -862
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 143,
+      "pf": 1.54,
+      "net": 1690,
+      "maxdd": -1008,
+      "is": {
+       "trades": 104,
+       "pf": 1.3,
+       "net": 749,
+       "maxdd": -752
+      },
+      "oos": {
+       "trades": 39,
+       "pf": 2.49,
+       "net": 941,
+       "maxdd": -436
+      }
+     },
+     "long": {
+      "trades": 586,
+      "pf": 1.25,
+      "net": 2985,
+      "maxdd": -1493,
+      "is": {
+       "trades": 391,
+       "pf": 1.36,
+       "net": 2401,
+       "maxdd": -639
+      },
+      "oos": {
+       "trades": 195,
+       "pf": 1.11,
+       "net": 584,
+       "maxdd": -1493
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-bollinger",
+   "family": "breakout",
+   "rule": "布林带2σ突破",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 102,
+      "pf": 1.02,
+      "net": 106,
+      "maxdd": -1993,
+      "is": {
+       "trades": 76,
+       "pf": 0.91,
+       "net": -322,
+       "maxdd": -1315
+      },
+      "oos": {
+       "trades": 26,
+       "pf": 1.38,
+       "net": 428,
+       "maxdd": -839
+      }
+     },
+     "long": {
+      "trades": 392,
+      "pf": 1.04,
+      "net": 606,
+      "maxdd": -2140,
+      "is": {
+       "trades": 289,
+       "pf": 1.06,
+       "net": 610,
+       "maxdd": -2140
+      },
+      "oos": {
+       "trades": 103,
+       "pf": 1.0,
+       "net": -4,
+       "maxdd": -1458
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 119,
+      "pf": 1.29,
+      "net": 1009,
+      "maxdd": -1124,
+      "is": {
+       "trades": 88,
+       "pf": 1.07,
+       "net": 196,
+       "maxdd": -924
+      },
+      "oos": {
+       "trades": 31,
+       "pf": 2.22,
+       "net": 813,
+       "maxdd": -448
+      }
+     },
+     "long": {
+      "trades": 489,
+      "pf": 1.12,
+      "net": 1557,
+      "maxdd": -1278,
+      "is": {
+       "trades": 337,
+       "pf": 1.15,
+       "net": 1145,
+       "maxdd": -965
+      },
+      "oos": {
+       "trades": 152,
+       "pf": 1.08,
+       "net": 411,
+       "maxdd": -1278
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 189,
+      "pf": 1.3,
+      "net": 1204,
+      "maxdd": -1087,
+      "is": {
+       "trades": 135,
+       "pf": 1.22,
+       "net": 653,
+       "maxdd": -836
+      },
+      "oos": {
+       "trades": 54,
+       "pf": 1.52,
+       "net": 551,
+       "maxdd": -525
+      }
+     },
+     "long": {
+      "trades": 758,
+      "pf": 1.11,
+      "net": 1726,
+      "maxdd": -967,
+      "is": {
+       "trades": 514,
+       "pf": 1.14,
+       "net": 1307,
+       "maxdd": -967
+      },
+      "oos": {
+       "trades": 244,
+       "pf": 1.07,
+       "net": 419,
+       "maxdd": -921
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 120,
+      "pf": 1.18,
+      "net": 636,
+      "maxdd": -1076,
+      "is": {
+       "trades": 87,
+       "pf": 1.02,
+       "net": 67,
+       "maxdd": -871
+      },
+      "oos": {
+       "trades": 33,
+       "pf": 1.73,
+       "net": 570,
+       "maxdd": -453
+      }
+     },
+     "long": {
+      "trades": 488,
+      "pf": 1.2,
+      "net": 2414,
+      "maxdd": -975,
+      "is": {
+       "trades": 344,
+       "pf": 1.14,
+       "net": 1031,
+       "maxdd": -975
+      },
+      "oos": {
+       "trades": 144,
+       "pf": 1.32,
+       "net": 1384,
+       "maxdd": -796
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 149,
+      "pf": 1.34,
+      "net": 1142,
+      "maxdd": -1088,
+      "is": {
+       "trades": 111,
+       "pf": 1.12,
+       "net": 327,
+       "maxdd": -892
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 2.23,
+       "net": 815,
+       "maxdd": -444
+      }
+     },
+     "long": {
+      "trades": 615,
+      "pf": 1.15,
+      "net": 1844,
+      "maxdd": -1267,
+      "is": {
+       "trades": 419,
+       "pf": 1.17,
+       "net": 1290,
+       "maxdd": -945
+      },
+      "oos": {
+       "trades": 196,
+       "pf": 1.11,
+       "net": 553,
+       "maxdd": -1267
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-squeeze",
+   "family": "volatility",
+   "rule": "Squeeze Momentum 挤压释放动量",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 384,
+      "pf": 1.02,
+      "net": 163,
+      "maxdd": -1404,
+      "is": {
+       "trades": 264,
+       "pf": 1.01,
+       "net": 54,
+       "maxdd": -914
+      },
+      "oos": {
+       "trades": 120,
+       "pf": 1.05,
+       "net": 109,
+       "maxdd": -789
+      }
+     },
+     "long": {
+      "trades": 1302,
+      "pf": 1.2,
+      "net": 4440,
+      "maxdd": -1054,
+      "is": {
+       "trades": 887,
+       "pf": 1.28,
+       "net": 3592,
+       "maxdd": -922
+      },
+      "oos": {
+       "trades": 415,
+       "pf": 1.09,
+       "net": 848,
+       "maxdd": -1054
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 225,
+      "pf": 1.31,
+      "net": 1316,
+      "maxdd": -601,
+      "is": {
+       "trades": 159,
+       "pf": 1.19,
+       "net": 623,
+       "maxdd": -452
+      },
+      "oos": {
+       "trades": 66,
+       "pf": 1.68,
+       "net": 693,
+       "maxdd": -398
+      }
+     },
+     "long": {
+      "trades": 803,
+      "pf": 1.23,
+      "net": 3359,
+      "maxdd": -903,
+      "is": {
+       "trades": 542,
+       "pf": 1.27,
+       "net": 2351,
+       "maxdd": -903
+      },
+      "oos": {
+       "trades": 261,
+       "pf": 1.17,
+       "net": 1007,
+       "maxdd": -706
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 221,
+      "pf": 1.28,
+      "net": 1207,
+      "maxdd": -734,
+      "is": {
+       "trades": 156,
+       "pf": 1.18,
+       "net": 572,
+       "maxdd": -563
+      },
+      "oos": {
+       "trades": 65,
+       "pf": 1.59,
+       "net": 635,
+       "maxdd": -419
+      }
+     },
+     "long": {
+      "trades": 781,
+      "pf": 1.23,
+      "net": 3291,
+      "maxdd": -874,
+      "is": {
+       "trades": 526,
+       "pf": 1.3,
+       "net": 2505,
+       "maxdd": -874
+      },
+      "oos": {
+       "trades": 255,
+       "pf": 1.14,
+       "net": 786,
+       "maxdd": -692
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 209,
+      "pf": 1.22,
+      "net": 913,
+      "maxdd": -754,
+      "is": {
+       "trades": 148,
+       "pf": 1.12,
+       "net": 379,
+       "maxdd": -646
+      },
+      "oos": {
+       "trades": 61,
+       "pf": 1.5,
+       "net": 535,
+       "maxdd": -357
+      }
+     },
+     "long": {
+      "trades": 734,
+      "pf": 1.24,
+      "net": 3191,
+      "maxdd": -1076,
+      "is": {
+       "trades": 500,
+       "pf": 1.24,
+       "net": 1943,
+       "maxdd": -1076
+      },
+      "oos": {
+       "trades": 234,
+       "pf": 1.24,
+       "net": 1247,
+       "maxdd": -538
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 256,
+      "pf": 1.31,
+      "net": 1339,
+      "maxdd": -589,
+      "is": {
+       "trades": 182,
+       "pf": 1.19,
+       "net": 617,
+       "maxdd": -452
+      },
+      "oos": {
+       "trades": 74,
+       "pf": 1.73,
+       "net": 722,
+       "maxdd": -386
+      }
+     },
+     "long": {
+      "trades": 934,
+      "pf": 1.23,
+      "net": 3272,
+      "maxdd": -796,
+      "is": {
+       "trades": 626,
+       "pf": 1.28,
+       "net": 2408,
+       "maxdd": -783
+      },
+      "oos": {
+       "trades": 308,
+       "pf": 1.15,
+       "net": 863,
+       "maxdd": -796
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-vwap",
+   "family": "session",
+   "rule": "日内VWAP上下方向",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 548,
+      "pf": 0.94,
+      "net": -643,
+      "maxdd": -1866,
+      "is": {
+       "trades": 380,
+       "pf": 1.01,
+       "net": 49,
+       "maxdd": -936
+      },
+      "oos": {
+       "trades": 168,
+       "pf": 0.79,
+       "net": -692,
+       "maxdd": -1160
+      }
+     },
+     "long": {
+      "trades": 2151,
+      "pf": 1.11,
+      "net": 3771,
+      "maxdd": -1632,
+      "is": {
+       "trades": 1512,
+       "pf": 1.13,
+       "net": 2807,
+       "maxdd": -1632
+      },
+      "oos": {
+       "trades": 639,
+       "pf": 1.08,
+       "net": 964,
+       "maxdd": -1481
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 293,
+      "pf": 1.17,
+      "net": 939,
+      "maxdd": -809,
+      "is": {
+       "trades": 202,
+       "pf": 1.21,
+       "net": 822,
+       "maxdd": -669
+      },
+      "oos": {
+       "trades": 91,
+       "pf": 1.07,
+       "net": 117,
+       "maxdd": -689
+      }
+     },
+     "long": {
+      "trades": 1203,
+      "pf": 1.16,
+      "net": 3084,
+      "maxdd": -1177,
+      "is": {
+       "trades": 843,
+       "pf": 1.18,
+       "net": 2244,
+       "maxdd": -1138
+      },
+      "oos": {
+       "trades": 360,
+       "pf": 1.11,
+       "net": 839,
+       "maxdd": -1177
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 290,
+      "pf": 1.22,
+      "net": 1144,
+      "maxdd": -782,
+      "is": {
+       "trades": 201,
+       "pf": 1.25,
+       "net": 936,
+       "maxdd": -645
+      },
+      "oos": {
+       "trades": 89,
+       "pf": 1.13,
+       "net": 207,
+       "maxdd": -697
+      }
+     },
+     "long": {
+      "trades": 1188,
+      "pf": 1.16,
+      "net": 3065,
+      "maxdd": -1185,
+      "is": {
+       "trades": 826,
+       "pf": 1.19,
+       "net": 2300,
+       "maxdd": -1087
+      },
+      "oos": {
+       "trades": 362,
+       "pf": 1.1,
+       "net": 766,
+       "maxdd": -1185
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 262,
+      "pf": 1.2,
+      "net": 987,
+      "maxdd": -782,
+      "is": {
+       "trades": 181,
+       "pf": 1.26,
+       "net": 882,
+       "maxdd": -559
+      },
+      "oos": {
+       "trades": 81,
+       "pf": 1.07,
+       "net": 105,
+       "maxdd": -632
+      }
+     },
+     "long": {
+      "trades": 1061,
+      "pf": 1.24,
+      "net": 4056,
+      "maxdd": -1255,
+      "is": {
+       "trades": 743,
+       "pf": 1.23,
+       "net": 2532,
+       "maxdd": -1192
+      },
+      "oos": {
+       "trades": 318,
+       "pf": 1.24,
+       "net": 1524,
+       "maxdd": -692
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 327,
+      "pf": 1.18,
+      "net": 970,
+      "maxdd": -801,
+      "is": {
+       "trades": 225,
+       "pf": 1.22,
+       "net": 846,
+       "maxdd": -656
+      },
+      "oos": {
+       "trades": 102,
+       "pf": 1.08,
+       "net": 124,
+       "maxdd": -681
+      }
+     },
+     "long": {
+      "trades": 1317,
+      "pf": 1.16,
+      "net": 3084,
+      "maxdd": -1250,
+      "is": {
+       "trades": 921,
+       "pf": 1.18,
+       "net": 2263,
+       "maxdd": -1123
+      },
+      "oos": {
+       "trades": 396,
+       "pf": 1.11,
+       "net": 822,
+       "maxdd": -1250
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-adx_dmi",
+   "family": "trend",
+   "rule": "ADX/DMI +DI/-DI方向",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 245,
+      "pf": 1.14,
+      "net": 822,
+      "maxdd": -1625,
+      "is": {
+       "trades": 169,
+       "pf": 1.13,
+       "net": 552,
+       "maxdd": -1003
+      },
+      "oos": {
+       "trades": 76,
+       "pf": 1.16,
+       "net": 270,
+       "maxdd": -833
+      }
+     },
+     "long": {
+      "trades": 924,
+      "pf": 1.12,
+      "net": 2344,
+      "maxdd": -1616,
+      "is": {
+       "trades": 632,
+       "pf": 1.22,
+       "net": 2547,
+       "maxdd": -888
+      },
+      "oos": {
+       "trades": 292,
+       "pf": 0.98,
+       "net": -204,
+       "maxdd": -1616
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 173,
+      "pf": 1.37,
+      "net": 1416,
+      "maxdd": -862,
+      "is": {
+       "trades": 120,
+       "pf": 1.25,
+       "net": 713,
+       "maxdd": -665
+      },
+      "oos": {
+       "trades": 53,
+       "pf": 1.71,
+       "net": 703,
+       "maxdd": -490
+      }
+     },
+     "long": {
+      "trades": 686,
+      "pf": 1.18,
+      "net": 2543,
+      "maxdd": -1321,
+      "is": {
+       "trades": 466,
+       "pf": 1.27,
+       "net": 2160,
+       "maxdd": -699
+      },
+      "oos": {
+       "trades": 220,
+       "pf": 1.06,
+       "net": 383,
+       "maxdd": -1321
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 211,
+      "pf": 1.34,
+      "net": 1463,
+      "maxdd": -891,
+      "is": {
+       "trades": 145,
+       "pf": 1.33,
+       "net": 996,
+       "maxdd": -614
+      },
+      "oos": {
+       "trades": 66,
+       "pf": 1.38,
+       "net": 466,
+       "maxdd": -586
+      }
+     },
+     "long": {
+      "trades": 824,
+      "pf": 1.16,
+      "net": 2507,
+      "maxdd": -1316,
+      "is": {
+       "trades": 549,
+       "pf": 1.25,
+       "net": 2154,
+       "maxdd": -682
+      },
+      "oos": {
+       "trades": 275,
+       "pf": 1.05,
+       "net": 353,
+       "maxdd": -1316
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 162,
+      "pf": 1.28,
+      "net": 1061,
+      "maxdd": -943,
+      "is": {
+       "trades": 114,
+       "pf": 1.21,
+       "net": 568,
+       "maxdd": -742
+      },
+      "oos": {
+       "trades": 48,
+       "pf": 1.46,
+       "net": 493,
+       "maxdd": -501
+      }
+     },
+     "long": {
+      "trades": 633,
+      "pf": 1.21,
+      "net": 2762,
+      "maxdd": -996,
+      "is": {
+       "trades": 432,
+       "pf": 1.26,
+       "net": 1915,
+       "maxdd": -996
+      },
+      "oos": {
+       "trades": 201,
+       "pf": 1.16,
+       "net": 847,
+       "maxdd": -847
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 201,
+      "pf": 1.39,
+      "net": 1472,
+      "maxdd": -851,
+      "is": {
+       "trades": 140,
+       "pf": 1.28,
+       "net": 777,
+       "maxdd": -638
+      },
+      "oos": {
+       "trades": 61,
+       "pf": 1.7,
+       "net": 694,
+       "maxdd": -506
+      }
+     },
+     "long": {
+      "trades": 817,
+      "pf": 1.2,
+      "net": 2832,
+      "maxdd": -1269,
+      "is": {
+       "trades": 549,
+       "pf": 1.29,
+       "net": 2259,
+       "maxdd": -693
+      },
+      "oos": {
+       "trades": 268,
+       "pf": 1.1,
+       "net": 574,
+       "maxdd": -1269
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-stochrsi",
+   "family": "momentum",
+   "rule": "Stochastic RSI 80/20动量",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 250,
+      "pf": 1.15,
+      "net": 1111,
+      "maxdd": -880,
+      "is": {
+       "trades": 158,
+       "pf": 1.42,
+       "net": 1925,
+       "maxdd": -612
+      },
+      "oos": {
+       "trades": 92,
+       "pf": 0.72,
+       "net": -814,
+       "maxdd": -856
+      }
+     },
+     "long": {
+      "trades": 976,
+      "pf": 1.13,
+      "net": 3290,
+      "maxdd": -1930,
+      "is": {
+       "trades": 701,
+       "pf": 1.02,
+       "net": 290,
+       "maxdd": -1930
+      },
+      "oos": {
+       "trades": 275,
+       "pf": 1.34,
+       "net": 2999,
+       "maxdd": -934
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 161,
+      "pf": 1.55,
+      "net": 1795,
+      "maxdd": -432,
+      "is": {
+       "trades": 108,
+       "pf": 1.71,
+       "net": 1552,
+       "maxdd": -432
+      },
+      "oos": {
+       "trades": 53,
+       "pf": 1.23,
+       "net": 243,
+       "maxdd": -275
+      }
+     },
+     "long": {
+      "trades": 674,
+      "pf": 1.24,
+      "net": 3250,
+      "maxdd": -1121,
+      "is": {
+       "trades": 472,
+       "pf": 1.17,
+       "net": 1485,
+       "maxdd": -1121
+      },
+      "oos": {
+       "trades": 202,
+       "pf": 1.35,
+       "net": 1765,
+       "maxdd": -1072
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 166,
+      "pf": 1.51,
+      "net": 1671,
+      "maxdd": -392,
+      "is": {
+       "trades": 112,
+       "pf": 1.67,
+       "net": 1470,
+       "maxdd": -392
+      },
+      "oos": {
+       "trades": 54,
+       "pf": 1.18,
+       "net": 200,
+       "maxdd": -300
+      }
+     },
+     "long": {
+      "trades": 700,
+      "pf": 1.24,
+      "net": 3301,
+      "maxdd": -1038,
+      "is": {
+       "trades": 486,
+       "pf": 1.18,
+       "net": 1505,
+       "maxdd": -1038
+      },
+      "oos": {
+       "trades": 214,
+       "pf": 1.36,
+       "net": 1795,
+       "maxdd": -898
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 147,
+      "pf": 1.5,
+      "net": 1507,
+      "maxdd": -513,
+      "is": {
+       "trades": 99,
+       "pf": 1.69,
+       "net": 1359,
+       "maxdd": -513
+      },
+      "oos": {
+       "trades": 48,
+       "pf": 1.14,
+       "net": 148,
+       "maxdd": -240
+      }
+     },
+     "long": {
+      "trades": 609,
+      "pf": 1.32,
+      "net": 3768,
+      "maxdd": -819,
+      "is": {
+       "trades": 428,
+       "pf": 1.19,
+       "net": 1416,
+       "maxdd": -819
+      },
+      "oos": {
+       "trades": 181,
+       "pf": 1.58,
+       "net": 2351,
+       "maxdd": -634
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 185,
+      "pf": 1.57,
+      "net": 1839,
+      "maxdd": -432,
+      "is": {
+       "trades": 121,
+       "pf": 1.72,
+       "net": 1575,
+       "maxdd": -432
+      },
+      "oos": {
+       "trades": 64,
+       "pf": 1.25,
+       "net": 263,
+       "maxdd": -275
+      }
+     },
+     "long": {
+      "trades": 800,
+      "pf": 1.27,
+      "net": 3594,
+      "maxdd": -1110,
+      "is": {
+       "trades": 561,
+       "pf": 1.2,
+       "net": 1638,
+       "maxdd": -1110
+      },
+      "oos": {
+       "trades": 239,
+       "pf": 1.4,
+       "net": 1956,
+       "maxdd": -942
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-cci",
+   "family": "momentum",
+   "rule": "CCI±100动量",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 131,
+      "pf": 1.56,
+      "net": 2270,
+      "maxdd": -1144,
+      "is": {
+       "trades": 96,
+       "pf": 1.46,
+       "net": 1384,
+       "maxdd": -878
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 1.85,
+       "net": 886,
+       "maxdd": -516
+      }
+     },
+     "long": {
+      "trades": 513,
+      "pf": 1.33,
+      "net": 5139,
+      "maxdd": -1083,
+      "is": {
+       "trades": 364,
+       "pf": 1.3,
+       "net": 3005,
+       "maxdd": -769
+      },
+      "oos": {
+       "trades": 149,
+       "pf": 1.38,
+       "net": 2134,
+       "maxdd": -1083
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 117,
+      "pf": 1.89,
+      "net": 2342,
+      "maxdd": -431,
+      "is": {
+       "trades": 87,
+       "pf": 1.57,
+       "net": 1195,
+       "maxdd": -431
+      },
+      "oos": {
+       "trades": 30,
+       "pf": 3.05,
+       "net": 1147,
+       "maxdd": -272
+      }
+     },
+     "long": {
+      "trades": 525,
+      "pf": 1.27,
+      "net": 3404,
+      "maxdd": -1363,
+      "is": {
+       "trades": 366,
+       "pf": 1.27,
+       "net": 2155,
+       "maxdd": -676
+      },
+      "oos": {
+       "trades": 159,
+       "pf": 1.26,
+       "net": 1249,
+       "maxdd": -1363
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 176,
+      "pf": 1.58,
+      "net": 2011,
+      "maxdd": -555,
+      "is": {
+       "trades": 125,
+       "pf": 1.46,
+       "net": 1160,
+       "maxdd": -530
+      },
+      "oos": {
+       "trades": 51,
+       "pf": 1.94,
+       "net": 851,
+       "maxdd": -327
+      }
+     },
+     "long": {
+      "trades": 732,
+      "pf": 1.17,
+      "net": 2519,
+      "maxdd": -1099,
+      "is": {
+       "trades": 503,
+       "pf": 1.18,
+       "net": 1677,
+       "maxdd": -767
+      },
+      "oos": {
+       "trades": 229,
+       "pf": 1.14,
+       "net": 842,
+       "maxdd": -1099
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 117,
+      "pf": 1.69,
+      "net": 1893,
+      "maxdd": -430,
+      "is": {
+       "trades": 85,
+       "pf": 1.49,
+       "net": 1001,
+       "maxdd": -413
+      },
+      "oos": {
+       "trades": 32,
+       "pf": 2.3,
+       "net": 892,
+       "maxdd": -307
+      }
+     },
+     "long": {
+      "trades": 504,
+      "pf": 1.35,
+      "net": 3933,
+      "maxdd": -721,
+      "is": {
+       "trades": 354,
+       "pf": 1.27,
+       "net": 1939,
+       "maxdd": -721
+      },
+      "oos": {
+       "trades": 150,
+       "pf": 1.52,
+       "net": 1994,
+       "maxdd": -634
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 139,
+      "pf": 1.93,
+      "net": 2402,
+      "maxdd": -428,
+      "is": {
+       "trades": 101,
+       "pf": 1.62,
+       "net": 1261,
+       "maxdd": -428
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 3.04,
+       "net": 1141,
+       "maxdd": -253
+      }
+     },
+     "long": {
+      "trades": 652,
+      "pf": 1.3,
+      "net": 3646,
+      "maxdd": -1317,
+      "is": {
+       "trades": 452,
+       "pf": 1.29,
+       "net": 2206,
+       "maxdd": -733
+      },
+      "oos": {
+       "trades": 200,
+       "pf": 1.31,
+       "net": 1440,
+       "maxdd": -1317
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-williams",
+   "family": "momentum",
+   "rule": "Williams %R -20/-80动量",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 171,
+      "pf": 1.31,
+      "net": 1674,
+      "maxdd": -1236,
+      "is": {
+       "trades": 115,
+       "pf": 1.39,
+       "net": 1423,
+       "maxdd": -796
+      },
+      "oos": {
+       "trades": 56,
+       "pf": 1.15,
+       "net": 251,
+       "maxdd": -706
+      }
+     },
+     "long": {
+      "trades": 595,
+      "pf": 1.25,
+      "net": 4499,
+      "maxdd": -1264,
+      "is": {
+       "trades": 395,
+       "pf": 1.37,
+       "net": 3726,
+       "maxdd": -883
+      },
+      "oos": {
+       "trades": 200,
+       "pf": 1.1,
+       "net": 773,
+       "maxdd": -1211
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 130,
+      "pf": 1.79,
+      "net": 2280,
+      "maxdd": -411,
+      "is": {
+       "trades": 92,
+       "pf": 1.66,
+       "net": 1421,
+       "maxdd": -411
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 2.17,
+       "net": 859,
+       "maxdd": -242
+      }
+     },
+     "long": {
+      "trades": 546,
+      "pf": 1.3,
+      "net": 3797,
+      "maxdd": -1643,
+      "is": {
+       "trades": 366,
+       "pf": 1.44,
+       "net": 3115,
+       "maxdd": -547
+      },
+      "oos": {
+       "trades": 180,
+       "pf": 1.12,
+       "net": 682,
+       "maxdd": -1643
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 167,
+      "pf": 1.63,
+      "net": 2039,
+      "maxdd": -508,
+      "is": {
+       "trades": 119,
+       "pf": 1.54,
+       "net": 1302,
+       "maxdd": -483
+      },
+      "oos": {
+       "trades": 48,
+       "pf": 1.85,
+       "net": 737,
+       "maxdd": -351
+      }
+     },
+     "long": {
+      "trades": 690,
+      "pf": 1.24,
+      "net": 3449,
+      "maxdd": -1070,
+      "is": {
+       "trades": 466,
+       "pf": 1.28,
+       "net": 2448,
+       "maxdd": -812
+      },
+      "oos": {
+       "trades": 224,
+       "pf": 1.18,
+       "net": 1002,
+       "maxdd": -1070
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 128,
+      "pf": 1.6,
+      "net": 1827,
+      "maxdd": -475,
+      "is": {
+       "trades": 91,
+       "pf": 1.57,
+       "net": 1216,
+       "maxdd": -451
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.69,
+       "net": 611,
+       "maxdd": -337
+      }
+     },
+     "long": {
+      "trades": 513,
+      "pf": 1.35,
+      "net": 3944,
+      "maxdd": -985,
+      "is": {
+       "trades": 348,
+       "pf": 1.39,
+       "net": 2619,
+       "maxdd": -581
+      },
+      "oos": {
+       "trades": 165,
+       "pf": 1.29,
+       "net": 1325,
+       "maxdd": -985
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 155,
+      "pf": 1.84,
+      "net": 2348,
+      "maxdd": -412,
+      "is": {
+       "trades": 108,
+       "pf": 1.71,
+       "net": 1482,
+       "maxdd": -412
+      },
+      "oos": {
+       "trades": 47,
+       "pf": 2.22,
+       "net": 866,
+       "maxdd": -235
+      }
+     },
+     "long": {
+      "trades": 671,
+      "pf": 1.32,
+      "net": 3900,
+      "maxdd": -1527,
+      "is": {
+       "trades": 446,
+       "pf": 1.43,
+       "net": 2976,
+       "maxdd": -491
+      },
+      "oos": {
+       "trades": 225,
+       "pf": 1.17,
+       "net": 924,
+       "maxdd": -1527
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-pivot",
+   "family": "session",
+   "rule": "日枢轴R1/S1突破",
+   "best_variant": "cloud+staged",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 171,
+      "pf": 1.2,
+      "net": 718,
+      "maxdd": -735,
+      "is": {
+       "trades": 119,
+       "pf": 1.28,
+       "net": 673,
+       "maxdd": -464
+      },
+      "oos": {
+       "trades": 52,
+       "pf": 1.04,
+       "net": 46,
+       "maxdd": -495
+      }
+     },
+     "long": {
+      "trades": 663,
+      "pf": 1.24,
+      "net": 3037,
+      "maxdd": -965,
+      "is": {
+       "trades": 471,
+       "pf": 1.31,
+       "net": 2470,
+       "maxdd": -965
+      },
+      "oos": {
+       "trades": 192,
+       "pf": 1.12,
+       "net": 567,
+       "maxdd": -846
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 136,
+      "pf": 1.34,
+      "net": 975,
+      "maxdd": -402,
+      "is": {
+       "trades": 98,
+       "pf": 1.39,
+       "net": 767,
+       "maxdd": -358
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 1.24,
+       "net": 208,
+       "maxdd": -402
+      }
+     },
+     "long": {
+      "trades": 558,
+      "pf": 1.29,
+      "net": 3071,
+      "maxdd": -855,
+      "is": {
+       "trades": 403,
+       "pf": 1.43,
+       "net": 2769,
+       "maxdd": -825
+      },
+      "oos": {
+       "trades": 155,
+       "pf": 1.07,
+       "net": 302,
+       "maxdd": -855
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 144,
+      "pf": 1.26,
+      "net": 751,
+      "maxdd": -402,
+      "is": {
+       "trades": 102,
+       "pf": 1.31,
+       "net": 615,
+       "maxdd": -358
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 1.15,
+       "net": 136,
+       "maxdd": -402
+      }
+     },
+     "long": {
+      "trades": 559,
+      "pf": 1.31,
+      "net": 3154,
+      "maxdd": -815,
+      "is": {
+       "trades": 400,
+       "pf": 1.47,
+       "net": 2950,
+       "maxdd": -711
+      },
+      "oos": {
+       "trades": 159,
+       "pf": 1.05,
+       "net": 204,
+       "maxdd": -815
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 126,
+      "pf": 1.43,
+      "net": 1128,
+      "maxdd": -388,
+      "is": {
+       "trades": 89,
+       "pf": 1.55,
+       "net": 952,
+       "maxdd": -358
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.19,
+       "net": 175,
+       "maxdd": -388
+      }
+     },
+     "long": {
+      "trades": 533,
+      "pf": 1.31,
+      "net": 3029,
+      "maxdd": -722,
+      "is": {
+       "trades": 386,
+       "pf": 1.42,
+       "net": 2578,
+       "maxdd": -722
+      },
+      "oos": {
+       "trades": 147,
+       "pf": 1.12,
+       "net": 451,
+       "maxdd": -710
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 152,
+      "pf": 1.37,
+      "net": 1026,
+      "maxdd": -389,
+      "is": {
+       "trades": 108,
+       "pf": 1.42,
+       "net": 805,
+       "maxdd": -331
+      },
+      "oos": {
+       "trades": 44,
+       "pf": 1.26,
+       "net": 221,
+       "maxdd": -389
+      }
+     },
+     "long": {
+      "trades": 628,
+      "pf": 1.31,
+      "net": 3177,
+      "maxdd": -855,
+      "is": {
+       "trades": 450,
+       "pf": 1.44,
+       "net": 2782,
+       "maxdd": -817
+      },
+      "oos": {
+       "trades": 178,
+       "pf": 1.1,
+       "net": 395,
+       "maxdd": -855
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-fib_pullback",
+   "family": "trend",
+   "rule": "斐波那契38.2-61.8回撤顺势",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 194,
+      "pf": 1.02,
+      "net": 122,
+      "maxdd": -1184,
+      "is": {
+       "trades": 147,
+       "pf": 0.88,
+       "net": -506,
+       "maxdd": -981
+      },
+      "oos": {
+       "trades": 47,
+       "pf": 1.54,
+       "net": 628,
+       "maxdd": -442
+      }
+     },
+     "long": {
+      "trades": 675,
+      "pf": 1.13,
+      "net": 2311,
+      "maxdd": -1827,
+      "is": {
+       "trades": 441,
+       "pf": 1.39,
+       "net": 3809,
+       "maxdd": -1225
+      },
+      "oos": {
+       "trades": 234,
+       "pf": 0.8,
+       "net": -1497,
+       "maxdd": -1827
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 125,
+      "pf": 1.65,
+      "net": 1506,
+      "maxdd": -443,
+      "is": {
+       "trades": 91,
+       "pf": 1.33,
+       "net": 599,
+       "maxdd": -443
+      },
+      "oos": {
+       "trades": 34,
+       "pf": 2.85,
+       "net": 906,
+       "maxdd": -178
+      }
+     },
+     "long": {
+      "trades": 497,
+      "pf": 1.35,
+      "net": 3480,
+      "maxdd": -1415,
+      "is": {
+       "trades": 339,
+       "pf": 1.45,
+       "net": 2667,
+       "maxdd": -461
+      },
+      "oos": {
+       "trades": 158,
+       "pf": 1.2,
+       "net": 813,
+       "maxdd": -1415
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 165,
+      "pf": 1.65,
+      "net": 1755,
+      "maxdd": -343,
+      "is": {
+       "trades": 120,
+       "pf": 1.43,
+       "net": 882,
+       "maxdd": -343
+      },
+      "oos": {
+       "trades": 45,
+       "pf": 2.34,
+       "net": 873,
+       "maxdd": -255
+      }
+     },
+     "long": {
+      "trades": 681,
+      "pf": 1.22,
+      "net": 2678,
+      "maxdd": -1250,
+      "is": {
+       "trades": 467,
+       "pf": 1.25,
+       "net": 1886,
+       "maxdd": -752
+      },
+      "oos": {
+       "trades": 214,
+       "pf": 1.17,
+       "net": 792,
+       "maxdd": -1250
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 109,
+      "pf": 1.49,
+      "net": 1179,
+      "maxdd": -514,
+      "is": {
+       "trades": 80,
+       "pf": 1.18,
+       "net": 345,
+       "maxdd": -514
+      },
+      "oos": {
+       "trades": 29,
+       "pf": 2.63,
+       "net": 834,
+       "maxdd": -153
+      }
+     },
+     "long": {
+      "trades": 436,
+      "pf": 1.42,
+      "net": 3708,
+      "maxdd": -738,
+      "is": {
+       "trades": 304,
+       "pf": 1.42,
+       "net": 2293,
+       "maxdd": -738
+      },
+      "oos": {
+       "trades": 132,
+       "pf": 1.42,
+       "net": 1415,
+       "maxdd": -696
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 134,
+      "pf": 1.65,
+      "net": 1503,
+      "maxdd": -432,
+      "is": {
+       "trades": 98,
+       "pf": 1.34,
+       "net": 610,
+       "maxdd": -432
+      },
+      "oos": {
+       "trades": 36,
+       "pf": 2.77,
+       "net": 892,
+       "maxdd": -178
+      }
+     },
+     "long": {
+      "trades": 566,
+      "pf": 1.34,
+      "net": 3380,
+      "maxdd": -1441,
+      "is": {
+       "trades": 387,
+       "pf": 1.45,
+       "net": 2582,
+       "maxdd": -561
+      },
+      "oos": {
+       "trades": 179,
+       "pf": 1.2,
+       "net": 798,
+       "maxdd": -1441
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-nr7",
+   "family": "volatility",
+   "rule": "NR7窄幅突破",
+   "best_variant": "cloud+staged",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 104,
+      "pf": 1.68,
+      "net": 2674,
+      "maxdd": -830,
+      "is": {
+       "trades": 58,
+       "pf": 2.25,
+       "net": 2844,
+       "maxdd": -695
+      },
+      "oos": {
+       "trades": 46,
+       "pf": 0.9,
+       "net": -170,
+       "maxdd": -830
+      }
+     },
+     "long": {
+      "trades": 370,
+      "pf": 1.23,
+      "net": 3379,
+      "maxdd": -2725,
+      "is": {
+       "trades": 239,
+       "pf": 1.0,
+       "net": 2,
+       "maxdd": -2725
+      },
+      "oos": {
+       "trades": 131,
+       "pf": 1.58,
+       "net": 3377,
+       "maxdd": -1284
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 100,
+      "pf": 1.97,
+      "net": 1980,
+      "maxdd": -344,
+      "is": {
+       "trades": 67,
+       "pf": 2.04,
+       "net": 1593,
+       "maxdd": -313
+      },
+      "oos": {
+       "trades": 33,
+       "pf": 1.75,
+       "net": 386,
+       "maxdd": -344
+      }
+     },
+     "long": {
+      "trades": 400,
+      "pf": 1.38,
+      "net": 3352,
+      "maxdd": -1182,
+      "is": {
+       "trades": 271,
+       "pf": 1.28,
+       "net": 1525,
+       "maxdd": -1182
+      },
+      "oos": {
+       "trades": 129,
+       "pf": 1.52,
+       "net": 1828,
+       "maxdd": -912
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 142,
+      "pf": 1.67,
+      "net": 1634,
+      "maxdd": -550,
+      "is": {
+       "trades": 98,
+       "pf": 1.86,
+       "net": 1459,
+       "maxdd": -303
+      },
+      "oos": {
+       "trades": 44,
+       "pf": 1.23,
+       "net": 175,
+       "maxdd": -550
+      }
+     },
+     "long": {
+      "trades": 543,
+      "pf": 1.29,
+      "net": 2905,
+      "maxdd": -1285,
+      "is": {
+       "trades": 369,
+       "pf": 1.24,
+       "net": 1501,
+       "maxdd": -1285
+      },
+      "oos": {
+       "trades": 174,
+       "pf": 1.37,
+       "net": 1404,
+       "maxdd": -813
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 94,
+      "pf": 1.62,
+      "net": 1361,
+      "maxdd": -507,
+      "is": {
+       "trades": 67,
+       "pf": 1.66,
+       "net": 1078,
+       "maxdd": -507
+      },
+      "oos": {
+       "trades": 27,
+       "pf": 1.5,
+       "net": 283,
+       "maxdd": -412
+      }
+     },
+     "long": {
+      "trades": 372,
+      "pf": 1.38,
+      "net": 3063,
+      "maxdd": -1214,
+      "is": {
+       "trades": 256,
+       "pf": 1.24,
+       "net": 1224,
+       "maxdd": -1214
+      },
+      "oos": {
+       "trades": 116,
+       "pf": 1.59,
+       "net": 1839,
+       "maxdd": -725
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 114,
+      "pf": 1.9,
+      "net": 1831,
+      "maxdd": -351,
+      "is": {
+       "trades": 76,
+       "pf": 1.99,
+       "net": 1478,
+       "maxdd": -280
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 1.65,
+       "net": 353,
+       "maxdd": -351
+      }
+     },
+     "long": {
+      "trades": 475,
+      "pf": 1.38,
+      "net": 3245,
+      "maxdd": -1006,
+      "is": {
+       "trades": 319,
+       "pf": 1.32,
+       "net": 1624,
+       "maxdd": -1006
+      },
+      "oos": {
+       "trades": 156,
+       "pf": 1.47,
+       "net": 1621,
+       "maxdd": -995
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-inside_bar",
+   "family": "volatility",
+   "rule": "Inside Bar母线突破",
+   "best_variant": "cloud+staged",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 105,
+      "pf": 1.9,
+      "net": 3270,
+      "maxdd": -1226,
+      "is": {
+       "trades": 65,
+       "pf": 1.58,
+       "net": 1528,
+       "maxdd": -1226
+      },
+      "oos": {
+       "trades": 40,
+       "pf": 2.77,
+       "net": 1742,
+       "maxdd": -284
+      }
+     },
+     "long": {
+      "trades": 461,
+      "pf": 1.07,
+      "net": 1266,
+      "maxdd": -2088,
+      "is": {
+       "trades": 337,
+       "pf": 1.09,
+       "net": 994,
+       "maxdd": -1603
+      },
+      "oos": {
+       "trades": 124,
+       "pf": 1.05,
+       "net": 272,
+       "maxdd": -2088
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 107,
+      "pf": 2.17,
+      "net": 2529,
+      "maxdd": -249,
+      "is": {
+       "trades": 72,
+       "pf": 1.74,
+       "net": 1242,
+       "maxdd": -249
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 3.67,
+       "net": 1287,
+       "maxdd": -217
+      }
+     },
+     "long": {
+      "trades": 441,
+      "pf": 1.14,
+      "net": 1556,
+      "maxdd": -1394,
+      "is": {
+       "trades": 305,
+       "pf": 1.12,
+       "net": 787,
+       "maxdd": -834
+      },
+      "oos": {
+       "trades": 136,
+       "pf": 1.19,
+       "net": 770,
+       "maxdd": -1394
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 146,
+      "pf": 1.9,
+      "net": 2358,
+      "maxdd": -219,
+      "is": {
+       "trades": 104,
+       "pf": 1.58,
+       "net": 1153,
+       "maxdd": -215
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 2.91,
+       "net": 1205,
+       "maxdd": -219
+      }
+     },
+     "long": {
+      "trades": 625,
+      "pf": 1.07,
+      "net": 895,
+      "maxdd": -1110,
+      "is": {
+       "trades": 431,
+       "pf": 1.01,
+       "net": 43,
+       "maxdd": -1007
+      },
+      "oos": {
+       "trades": 194,
+       "pf": 1.19,
+       "net": 852,
+       "maxdd": -1110
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 99,
+      "pf": 2.09,
+      "net": 2306,
+      "maxdd": -293,
+      "is": {
+       "trades": 67,
+       "pf": 1.67,
+       "net": 1112,
+       "maxdd": -293
+      },
+      "oos": {
+       "trades": 32,
+       "pf": 3.64,
+       "net": 1194,
+       "maxdd": -167
+      }
+     },
+     "long": {
+      "trades": 427,
+      "pf": 1.17,
+      "net": 1635,
+      "maxdd": -1045,
+      "is": {
+       "trades": 306,
+       "pf": 1.05,
+       "net": 316,
+       "maxdd": -1045
+      },
+      "oos": {
+       "trades": 121,
+       "pf": 1.41,
+       "net": 1319,
+       "maxdd": -646
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 127,
+      "pf": 2.1,
+      "net": 2409,
+      "maxdd": -228,
+      "is": {
+       "trades": 86,
+       "pf": 1.72,
+       "net": 1204,
+       "maxdd": -228
+      },
+      "oos": {
+       "trades": 41,
+       "pf": 3.37,
+       "net": 1205,
+       "maxdd": -198
+      }
+     },
+     "long": {
+      "trades": 540,
+      "pf": 1.18,
+      "net": 1877,
+      "maxdd": -1289,
+      "is": {
+       "trades": 377,
+       "pf": 1.13,
+       "net": 876,
+       "maxdd": -798
+      },
+      "oos": {
+       "trades": 163,
+       "pf": 1.26,
+       "net": 1001,
+       "maxdd": -1289
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-orb_london",
+   "family": "session",
+   "rule": "伦敦开盘区间突破ORB",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 218,
+      "pf": 0.88,
+      "net": -748,
+      "maxdd": -1339,
+      "is": {
+       "trades": 154,
+       "pf": 0.87,
+       "net": -565,
+       "maxdd": -901
+      },
+      "oos": {
+       "trades": 64,
+       "pf": 0.89,
+       "net": -182,
+       "maxdd": -484
+      }
+     },
+     "long": {
+      "trades": 816,
+      "pf": 0.98,
+      "net": -315,
+      "maxdd": -1860,
+      "is": {
+       "trades": 570,
+       "pf": 1.08,
+       "net": 983,
+       "maxdd": -1680
+      },
+      "oos": {
+       "trades": 246,
+       "pf": 0.84,
+       "net": -1298,
+       "maxdd": -1860
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 146,
+      "pf": 1.09,
+      "net": 294,
+      "maxdd": -659,
+      "is": {
+       "trades": 103,
+       "pf": 1.05,
+       "net": 120,
+       "maxdd": -466
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.21,
+       "net": 174,
+       "maxdd": -292
+      }
+     },
+     "long": {
+      "trades": 586,
+      "pf": 1.13,
+      "net": 1607,
+      "maxdd": -1409,
+      "is": {
+       "trades": 408,
+       "pf": 1.26,
+       "net": 1953,
+       "maxdd": -727
+      },
+      "oos": {
+       "trades": 178,
+       "pf": 0.93,
+       "net": -346,
+       "maxdd": -1409
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 149,
+      "pf": 1.06,
+      "net": 205,
+      "maxdd": -634,
+      "is": {
+       "trades": 106,
+       "pf": 1.03,
+       "net": 72,
+       "maxdd": -496
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.15,
+       "net": 133,
+       "maxdd": -327
+      }
+     },
+     "long": {
+      "trades": 606,
+      "pf": 1.18,
+      "net": 2155,
+      "maxdd": -1061,
+      "is": {
+       "trades": 425,
+       "pf": 1.27,
+       "net": 1997,
+       "maxdd": -773
+      },
+      "oos": {
+       "trades": 181,
+       "pf": 1.04,
+       "net": 158,
+       "maxdd": -1061
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 135,
+      "pf": 1.18,
+      "net": 519,
+      "maxdd": -656,
+      "is": {
+       "trades": 98,
+       "pf": 1.12,
+       "net": 253,
+       "maxdd": -414
+      },
+      "oos": {
+       "trades": 37,
+       "pf": 1.36,
+       "net": 266,
+       "maxdd": -284
+      }
+     },
+     "long": {
+      "trades": 538,
+      "pf": 1.24,
+      "net": 2624,
+      "maxdd": -1042,
+      "is": {
+       "trades": 376,
+       "pf": 1.32,
+       "net": 2159,
+       "maxdd": -757
+      },
+      "oos": {
+       "trades": 162,
+       "pf": 1.12,
+       "net": 465,
+       "maxdd": -1042
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 174,
+      "pf": 1.04,
+      "net": 131,
+      "maxdd": -692,
+      "is": {
+       "trades": 124,
+       "pf": 0.99,
+       "net": -32,
+       "maxdd": -475
+      },
+      "oos": {
+       "trades": 50,
+       "pf": 1.19,
+       "net": 163,
+       "maxdd": -301
+      }
+     },
+     "long": {
+      "trades": 699,
+      "pf": 1.09,
+      "net": 1175,
+      "maxdd": -1345,
+      "is": {
+       "trades": 486,
+       "pf": 1.21,
+       "net": 1593,
+       "maxdd": -744
+      },
+      "oos": {
+       "trades": 213,
+       "pf": 0.92,
+       "net": -418,
+       "maxdd": -1345
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-dualma",
+   "family": "trend",
+   "rule": "双均线EMA10/50",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 106,
+      "pf": 1.23,
+      "net": 905,
+      "maxdd": -1125,
+      "is": {
+       "trades": 76,
+       "pf": 1.09,
+       "net": 264,
+       "maxdd": -780
+      },
+      "oos": {
+       "trades": 30,
+       "pf": 1.7,
+       "net": 641,
+       "maxdd": -585
+      }
+     },
+     "long": {
+      "trades": 382,
+      "pf": 1.15,
+      "net": 1935,
+      "maxdd": -1677,
+      "is": {
+       "trades": 249,
+       "pf": 1.46,
+       "net": 3154,
+       "maxdd": -983
+      },
+      "oos": {
+       "trades": 133,
+       "pf": 0.8,
+       "net": -1219,
+       "maxdd": -1677
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 127,
+      "pf": 1.54,
+      "net": 1724,
+      "maxdd": -663,
+      "is": {
+       "trades": 92,
+       "pf": 1.28,
+       "net": 737,
+       "maxdd": -570
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 2.66,
+       "net": 987,
+       "maxdd": -297
+      }
+     },
+     "long": {
+      "trades": 527,
+      "pf": 1.21,
+      "net": 2798,
+      "maxdd": -2231,
+      "is": {
+       "trades": 353,
+       "pf": 1.4,
+       "net": 2839,
+       "maxdd": -666
+      },
+      "oos": {
+       "trades": 174,
+       "pf": 0.99,
+       "net": -40,
+       "maxdd": -2231
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 212,
+      "pf": 1.4,
+      "net": 1663,
+      "maxdd": -753,
+      "is": {
+       "trades": 149,
+       "pf": 1.33,
+       "net": 1003,
+       "maxdd": -617
+      },
+      "oos": {
+       "trades": 63,
+       "pf": 1.59,
+       "net": 660,
+       "maxdd": -448
+      }
+     },
+     "long": {
+      "trades": 856,
+      "pf": 1.12,
+      "net": 2084,
+      "maxdd": -1385,
+      "is": {
+       "trades": 578,
+       "pf": 1.17,
+       "net": 1743,
+       "maxdd": -878
+      },
+      "oos": {
+       "trades": 278,
+       "pf": 1.05,
+       "net": 341,
+       "maxdd": -1385
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 132,
+      "pf": 1.39,
+      "net": 1284,
+      "maxdd": -581,
+      "is": {
+       "trades": 93,
+       "pf": 1.23,
+       "net": 579,
+       "maxdd": -541
+      },
+      "oos": {
+       "trades": 39,
+       "pf": 1.93,
+       "net": 705,
+       "maxdd": -299
+      }
+     },
+     "long": {
+      "trades": 531,
+      "pf": 1.25,
+      "net": 3001,
+      "maxdd": -1128,
+      "is": {
+       "trades": 367,
+       "pf": 1.28,
+       "net": 2004,
+       "maxdd": -1128
+      },
+      "oos": {
+       "trades": 164,
+       "pf": 1.21,
+       "net": 997,
+       "maxdd": -1061
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 151,
+      "pf": 1.59,
+      "net": 1814,
+      "maxdd": -639,
+      "is": {
+       "trades": 110,
+       "pf": 1.33,
+       "net": 821,
+       "maxdd": -564
+      },
+      "oos": {
+       "trades": 41,
+       "pf": 2.69,
+       "net": 993,
+       "maxdd": -278
+      }
+     },
+     "long": {
+      "trades": 647,
+      "pf": 1.24,
+      "net": 3031,
+      "maxdd": -2111,
+      "is": {
+       "trades": 430,
+       "pf": 1.41,
+       "net": 2806,
+       "maxdd": -737
+      },
+      "oos": {
+       "trades": 217,
+       "pf": 1.04,
+       "net": 225,
+       "maxdd": -2111
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-macd",
+   "family": "trend",
+   "rule": "MACD信号线方向",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 228,
+      "pf": 1.33,
+      "net": 2216,
+      "maxdd": -923,
+      "is": {
+       "trades": 155,
+       "pf": 1.39,
+       "net": 1783,
+       "maxdd": -696
+      },
+      "oos": {
+       "trades": 73,
+       "pf": 1.2,
+       "net": 433,
+       "maxdd": -519
+      }
+     },
+     "long": {
+      "trades": 937,
+      "pf": 1.23,
+      "net": 5468,
+      "maxdd": -1279,
+      "is": {
+       "trades": 661,
+       "pf": 1.27,
+       "net": 4000,
+       "maxdd": -1279
+      },
+      "oos": {
+       "trades": 276,
+       "pf": 1.16,
+       "net": 1468,
+       "maxdd": -1211
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 149,
+      "pf": 1.86,
+      "net": 2384,
+      "maxdd": -355,
+      "is": {
+       "trades": 105,
+       "pf": 1.72,
+       "net": 1459,
+       "maxdd": -343
+      },
+      "oos": {
+       "trades": 44,
+       "pf": 2.23,
+       "net": 925,
+       "maxdd": -253
+      }
+     },
+     "long": {
+      "trades": 669,
+      "pf": 1.33,
+      "net": 4385,
+      "maxdd": -1141,
+      "is": {
+       "trades": 465,
+       "pf": 1.41,
+       "net": 3329,
+       "maxdd": -907
+      },
+      "oos": {
+       "trades": 204,
+       "pf": 1.2,
+       "net": 1057,
+       "maxdd": -1141
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 154,
+      "pf": 1.76,
+      "net": 2222,
+      "maxdd": -386,
+      "is": {
+       "trades": 108,
+       "pf": 1.64,
+       "net": 1351,
+       "maxdd": -349
+      },
+      "oos": {
+       "trades": 46,
+       "pf": 2.06,
+       "net": 871,
+       "maxdd": -279
+      }
+     },
+     "long": {
+      "trades": 681,
+      "pf": 1.34,
+      "net": 4445,
+      "maxdd": -1013,
+      "is": {
+       "trades": 472,
+       "pf": 1.42,
+       "net": 3387,
+       "maxdd": -807
+      },
+      "oos": {
+       "trades": 209,
+       "pf": 1.21,
+       "net": 1058,
+       "maxdd": -1013
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 138,
+      "pf": 1.76,
+      "net": 2083,
+      "maxdd": -415,
+      "is": {
+       "trades": 98,
+       "pf": 1.63,
+       "net": 1250,
+       "maxdd": -415
+      },
+      "oos": {
+       "trades": 40,
+       "pf": 2.12,
+       "net": 833,
+       "maxdd": -226
+      }
+     },
+     "long": {
+      "trades": 600,
+      "pf": 1.42,
+      "net": 4715,
+      "maxdd": -779,
+      "is": {
+       "trades": 420,
+       "pf": 1.43,
+       "net": 3085,
+       "maxdd": -643
+      },
+      "oos": {
+       "trades": 180,
+       "pf": 1.39,
+       "net": 1629,
+       "maxdd": -779
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 173,
+      "pf": 1.85,
+      "net": 2371,
+      "maxdd": -346,
+      "is": {
+       "trades": 121,
+       "pf": 1.71,
+       "net": 1438,
+       "maxdd": -334
+      },
+      "oos": {
+       "trades": 52,
+       "pf": 2.26,
+       "net": 933,
+       "maxdd": -253
+      }
+     },
+     "long": {
+      "trades": 782,
+      "pf": 1.35,
+      "net": 4555,
+      "maxdd": -1091,
+      "is": {
+       "trades": 536,
+       "pf": 1.43,
+       "net": 3408,
+       "maxdd": -904
+      },
+      "oos": {
+       "trades": 246,
+       "pf": 1.23,
+       "net": 1147,
+       "maxdd": -1091
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-rsi_mom",
+   "family": "momentum",
+   "rule": "RSI55/45动量",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 121,
+      "pf": 1.53,
+      "net": 2006,
+      "maxdd": -1146,
+      "is": {
+       "trades": 79,
+       "pf": 1.71,
+       "net": 1671,
+       "maxdd": -689
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 1.23,
+       "net": 335,
+       "maxdd": -635
+      }
+     },
+     "long": {
+      "trades": 481,
+      "pf": 1.29,
+      "net": 4410,
+      "maxdd": -2191,
+      "is": {
+       "trades": 331,
+       "pf": 1.4,
+       "net": 3678,
+       "maxdd": -1021
+      },
+      "oos": {
+       "trades": 150,
+       "pf": 1.12,
+       "net": 732,
+       "maxdd": -2191
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 118,
+      "pf": 1.85,
+      "net": 2344,
+      "maxdd": -452,
+      "is": {
+       "trades": 82,
+       "pf": 1.67,
+       "net": 1398,
+       "maxdd": -452
+      },
+      "oos": {
+       "trades": 36,
+       "pf": 2.38,
+       "net": 946,
+       "maxdd": -250
+      }
+     },
+     "long": {
+      "trades": 538,
+      "pf": 1.27,
+      "net": 3496,
+      "maxdd": -1896,
+      "is": {
+       "trades": 367,
+       "pf": 1.34,
+       "net": 2634,
+       "maxdd": -707
+      },
+      "oos": {
+       "trades": 171,
+       "pf": 1.16,
+       "net": 862,
+       "maxdd": -1896
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 193,
+      "pf": 1.61,
+      "net": 2229,
+      "maxdd": -568,
+      "is": {
+       "trades": 138,
+       "pf": 1.55,
+       "net": 1438,
+       "maxdd": -568
+      },
+      "oos": {
+       "trades": 55,
+       "pf": 1.8,
+       "net": 791,
+       "maxdd": -288
+      }
+     },
+     "long": {
+      "trades": 824,
+      "pf": 1.18,
+      "net": 2924,
+      "maxdd": -1381,
+      "is": {
+       "trades": 561,
+       "pf": 1.21,
+       "net": 2031,
+       "maxdd": -972
+      },
+      "oos": {
+       "trades": 263,
+       "pf": 1.14,
+       "net": 893,
+       "maxdd": -1381
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 122,
+      "pf": 1.54,
+      "net": 1658,
+      "maxdd": -513,
+      "is": {
+       "trades": 87,
+       "pf": 1.39,
+       "net": 905,
+       "maxdd": -513
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 1.97,
+       "net": 754,
+       "maxdd": -238
+      }
+     },
+     "long": {
+      "trades": 513,
+      "pf": 1.36,
+      "net": 4078,
+      "maxdd": -951,
+      "is": {
+       "trades": 358,
+       "pf": 1.32,
+       "net": 2244,
+       "maxdd": -661
+      },
+      "oos": {
+       "trades": 155,
+       "pf": 1.44,
+       "net": 1833,
+       "maxdd": -951
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 140,
+      "pf": 1.88,
+      "net": 2379,
+      "maxdd": -452,
+      "is": {
+       "trades": 95,
+       "pf": 1.7,
+       "net": 1437,
+       "maxdd": -452
+      },
+      "oos": {
+       "trades": 45,
+       "pf": 2.39,
+       "net": 942,
+       "maxdd": -250
+      }
+     },
+     "long": {
+      "trades": 664,
+      "pf": 1.3,
+      "net": 3746,
+      "maxdd": -1852,
+      "is": {
+       "trades": 449,
+       "pf": 1.37,
+       "net": 2723,
+       "maxdd": -700
+      },
+      "oos": {
+       "trades": 215,
+       "pf": 1.2,
+       "net": 1023,
+       "maxdd": -1852
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-tk_cross",
+   "family": "ichimoku",
+   "rule": "Ichimoku TK交叉",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 184,
+      "pf": 1.38,
+      "net": 1824,
+      "maxdd": -648,
+      "is": {
+       "trades": 121,
+       "pf": 1.45,
+       "net": 1431,
+       "maxdd": -538
+      },
+      "oos": {
+       "trades": 63,
+       "pf": 1.25,
+       "net": 394,
+       "maxdd": -366
+      }
+     },
+     "long": {
+      "trades": 664,
+      "pf": 1.29,
+      "net": 5129,
+      "maxdd": -1352,
+      "is": {
+       "trades": 452,
+       "pf": 1.4,
+       "net": 4201,
+       "maxdd": -735
+      },
+      "oos": {
+       "trades": 212,
+       "pf": 1.13,
+       "net": 928,
+       "maxdd": -1352
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 120,
+      "pf": 1.96,
+      "net": 2311,
+      "maxdd": -258,
+      "is": {
+       "trades": 85,
+       "pf": 1.72,
+       "net": 1329,
+       "maxdd": -258
+      },
+      "oos": {
+       "trades": 35,
+       "pf": 2.72,
+       "net": 982,
+       "maxdd": -236
+      }
+     },
+     "long": {
+      "trades": 528,
+      "pf": 1.37,
+      "net": 4511,
+      "maxdd": -1536,
+      "is": {
+       "trades": 368,
+       "pf": 1.55,
+       "net": 3855,
+       "maxdd": -400
+      },
+      "oos": {
+       "trades": 160,
+       "pf": 1.13,
+       "net": 656,
+       "maxdd": -1536
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 173,
+      "pf": 1.77,
+      "net": 2233,
+      "maxdd": -269,
+      "is": {
+       "trades": 122,
+       "pf": 1.65,
+       "net": 1384,
+       "maxdd": -269
+      },
+      "oos": {
+       "trades": 51,
+       "pf": 2.12,
+       "net": 850,
+       "maxdd": -251
+      }
+     },
+     "long": {
+      "trades": 703,
+      "pf": 1.27,
+      "net": 3665,
+      "maxdd": -1058,
+      "is": {
+       "trades": 490,
+       "pf": 1.31,
+       "net": 2563,
+       "maxdd": -678
+      },
+      "oos": {
+       "trades": 213,
+       "pf": 1.21,
+       "net": 1102,
+       "maxdd": -1058
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 117,
+      "pf": 1.72,
+      "net": 1804,
+      "maxdd": -301,
+      "is": {
+       "trades": 79,
+       "pf": 1.58,
+       "net": 1071,
+       "maxdd": -301
+      },
+      "oos": {
+       "trades": 38,
+       "pf": 2.1,
+       "net": 733,
+       "maxdd": -233
+      }
+     },
+     "long": {
+      "trades": 495,
+      "pf": 1.43,
+      "net": 4557,
+      "maxdd": -737,
+      "is": {
+       "trades": 350,
+       "pf": 1.44,
+       "net": 3024,
+       "maxdd": -619
+      },
+      "oos": {
+       "trades": 145,
+       "pf": 1.4,
+       "net": 1533,
+       "maxdd": -737
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 142,
+      "pf": 1.91,
+      "net": 2205,
+      "maxdd": -258,
+      "is": {
+       "trades": 100,
+       "pf": 1.68,
+       "net": 1250,
+       "maxdd": -258
+      },
+      "oos": {
+       "trades": 42,
+       "pf": 2.62,
+       "net": 954,
+       "maxdd": -236
+      }
+     },
+     "long": {
+      "trades": 651,
+      "pf": 1.37,
+      "net": 4287,
+      "maxdd": -1519,
+      "is": {
+       "trades": 451,
+       "pf": 1.53,
+       "net": 3654,
+       "maxdd": -421
+      },
+      "oos": {
+       "trades": 200,
+       "pf": 1.13,
+       "net": 632,
+       "maxdd": -1519
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "mined-fvg",
+   "family": "smc",
+   "rule": "FVG缺口方向",
+   "best_variant": "cloud+hyst0.5",
+   "tier": "core-candidate",
+   "variants": {
+    "base": {
+     "main": {
+      "trades": 292,
+      "pf": 1.01,
+      "net": 99,
+      "maxdd": -1701,
+      "is": {
+       "trades": 200,
+       "pf": 1.06,
+       "net": 329,
+       "maxdd": -1143
+      },
+      "oos": {
+       "trades": 92,
+       "pf": 0.92,
+       "net": -230,
+       "maxdd": -918
+      }
+     },
+     "long": {
+      "trades": 897,
+      "pf": 1.32,
+      "net": 7262,
+      "maxdd": -1084,
+      "is": {
+       "trades": 595,
+       "pf": 1.53,
+       "net": 6633,
+       "maxdd": -722
+      },
+      "oos": {
+       "trades": 302,
+       "pf": 1.06,
+       "net": 630,
+       "maxdd": -1084
+      }
+     }
+    },
+    "cloud": {
+     "main": {
+      "trades": 173,
+      "pf": 1.39,
+      "net": 1503,
+      "maxdd": -570,
+      "is": {
+       "trades": 123,
+       "pf": 1.34,
+       "net": 975,
+       "maxdd": -365
+      },
+      "oos": {
+       "trades": 50,
+       "pf": 1.5,
+       "net": 528,
+       "maxdd": -451
+      }
+     },
+     "long": {
+      "trades": 656,
+      "pf": 1.33,
+      "net": 4697,
+      "maxdd": -1181,
+      "is": {
+       "trades": 444,
+       "pf": 1.49,
+       "net": 4059,
+       "maxdd": -639
+      },
+      "oos": {
+       "trades": 212,
+       "pf": 1.11,
+       "net": 639,
+       "maxdd": -1181
+      }
+     }
+    },
+    "cloud+always": {
+     "main": {
+      "trades": 179,
+      "pf": 1.43,
+      "net": 1580,
+      "maxdd": -518,
+      "is": {
+       "trades": 128,
+       "pf": 1.38,
+       "net": 1019,
+       "maxdd": -345
+      },
+      "oos": {
+       "trades": 51,
+       "pf": 1.54,
+       "net": 560,
+       "maxdd": -475
+      }
+     },
+     "long": {
+      "trades": 749,
+      "pf": 1.28,
+      "net": 4065,
+      "maxdd": -1047,
+      "is": {
+       "trades": 508,
+       "pf": 1.42,
+       "net": 3597,
+       "maxdd": -825
+      },
+      "oos": {
+       "trades": 241,
+       "pf": 1.08,
+       "net": 467,
+       "maxdd": -1047
+      }
+     }
+    },
+    "cloud+hyst0.5": {
+     "main": {
+      "trades": 156,
+      "pf": 1.38,
+      "net": 1325,
+      "maxdd": -575,
+      "is": {
+       "trades": 113,
+       "pf": 1.34,
+       "net": 841,
+       "maxdd": -430
+      },
+      "oos": {
+       "trades": 43,
+       "pf": 1.47,
+       "net": 484,
+       "maxdd": -403
+      }
+     },
+     "long": {
+      "trades": 598,
+      "pf": 1.45,
+      "net": 5306,
+      "maxdd": -610,
+      "is": {
+       "trades": 404,
+       "pf": 1.58,
+       "net": 4074,
+       "maxdd": -553
+      },
+      "oos": {
+       "trades": 194,
+       "pf": 1.26,
+       "net": 1232,
+       "maxdd": -610
+      }
+     }
+    },
+    "cloud+staged": {
+     "main": {
+      "trades": 211,
+      "pf": 1.43,
+      "net": 1628,
+      "maxdd": -506,
+      "is": {
+       "trades": 150,
+       "pf": 1.38,
+       "net": 1056,
+       "maxdd": -348
+      },
+      "oos": {
+       "trades": 61,
+       "pf": 1.56,
+       "net": 571,
+       "maxdd": -421
+      }
+     },
+     "long": {
+      "trades": 793,
+      "pf": 1.36,
+      "net": 4941,
+      "maxdd": -1060,
+      "is": {
+       "trades": 534,
+       "pf": 1.51,
+       "net": 4126,
+       "maxdd": -565
+      },
+      "oos": {
+       "trades": 259,
+       "pf": 1.14,
+       "net": 815,
+       "maxdd": -1060
+      }
+     }
+    }
+   }
+  }
+ ]
+}

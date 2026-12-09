@@ -1,3 +1,4 @@
+import { refuseRemoteTrading } from './browserPaperOnly';
 /**
  * manual.ts — 手动 / 半自动交易台客户端（包 #65）
  *
@@ -237,6 +238,7 @@ export function mockPendingSignals(): PendingSignal[] {
 const REQUEST_TIMEOUT_MS = 15000;
 
 async function callApi(path: string, init?: RequestInit): Promise<unknown> {
+  refuseRemoteTrading();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {

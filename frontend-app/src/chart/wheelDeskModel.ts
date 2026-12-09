@@ -98,7 +98,7 @@ export class WheelDeskObserver {
       || (paper.atrPercentile === null ? 'ATR percentile unavailable · waiting for market observations' : null)
       || (paper.atrPercentile !== null && paper.atrPercentile > config.maxAtrPercentile ? 'ATR percentile above risk cap' : null)
       || (paper.consecutiveLosses >= config.maxConsecutiveLosses ? 'Consecutive loss limit reached' : null)
-      || (paper.account.equity <= paper.dayStartEquity * (1 - config.maxDailyLossPct / 100) ? 'Daily loss limit reached' : null);
+      || (paper.dailyHalted || paper.dayStartEquity - paper.account.equity >= paper.initialBalance * config.maxDailyLossPct / 100 ? 'Daily loss limit reached' : null);
     return { crew: this.engine.getSnapshot(), paper, busLog: this.bus.getLog(), signal, latestEvent: this.latestEvent,
       verdict: gate || !signal || signal.type === 'CLOSE' ? 'FLAT' : signal.type === 'SIGNAL_LONG' ? 'BUY' : 'SELL',
       reason: gate || signal?.reason || '等待本地信号 · no directional call', counters: { ...this.counters } };

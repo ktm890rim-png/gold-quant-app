@@ -231,7 +231,8 @@ export class WorkEngine {
     } else if (event.type === 'SIGNAL_LONG' || event.type === 'SIGNAL_SHORT') {
       const signal = { ...event };
       this.latestSignal = signal;
-      const relay: Relay = { id: this.id('chain'), event: signal, before: this.trader.getState() };
+      const relay: Relay = { id: this.id('chain'), event: signal, before: this.trader.getState(), ticket: signal.paperFillTicket };
+      if (relay.ticket !== undefined) relay.before.positions = relay.before.positions.filter(p => p.ticket !== relay.ticket);
       this.relays.set(relay.id, relay);
       this.relayStep(relay, 0);
     }
@@ -267,13 +268,13 @@ export class WorkEngine {
       else if (kind === 'risk_check') {
         // Check the original pre-fill state, then current safety conditions.
         // Exclude only this chain's already applied ticket from capacity checks.
-        const initial = this.risk.evaluate(relay.event, relay.before);
-        const verdict = initial.verdict === 'veto' ? initial : this.currentRisk(relay);
+        const initial: RiskVerdict = relay.event.paperFillTicket !== undefined ? { verdict: 'pass', reason: 'Observed completed risk-checked SIM fill' } : this.risk.evaluate(relay.event, relay.before);
+        const verdict = relay.event.paperFillTicket !== undefined ? initial : initial.verdict === 'veto' ? initial : this.currentRisk(relay);
         task.resultTag = verdict.verdict === 'pass' && !relay.rejection ? 'PASS' : 'VETO';
         task.detail = relay.rejection ?? (verdict.verdict === 'veto' ? `${verdict.rule}: ${verdict.reason}` : verdict.reason);
         proceed = task.resultTag === 'PASS';
       } else if (kind === 'execute') {
-        const verdict = this.currentRisk(relay);
+        const verdict: RiskVerdict = relay.event.paperFillTicket !== undefined ? { verdict: 'pass', reason: 'SIM fill visualization only' } : this.currentRisk(relay);
         const position = this.trader.getState().positions.find(p => p.ticket === relay.ticket);
         // PaperTrader already applied the original bus event. Confirm its real
         // ticket; missing/closed/rejected fills must NEVER be recreated here.

@@ -1,9 +1,9 @@
 /**
  * F3 professional chart terminal: one native v5 chart with synchronised panes,
  * UTC sessions, crosshair data window and independently controlled layers.
- * Positions combine gateway and paper services; MOCK rows retain provenance.
+ * Positions use the browser paper simulator; all candles use shared Bitget CFD data.
  * F1 feed status and F2 primary/dual-price readouts stay independently wired.
- * Manual orders and protection edits continue through the existing risk-gated services.
+ * Manual/broker execution is disabled in this browser-only build.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,11 +19,12 @@ import type {
   UTCTimestamp,
 } from 'lightweight-charts';
 
-import { API_BASE, fetchPositions, fetchRiskConfig, panicCloseAll } from '../services/api';
-import { connectTickStream } from '../services/ws';
-import type { BarMessage, StreamStatus, TickMessage } from '../services/ws';
+import { fetchRiskConfig } from '../services/api';
+import { paperTrader } from '../Strategy/paperTrader';
+import { getBitgetSnapshot, subscribeBitget, watchCandles } from '../services/bitget';
+import type { TickMessage } from '../services/ws';
 import { atr, bollinger, donchian, ema, macd, rsi, sma, vwap, type Bar } from '../chart/indicators';
-import { fetchPaperPositions, fetchPending, modifyPosition, placeManualOrder, type PendingSignal } from '../services/manual';
+import type { PendingSignal } from '../services/manual';
 import { DESK_LIGHT, lightChartColor } from '../chart/deskTheme';
 import WheelDesk, { WheelDeskLog } from '../chart/WheelDesk';
 import '../chart/chart-desk.css';
@@ -33,6 +34,7 @@ import { toLineData } from '../chart/overlays';
 import {
   applyIndicatorOverlays,
   buildSignalMarkers,
+  declutterTradeSignals,
   createPositionPriceLines,
   removeOverlays,
   removePositionLines,
@@ -43,7 +45,6 @@ import IndicatorStudio, {
   DEFAULT_INDICATOR_SELECTION,
 } from '../chart/IndicatorStudio';
 import type { IndicatorSelectionState } from '../chart/IndicatorStudio';
-import FeedStatusPanel from '../components/FeedStatusPanel';
 import DualPrice, { PrimaryPrice } from '../components/DualPrice';
 import { registerAgentChartResolver, refreshAgentChartGoto } from '../chart/agentBridge';
 import { signalBus } from '../Strategy/signalBus';
@@ -67,9 +68,9 @@ const TF_SECONDS: Record<Timeframe, number> = {
 const POINT = 0.01; // XAUUSD: 1 point = 0.01
 const HARD_MAX_LOT = 0.03;
 const DEFAULT_MAX_SPREAD_POINTS = 350;
-const HISTORY_LIMIT = 300;
 
-type DataSource = 'live' | 'mock';
+
+type DataSource = 'live' | 'history';
 
 /* ------------------------------------------------------------------ */
 /* 工具函数                                                            */
@@ -81,151 +82,6 @@ function toUnixSeconds(t: number | string): number {
   const ms = Date.parse(t);
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
 }
-
-function toBar(raw: BarMessage): Bar | null {
-  const time = toUnixSeconds(raw.time);
-  if (!time || ![raw.open, raw.high, raw.low, raw.close].every(Number.isFinite) || raw.low <= 0 || raw.high < Math.max(raw.open, raw.close) || raw.low > Math.min(raw.open, raw.close)) return null;
-  return {
-    time,
-    open: raw.open,
-    high: raw.high,
-    low: raw.low,
-    close: raw.close,
-    volume: Number.isFinite(raw.volume) ? Math.max(0, raw.volume) : 0,
-  };
-}
-
-/** 确定性伪随机（按周期播种），保证 MOCK K 线每次渲染一致 */
-function seededRandom(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-/** 生成 MOCK 历史 K 线（后端不可用时的回退，页面会明确标注 MOCK） */
-function generateMockBars(tf: Timeframe, count = HISTORY_LIMIT): Bar[] {
-  const step = TF_SECONDS[tf];
-  const rand = seededRandom(2650 * 1000 + step);
-  const now = Math.floor(Date.now() / 1000);
-  const lastAligned = Math.floor(now / step) * step;
-  const bars: Bar[] = [];
-  let price = 2642 + rand() * 12;
-  for (let i = count - 1; i >= 0; i--) {
-    const time = lastAligned - i * step;
-    const drift = (rand() - 0.485) * 1.6;
-    const open = price;
-    const close = open + drift;
-    const high = Math.max(open, close) + rand() * 0.9;
-    const low = Math.min(open, close) - rand() * 0.9;
-    bars.push({
-      time,
-      open: round2(open),
-      high: round2(high),
-      low: round2(low),
-      close: round2(close),
-      volume: Math.round(80 + rand() * 420),
-    });
-    price = close;
-  }
-  return bars;
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
-
-/** 由 MOCK K 线派生演示信号（EMA 快慢线交叉），仅回退模式使用并标注 MOCK */
-function deriveMockSignals(bars: Bar[]): TradeSignal[] {
-  const signals: TradeSignal[] = [];
-  const fast = 8;
-  const slow = 21;
-  const emaAt = (period: number, upto: number): number | null => {
-    if (upto < period) return null;
-    const k = 2 / (period + 1);
-    let v = bars[0].close;
-    for (let i = 1; i <= upto; i++) v = bars[i].close * k + v * (1 - k);
-    return v;
-  };
-  let prevDiff: number | null = null;
-  for (let i = slow; i < bars.length; i++) {
-    const f = emaAt(fast, i);
-    const s = emaAt(slow, i);
-    if (f === null || s === null) continue;
-    const diff = f - s;
-    if (prevDiff !== null) {
-      if (prevDiff <= 0 && diff > 0) {
-        signals.push({ time: bars[i].time, side: 'buy', price: bars[i].close });
-      } else if (prevDiff >= 0 && diff < 0) {
-        signals.push({ time: bars[i].time, side: 'sell', price: bars[i].close });
-      }
-    }
-    prevDiff = diff;
-  }
-  return signals.slice(-24);
-}
-
-/**
- * 向后端信号引擎取标准化信号（POST /signals，带 bars），映射为图表标记。
- * 后端不可达 / 无信号时返回空数组，图表保持无标记（不冒充 MOCK 信号）。
- */
-async function fetchEngineSignals(tf: Timeframe, bars: Bar[]): Promise<TradeSignal[]> {
-  try {
-    const res = await fetch(`${API_BASE}/signals`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        symbol: 'XAUUSD',
-        timeframe: tf,
-        limit: 100,
-        bars: bars.map((b) => ({
-          time: b.time,
-          open: b.open,
-          high: b.high,
-          low: b.low,
-          close: b.close,
-          volume: b.volume,
-        })),
-      }),
-    });
-    if (!res.ok) return [];
-    const json: unknown = await res.json();
-    const list: unknown[] = Array.isArray((json as { signals?: unknown[] })?.signals)
-      ? ((json as { signals: unknown[] }).signals)
-      : [];
-    const out: TradeSignal[] = [];
-    for (const item of list) {
-      if (!item || typeof item !== 'object') continue;
-      const r = item as Record<string, unknown>;
-      const dirRaw = r.direction;
-      const side: 'buy' | 'sell' | null =
-        dirRaw === 'buy' || dirRaw === 1 || dirRaw === 'long'
-          ? 'buy'
-          : dirRaw === 'sell' || dirRaw === -1 || dirRaw === 'short'
-            ? 'sell'
-            : null;
-      const price = Number(r.entry ?? r.entry_price);
-      const t = r.bar_time ?? r.time ?? r.timestamp ?? r.created_at;
-      if (!side || !Number.isFinite(price)) continue;
-      out.push({
-        // 标记时间必须与 K 线的 unix 秒对齐；引擎给的是 ISO 字符串
-        time: Math.floor((typeof t === 'number' || typeof t === 'string'
-          ? toUnixSeconds(t)
-          : Number(bars[bars.length - 1]?.time ?? 0)) / TF_SECONDS[tf]) * TF_SECONDS[tf],
-        side,
-        price,
-      });
-    }
-    return out.slice(-48);
-  } catch {
-    return [];
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* 样式：仅图表工作台使用的浅色主题                                    */
-/* ------------------------------------------------------------------ */
 
 const styles: Record<string, React.CSSProperties> = {
   header: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 },
@@ -263,10 +119,11 @@ const styles: Record<string, React.CSSProperties> = {
 export default function ChartView() {
   const [timeframe, setTimeframe] = useState<Timeframe>('M5');
   const [bars, setBars] = useState<Bar[]>([]);
-  const [source, setSource] = useState<DataSource>('mock');
-  const [streamStatus, setStreamStatus] = useState<StreamStatus>('connecting');
-  const [mode, setMode] = useState<string>('DRY_RUN');
-  const [isStub, setIsStub] = useState<boolean>(false);
+  const [source, setSource] = useState<DataSource>('history');
+  const [feedLabel, setFeedLabel] = useState('Bitget CFD XAUUSD.s · 等待行情');
+  const [candleLabel, setCandleLabel] = useState('正在载入 Bitget 历史 K 线');
+  const [mode] = useState<string>('DRY_RUN / SIM');
+  const [isStub] = useState<boolean>(false);
   const [tick, setTick] = useState<TickMessage | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
   const [signals, setSignals] = useState<TradeSignal[]>([]);
@@ -285,9 +142,6 @@ export default function ChartView() {
   const [editSl, setEditSl] = useState('');
   const [editTp, setEditTp] = useState('');
   const [saving, setSaving] = useState(false);
-  const refreshBusy = useRef(false);
-  const positionRevision = useRef(0);
-  const mockProtection = useRef(new Map<string, { sl: number; tp?: number }>());
   const terminalLayers = useRef<TerminalLayers | null>(null);
   const paneSeries = useRef<{ volume?: ISeriesApi<'Histogram'>; rsi?: ISeriesApi<'Line'>; macd?: ISeriesApi<'Line'>; signal?: ISeriesApi<'Line'>; histogram?: ISeriesApi<'Histogram'>; atr?: ISeriesApi<'Line'> }>({});
   const fittedTimeframe = useRef<Timeframe | null>(null);
@@ -306,96 +160,55 @@ export default function ChartView() {
   const overlayHandlesRef = useRef<OverlayHandle[]>([]);
   const priceLinesRef = useRef<IPriceLine[]>([]);
   const detachMarkersRef = useRef<(() => void) | null>(null);
-  const streamRef = useRef<ReturnType<typeof connectTickStream> | null>(null);
   const barsRef = useRef<Bar[]>([]);
   const timeframeRef = useRef<Timeframe>('M5');
   const loadedTimeframeRef = useRef<Timeframe | null>(null);
   const markerSignalsRef = useRef(new Map<string, TradeSignal>());
   barsRef.current = bars;
   timeframeRef.current = timeframe;
-  const sourceRef = useRef(source);
-  sourceRef.current = source;
 
   /* ---------------- 历史 K 线加载 ---------------- */
 
-  const historyRequest = useRef(0);
-  const loadHistory = useCallback(async (tf: Timeframe) => {
-    const request = ++historyRequest.current;
-    try {
-      const res = await fetch(
-        `${API_BASE}/bars?symbol=XAUUSD&timeframe=${tf}&limit=${HISTORY_LIMIT}`,
-      );
-      if (!res.ok) throw new Error(`bars http ${res.status}`);
-      const json: unknown = await res.json();
-      const rawList: unknown[] = Array.isArray(json)
-        ? json
-        : Array.isArray((json as { bars?: unknown[] })?.bars)
-          ? ((json as { bars: unknown[] }).bars)
-          : Array.isArray((json as { data?: unknown[] })?.data)
-            ? ((json as { data: unknown[] }).data)
-            : [];
-      const parsed = [...new Map(rawList
-        .map((r) => toBar(r as BarMessage))
-        .filter((b): b is Bar => b !== null).map(b => [b.time, b])).values()]
-        .sort((a, b) => Number(a.time) - Number(b.time));
-      if (parsed.length < 10) throw new Error('bars too few');
-      if (request !== historyRequest.current) return;
-      setTick(null);
-      loadedTimeframeRef.current = tf;
-      setBars(parsed);
-      const meta = json as { source?: string; mock?: boolean; stub?: boolean };
-      setSource(meta.source?.toUpperCase() === 'MOCK' || meta.mock || meta.stub ? 'mock' : 'live');
-      // 真实模式下标记来自后端信号引擎（POST /signals）；取不到就无标记
-      const nextSignals = await fetchEngineSignals(tf, parsed);
-      if (request === historyRequest.current) setSignals(nextSignals);
-    } catch {
-      if (request !== historyRequest.current) return;
-      setTick(null);
-      const mock = generateMockBars(tf);
-      loadedTimeframeRef.current = tf;
-      setBars(mock);
-      setSource('mock');
-      setSignals(deriveMockSignals(mock));
-    }
-  }, []);
+  useEffect(() => {
+    setBars([]);
+    setSource('history');
+    setCandleLabel(`Bitget CFD XAUUSD.s ${timeframe} · 正在载入历史`);
+    return watchCandles(timeframe, snapshot => {
+      loadedTimeframeRef.current = timeframe;
+      setBars(snapshot.bars);
+      setCandleLabel(snapshot.label);
+      setSource(snapshot.transport.startsWith('WS实时') ? 'live' : 'history');
+    });
+  }, [timeframe]);
 
   useEffect(() => {
-    void loadHistory(timeframe);
-  }, [timeframe, loadHistory]);
+    const update = () => {
+      const snapshot = getBitgetSnapshot();
+      const quote = snapshot.quotes.find(q => q.symbol === 'XAUUSD.s');
+      setFeedLabel(snapshot.label);
+      if (quote) setTick({ time: quote.ts, bid: quote.bid, ask: quote.ask,
+        spread_points: (quote.ask - quote.bid) / POINT, source: 'api' });
+    };
+    const stop = subscribeBitget(update);
+    update();
+    return stop;
+  }, []);
 
-  /* ---------------- 持仓与风控配置 ---------------- */
+  useEffect(() => signalBus.subscribe(event => {
+    if (event.type !== 'SIGNAL_LONG' && event.type !== 'SIGNAL_SHORT') return;
+    setSignals(previous => [...previous, {
+      time: Math.floor((event.barTime ?? event.ts) / 1000),
+      side: event.type === 'SIGNAL_LONG' ? 'buy' : 'sell', price: event.price,
+    }].slice(-500) as TradeSignal[]);
+  }), []);
 
   const refreshPositions = useCallback(async () => {
-    if (refreshBusy.current) return;
-    refreshBusy.current = true;
-    const revision = positionRevision.current;
-    try {
-      const [gateway, paper, waiting] = await Promise.all([fetchPositions(), fetchPaperPositions(), fetchPending()]);
-      if (revision !== positionRevision.current) return;
-      const live = normalizePositions(gateway);
-      const paperRows = normalizePositions(paper.positions, paper.source === 'MOCK' ? 'MOCK' : 'PAPER');
-      // Never mix fallback demo exposure into a successfully connected account.
-      const actual = [...live, ...paperRows].filter(p => p.origin !== 'MOCK');
-      const demo = [...live, ...paperRows].filter(p => p.origin === 'MOCK');
-      const rows = actual.length || paper.source === 'api' ? actual : demo;
-      const unique = new Map<string, Position>();
-      rows.filter(p => p.symbol.toUpperCase() === 'XAUUSD').forEach((p, i) => {
-        const account = p.origin === 'MOCK' ? 'MOCK' : p.origin;
-        const key = `${account}:${p.ticket ?? i}`;
-        unique.set(key, p.origin === 'MOCK' ? { ...p, ...mockProtection.current.get(String(p.ticket)) } : p);
-      });
-      setPositions([...unique.values()]);
-      setPending(waiting.pending.filter(p => p.symbol.toUpperCase() === 'XAUUSD' && (!p.expires_at || Date.parse(p.expires_at) > Date.now()) && (waiting.source !== 'MOCK' || !actual.length)));
-    } finally { refreshBusy.current = false; }
+    setPositions(normalizePositions(paperTrader.getState().positions, 'PAPER').filter(p => p.origin !== 'MOCK'));
+    setPending([]);
   }, []);
-
   useEffect(() => {
     void refreshPositions();
-    const refresh = () => { if (!document.hidden) void refreshPositions(); };
-    const id = setInterval(refresh, 1000);
-    window.addEventListener('focus', refresh);
-    window.addEventListener('positions-changed', refresh);
-    return () => { clearInterval(id); window.removeEventListener('focus', refresh); window.removeEventListener('positions-changed', refresh); };
+    return paperTrader.subscribe(() => { void refreshPositions(); });
   }, [refreshPositions]);
 
   useEffect(() => {
@@ -593,7 +406,15 @@ export default function ChartView() {
   useEffect(() => {
     const chart = chartRef.current;
     const candle = candleRef.current;
-    if (!chart || !candle || bars.length === 0) return;
+    if (!chart || !candle) return;
+    if (bars.length === 0) {
+      candle.setData([]);
+      Object.values(paneSeries.current).forEach(series => series?.setData([]));
+      removeOverlays(chart, overlayHandlesRef.current);
+      overlayHandlesRef.current = [];
+      terminalLayers.current?.setData([], layers);
+      return;
+    }
     const data: CandlestickData[] = bars.map((b) => ({
       time: Number(b.time) as UTCTimestamp,
       open: b.open,
@@ -638,7 +459,7 @@ export default function ChartView() {
     if (!candle) return;
     detachMarkersRef.current?.();
     markerSignalsRef.current.clear();
-    const markers = (layers.markers ? signals.filter(s => bars.some(b => Number(b.time) === Number(s.time))) : [])
+    const markers = declutterTradeSignals(layers.markers ? signals.map(signal => ({ ...signal, time: Math.floor(Number(signal.time) / TF_SECONDS[timeframe]) * TF_SECONDS[timeframe] })) : [], bars.map(b => Number(b.time)))
       .flatMap((signal, index) => {
         const id = `agent-signal-${index}`;
         markerSignalsRef.current.set(id, signal);
@@ -650,7 +471,7 @@ export default function ChartView() {
       detachMarkersRef.current = null;
       markerSignalsRef.current.clear();
     };
-  }, [signals, bars, layers.markers]);
+  }, [signals, bars, layers.markers, timeframe]);
 
   /* ---------------- 持仓价格线（均价 / SL / TP） ---------------- */
 
@@ -662,97 +483,25 @@ export default function ChartView() {
     if (!layers.positions) return;
     for (const pos of positions) {
       if (pos.symbol.toUpperCase() !== 'XAUUSD') continue;
-      const mark = tick && (pos.origin === 'MOCK' || tick.source === 'api') ? (pos.side === 'buy' ? tick.bid : tick.ask) : pos.origin === 'MOCK' || source === 'live' ? bars[bars.length - 1]?.close : undefined;
+      const mark = tick && tick.source === 'api' ? (pos.side === 'buy' ? tick.bid : tick.ask) : source === 'live' ? bars[bars.length - 1]?.close : undefined;
       priceLinesRef.current.push(...createPositionPriceLines(candle, {
-        entry: pos.avgPrice, stopLoss: pos.sl, takeProfit: pos.tp,
+        breakeven: pos.origin === 'PAPER', entry: pos.avgPrice, stopLoss: pos.sl, takeProfit: pos.tp,
         side: pos.side, lot: pos.lot, contractSize: pos.contractSize, pending: pos.pending, floatingPnl: pos.profit,
-        label: `${pos.origin} #${pos.ticket ?? '?'} ${pos.magic ? `自动 ${pos.magic}` : '手动'}`,
+        label: `${pos.origin} #${pos.ticket ?? '?'} ${pos.magic ?? 'SIM'} Bitget CFD XAUUSD.s` ,
       }, mark));
     }
-    for (const origin of ['MT5', 'PAPER', 'MOCK'] as const) {
+    for (const origin of ['MT5', 'PAPER'] as const) {
       for (const average of averagePositions(positions.filter(p => p.origin === origin && !p.pending))) {
         priceLinesRef.current.push(candle.createPriceLine({ price: average.price, color: '#68718c', lineWidth: 2, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `${origin} 同品种均价线 ${average.side === 'buy' ? '多' : '空'} ${average.lot.toFixed(2)}手` }));
       }
     }
-    pending.filter(p => !p.expires_at || Date.parse(p.expires_at) > now * 1000).forEach(p => priceLinesRef.current.push(candle.createPriceLine({ price: p.entry_price, color: '#7b8599', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `${p.source === 'MOCK' ? 'MOCK ' : ''}待确认 #${p.id} ${p.action === 'buy' ? '多' : '空'} ${p.lot}手` })));
+    pending.filter(p => !p.expires_at || Date.parse(p.expires_at) > now * 1000).forEach(p => priceLinesRef.current.push(candle.createPriceLine({ price: p.entry_price, color: '#7b8599', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: `待确认 #${p.id} ${p.action === 'buy' ? '多' : '空'} ${p.lot}手` })));
     priceLinesRef.current.forEach(line => line.applyOptions({ color: lightChartColor(line.options().color) }));
     return () => {
       if (candleRef.current) removePositionLines(candleRef.current, priceLinesRef.current);
       priceLinesRef.current = [];
     };
   }, [positions, pending, bars, tick, layers.positions, now, source]);
-
-  /* ---------------- WS 实时流 ---------------- */
-
-  useEffect(() => {
-    const handle = connectTickStream({
-      onBar: (msg: BarMessage) => {
-        const bar = toBar(msg);
-        if (!bar || (msg.source === 'MOCK' && sourceRef.current === 'live') || Number(bar.time) % TF_SECONDS[timeframeRef.current] !== 0) return;
-        setBars((prev) => {
-          const step = TF_SECONDS[timeframeRef.current];
-          const t = Number(bar.time);
-          // 只接受与当前周期对齐（或更新当前根）的 bar，避免混入其它周期
-          const last = prev[prev.length - 1];
-          let next: Bar[];
-          if (!last || t > Number(last.time)) {
-            next = [...prev.slice(-(HISTORY_LIMIT - 1)), bar];
-          } else if (t === Number(last.time)) {
-            next = [...prev.slice(0, -1), bar];
-          } else if (t % step !== 0) {
-            return prev; // 其它周期/未对齐帧，忽略
-          } else {
-            return prev;
-          }
-          // 同步推进蜡烛（setBars 的 effect 也会全量重绘，这里先做增量更新保证跟手）
-          try {
-            candleRef.current?.update({
-              time: Number(bar.time) as UTCTimestamp,
-              open: bar.open,
-              high: bar.high,
-              low: bar.low,
-              close: bar.close,
-            });
-          } catch {
-            /* 时间乱序时忽略，下一轮全量重绘会纠正 */
-          }
-          return next;
-        });
-      },
-      onTick: (t: TickMessage) => {
-        if (!Number.isFinite(t.bid) || !Number.isFinite(t.ask) || t.bid <= 0 || t.ask < t.bid) return;
-        setTick(t);
-        if (t.source === 'MOCK' && sourceRef.current === 'live') return;
-        const last = barsRef.current[barsRef.current.length - 1];
-        if (last && Number.isFinite(t.bid) && Number.isFinite(t.ask)) {
-          const price = round2((t.bid + t.ask) / 2);
-          const time = Math.floor(toUnixSeconds(t.time) / TF_SECONDS[timeframeRef.current]) * TF_SECONDS[timeframeRef.current];
-          if (time < Number(last.time)) return;
-          setBars(prev => {
-            const tail = prev[prev.length - 1];
-            if (!tail || time < Number(tail.time)) return prev;
-            const next = time === Number(tail.time) ? { ...tail, high: Math.max(tail.high, price), low: Math.min(tail.low, price), close: price } : { time, open: price, high: price, low: price, close: price, volume: 0 };
-            return time === Number(tail.time) ? [...prev.slice(0, -1), next] : [...prev.slice(-(HISTORY_LIMIT - 1)), next];
-          });
-        }
-      },
-      onHello: (hello) => {
-        setMode(hello.mode || 'DRY_RUN');
-        setIsStub(hello.stub === true);
-      },
-      onStatus: (s: StreamStatus) => setStreamStatus(s),
-    });
-    streamRef.current = handle;
-    return () => {
-      handle.close();
-      streamRef.current = null;
-    };
-  }, []);
-
-  // 周期切换时重新订阅
-  useEffect(() => {
-    streamRef.current?.subscribe(timeframe);
-  }, [timeframe]);
 
   /* ---------------- 点差派生 ---------------- */
 
@@ -779,46 +528,16 @@ export default function ChartView() {
 
   const sendManualOrder = useCallback(
     async (side: 'buy' | 'sell') => {
-      if (!manualValid || manualBusy) return;
-      const ref = spread ? (side === 'buy' ? spread.ask : spread.bid) : lastClose;
-      if (ref === null || ref === undefined) {
-        setManualMsg('尚无报价，无法计算 SL/TP，请等行情到达后再试。');
-        return;
-      }
-      const sl = round2(side === 'buy' ? ref - slDist : ref + slDist);
-      const tp = Number.isFinite(tpDist) && tpDist > 0
-        ? round2(side === 'buy' ? ref + tpDist : ref - tpDist)
-        : undefined;
-      setManualBusy(true);
-      setManualMsg('');
-      try {
-        const res = await placeManualOrder({ symbol: 'XAUUSD', action: side, lot: lotNum, sl_price: sl, tp_price: tp ?? null });
-        setManualMsg(`${res.source === 'MOCK' ? 'MOCK 演示回执 · ' : ''}${res.message}`);
-        if (res.ok) void refreshPositions();
-      } catch (err) {
-        setManualMsg(
-          `后端不可达，人工单未发出（MOCK 环境）：${err instanceof Error ? err.message : String(err)}`,
-        );
-      } finally {
-        setManualBusy(false);
-      }
+      setManualMsg(`${side.toUpperCase()}：仅自动双策略 SIM；交易商未连接，无真实下单接口`);
+
     },
     [manualValid, manualBusy, spread, lastClose, slDist, tpDist, lotNum, mode, refreshPositions],
   );
 
   const onPanic = useCallback(async () => {
-    setManualBusy(true);
-    setManualMsg('');
-    try {
-      const r: unknown = await panicCloseAll();
-      setManualMsg(`紧急平仓已触发：${JSON.stringify(r).slice(0, 160)}`);
-      void refreshPositions();
-    } catch (err) {
-      setManualMsg(`紧急平仓调用失败：${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setManualBusy(false);
-    }
-  }, [refreshPositions]);
+    setManualBusy(false);
+    setManualMsg('仅浏览器双策略 SIM；重置模拟盘可清除本地持仓。');
+  }, []);
 
   const dataWindow = useMemo(() => {
     const match = hoverTime === null ? -1 : bars.findIndex(b => Number(b.time) === hoverTime);
@@ -837,28 +556,11 @@ export default function ChartView() {
     if (cfg.atr.enabled) values.push(['ATR', atr(bars, cfg.atr.params.period)[i]?.value]);
     const previous = bars[i - 1]?.close ?? bar.open;
     return { bar, values, change: previous ? (bar.close - previous) / previous * 100 : 0 };
-  }, [bars, hoverTime, selection]);
+  }, [bars, hoverTime, selection, timeframe]);
 
-  const saveProtection = async (p: Position) => {
-    const sl = Number(editSl), tp = editTp === '' ? null : Number(editTp);
-    if (!Number.isFinite(sl) || sl <= 0 || (tp !== null && (!Number.isFinite(tp) || tp <= 0))) { setPositionError('SL 必须 > 0；TP 留空或 > 0'); return; }
-    setSaving(true); setPositionError('');
-    // Invalidate any in-flight snapshot so a stale poll cannot undo the edit.
-    positionRevision.current++;
-    if (p.origin === 'MOCK') {
-      mockProtection.current.set(String(p.ticket), { sl, tp: tp ?? undefined });
-      setPositions(prev => prev.map(row => row.origin === p.origin && row.ticket === p.ticket ? { ...row, sl, tp: tp ?? undefined } : row));
-      setEditing(null); setSaving(false); setPositionError('MOCK 本页改单演示，未提交后端'); return;
-    }
-    try {
-      const result = await modifyPosition(Number(p.ticket), sl, tp);
-      if (result.ok) {
-        positionRevision.current++;
-        setPositions(prev => prev.map(row => row.origin === p.origin && row.ticket === p.ticket ? { ...row, sl, tp: tp ?? undefined } : row));
-        setEditing(null);
-      }
-      setPositionError(result.message);
-    } finally { setSaving(false); }
+  const saveProtection = async (_p: Position) => {
+    setSaving(false); setEditing(null);
+    setPositionError('SIM 使用策略原始硬 SL/TP，保护价由策略管理。');
   };
 
   /* ---------------- 渲染 ---------------- */
@@ -866,10 +568,11 @@ export default function ChartView() {
   return (
     <div className="chart-desk-light">
       <WheelDesk />
+      <p>Bitget CFD XAUUSD.s · 与 MT5/策略研究 App 同源<br />{feedLabel}<br />{candleLabel} · CFD 不提供成交量，VOL=0；VWAP 无真实量可用。</p>
       <section aria-label="Professional chart terminal">
-      <div className="dw-chart-heading"><h2>Market workspace</h2><small>XAUUSD / MAIN + VOLUME + RSI + MACD · ALL LAYERS AVAILABLE</small></div>
+      <div className="dw-chart-heading"><h2>Market workspace</h2><small>XAUUSD.s / MAIN + VOLUME + RSI + MACD · ALL LAYERS AVAILABLE</small></div>
       <div style={styles.header}>
-        <span style={styles.title}>XAUUSD / 图表</span>
+        <span style={styles.title}>XAUUSD.s / 图表</span>
         <div style={styles.tfGroup} role="group" aria-label="周期切换">
           {TIMEFRAMES.map((tf) => (
             <button
@@ -888,11 +591,10 @@ export default function ChartView() {
         <span style={{ ...styles.badge, ...(mode === 'LIVE' ? styles.badgeErr : styles.badgeLive) }}>
           {mode === 'LIVE' ? 'LIVE 实盘' : 'DRY_RUN 模拟'}
         </span>
-        {(source === 'mock' || tick?.source === 'MOCK') && <span style={{ ...styles.badge, ...styles.badgeMock }}>MOCK 数据</span>}
-        <FeedStatusPanel compact />
+        <span style={{ ...styles.badge, ...styles.badgeMock }}>{candleLabel}</span>
         {isStub && <span style={styles.badge}>后端演示流 stub</span>}
         <span style={styles.badge}>
-          WS：{streamStatus === 'open' ? '已连接' : streamStatus === 'connecting' ? '连接中' : streamStatus === 'reconnecting' ? '重连中' : streamStatus}
+          {feedLabel}
         </span>
         <PrimaryPrice />
         <DualPrice compact />
@@ -900,7 +602,7 @@ export default function ChartView() {
 
       <div style={styles.spreadBar}>
         <span>
-          {tick?.source === 'MOCK' ? 'MOCK ' : ''}Bid{' '}
+          Bid{' '}
           <span style={styles.spreadNum}>{spread ? spread.bid.toFixed(2) : '--'}</span>
         </span>
         <span>
@@ -916,7 +618,7 @@ export default function ChartView() {
         </span>
         <span style={{ color: '#7652c9' }}>
           青=成本 · 灰=均价 · 红=SL · 绿=TP · 紫=保本 · 灰虚线=待确认
-          {source === 'mock' ? '（信号为 MOCK 的 EMA 交叉演示）' : ''}
+          （信号仅来自实时确认；历史种子不执行交易；同柱聚合，最多 24 个箭头，标签间隔 8 根）
         </span>
       </div>
 
@@ -927,7 +629,7 @@ export default function ChartView() {
             {(['ema', 'sma', 'bollinger', 'vwap', 'donchian'] as const).map(id => <button key={id} type="button" aria-pressed={selection.indicators[id].enabled} style={{ ...styles.tfBtn, opacity: selection.indicators[id].enabled ? 1 : 0.45 }} onClick={() => setSelection(prev => ({ ...prev, activePreset: null, indicators: { ...prev.indicators, [id]: { ...prev.indicators[id], enabled: !prev.indicators[id].enabled } } }))}>{({ ema: 'EMA', sma: 'MA', bollinger: 'BB', vwap: 'VWAP', donchian: 'DC' })[id]}</button>)}
             {(Object.keys(LAYER_LABELS) as LayerId[]).map(id => <button key={id} type="button" aria-pressed={layers[id]} style={{ ...styles.tfBtn, opacity: layers[id] ? 1 : 0.45 }} onClick={() => setLayers(prev => ({ ...prev, [id]: !prev[id] }))}>{LAYER_LABELS[id]}</button>)}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '8px 10px', color: '#68718c', fontSize: 11, minHeight: 48 }} aria-label="OHLC 数据窗口">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '8px 10px', color: '#68718c', fontSize: 11, minHeight: 48 }} aria-label="OHLC 数据窗口"><small>{candleLabel}</small>
             {dataWindow && <>
               <span>{hoverTime === null ? '最新' : '十字光标'} {new Intl.DateTimeFormat('zh-CN', { timeZone: timezone, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number(dataWindow.bar.time) * 1000))}</span>
               {(['open', 'high', 'low', 'close'] as const).map((key, i) => <span key={key}>{['O', 'H', 'L', 'C'][i]} <b style={{ color: dataWindow.bar.close >= dataWindow.bar.open ? '#0c9c6c' : '#d43e61' }}>{dataWindow.bar[key].toFixed(2)}</b></span>)}
@@ -940,7 +642,7 @@ export default function ChartView() {
             <button type="button" style={styles.tfBtn} aria-pressed={volumeVisible} onClick={() => setVolumeVisible(v => !v)}>VOL {volumeVisible ? '−' : '+'}</button>
             {(['rsi', 'macd', 'atr'] as const).map(id => <button key={id} type="button" style={styles.tfBtn} aria-pressed={selection.indicators[id].enabled} onClick={() => setSelection(prev => ({ ...prev, indicators: { ...prev.indicators, [id]: { ...prev.indicators[id], enabled: !prev.indicators[id].enabled } } }))}>{id.toUpperCase()} {selection.indicators[id].enabled ? '−' : '+'}</button>)}
             <button type="button" style={styles.tfBtn} onClick={() => setTimezone(v => v === 'UTC' ? 'Asia/Shanghai' : 'UTC')}>{timezone} ⇄</button>
-            <span style={{ ...styles.badge, color: tick ? '#0c9c6c' : '#7652c9' }}>{source === 'mock' ? 'MOCK · ' : ''}收盘 {bars.length ? countdown(Number(bars[bars.length - 1].time), TF_SECONDS[timeframe], now) : '—'}</span>
+            <span style={{ ...styles.badge, color: tick ? '#0c9c6c' : '#7652c9' }}>收盘 {bars.length ? countdown(Number(bars[bars.length - 1].time), TF_SECONDS[timeframe], now) : '—'}</span>
             <button type="button" style={styles.tfBtn} onClick={() => chartRef.current?.timeScale().scrollToRealTime()}>回到实时</button>
           </div>
           <div ref={containerRef} data-agent-chart="true" style={styles.chartBox} />
@@ -954,11 +656,11 @@ export default function ChartView() {
             {positions.length === 0 && <div style={{ color: '#7652c9' }}>暂无持仓</div>}
             {positions.map((p, i) => {
               const id = `${p.origin}:${p.ticket ?? i}`;
-              const mark = tick && (p.origin === 'MOCK' || tick.source === 'api') ? (p.side === 'buy' ? tick.bid : tick.ask) : p.origin === 'MOCK' || source === 'live' ? lastClose : null;
+              const mark = tick && (tick.source === 'api') ? (p.side === 'buy' ? tick.bid : tick.ask) : source === 'live' ? lastClose : null;
               const pnl = mark === null ? p.profit : (mark - p.avgPrice) * (p.side === 'buy' ? 1 : -1) * p.lot * p.contractSize;
               return <div key={id} style={{ borderBottom: '1px solid #e2e7f2', padding: '8px 0', color: '#68718c', fontSize: 11 }}>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span style={{ color: p.origin === 'MOCK' ? '#7652c9' : '#0899c9' }}>{p.origin} #{p.ticket} {p.magic ? `自动 ${p.magic}` : '手动'}</span>
+                  <span style={{ color: '#0899c9' }}>{p.origin} #{p.ticket} {p.magic ? `自动 ${p.magic}` : '手动'}</span>
                   <b style={{ color: p.side === 'buy' ? '#0c9c6c' : '#d43e61' }}>{p.side === 'buy' ? '多' : '空'} {p.lot.toFixed(2)}手</b>
                   <span>成本 {p.avgPrice.toFixed(2)}</span>
                   <span style={{ color: pnl !== undefined && pnl >= 0 ? '#0c9c6c' : '#d43e61' }}>{p.pending ? '挂单 · 未成交' : pnl === undefined ? '浮盈待报价' : `${mark === null ? '浮盈(快照)' : '浮盈≈'}${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} USD`}</span>
@@ -1042,7 +744,7 @@ export default function ChartView() {
                     ? { ...styles.buyBtn, ...styles.btnDisabled }
                     : styles.buyBtn
                 }
-                disabled={!manualValid || manualBusy || spreadTooWide}
+                disabled={true} title="浏览器双策略 SIM，人工及真实交易接口均已禁用"
                 onClick={() => void sendManualOrder('buy')}
               >
                 人工买入
@@ -1054,7 +756,7 @@ export default function ChartView() {
                     ? { ...styles.sellBtn, ...styles.btnDisabled }
                     : styles.sellBtn
                 }
-                disabled={!manualValid || manualBusy || spreadTooWide}
+                disabled={true} title="浏览器双策略 SIM，人工及真实交易接口均已禁用"
                 onClick={() => void sendManualOrder('sell')}
               >
                 人工卖出
@@ -1062,7 +764,7 @@ export default function ChartView() {
               <button
                 type="button"
                 style={manualBusy ? { ...styles.dangerBtn, ...styles.btnDisabled } : styles.dangerBtn}
-                disabled={manualBusy}
+                disabled={true} title="网关离线；请在夜盘台重置本地模拟盘"
                 onClick={() => void onPanic()}
               >
                 紧急全平

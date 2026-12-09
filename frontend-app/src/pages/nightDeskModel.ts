@@ -1,3 +1,4 @@
+import { MODULES } from '../Strategy/dispatch/accounts';
 import type { CrewTaskState } from '../Strategy/workEngine';
 import type { PaperState, AgentPaperPosition } from '../Strategy/paperTrader';
 import type { BehaviourLogEntry } from '../Strategy/signalBus';
@@ -26,9 +27,9 @@ export function buildTerminalLog(tasks: readonly Readonly<CrewTaskState>[], entr
   });
   for (const p of [...state.closedTrades, ...state.positions]) {
     rows.push({ id: `enter:${p.ticket}`, ts: Date.parse(p.open_time), tag: 'ENTER', symbol: p.symbol,
-      reason: p.entryReason, lot: p.lot, sizePct: notionalPct(p) });
+      reason: `${p.magic ? p.magic + ' ' + (MODULES.find(m=>m.magic===p.magic)?.name??p.strategyKey) + ' · ' : ''}${p.entryReason}${p.magic ? ' · gold-api.com 实时现货 / SIM' : ''}`,  lot: p.lot, sizePct: notionalPct(p) });
   }
   for (const p of state.closedTrades) rows.push({ id: `exit:${p.ticket}`, ts: Date.parse(p.close_time), tag: 'EXIT',
-    symbol: p.symbol, reason: p.exitReason, lot: p.lot, sizePct: notionalPct(p), pnl: p.profit });
+    symbol: p.symbol, reason: `${p.magic ? p.magic + ' ' + (MODULES.find(m=>m.magic===p.magic)?.name??p.strategyKey) + ' · ' : ''}${p.exitReason}${p.magic ? ' · gold-api.com 实时现货 / SIM' : ''}`,  lot: p.lot, sizePct: notionalPct(p), pnl: p.profit });
   return rows.sort((a, b) => a.ts - b.ts).slice(-300);
 }

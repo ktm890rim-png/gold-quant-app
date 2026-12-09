@@ -11,7 +11,7 @@ test('terminal logs preserve chronological paper fills, reasons and exposure wit
     expect(buildTerminalLog([], [], trader.getState())).toEqual([]);
     trader.markToMarket(2600, 40);
     const e = { type: 'SIGNAL_LONG' as const, ts: Date.now(), strategyKey: 'test', price: 2600,
-      suggestedSize: .01, stopLoss: 2590, confidence: .8, reason: 'entry evidence' };
+      suggestedSize: .01, stopLoss: 2590, takeProfit: 2620, confidence: .8, reason: 'entry evidence' };
     trader.handleEvent(e);
     expect(exposure(trader.getState())).toMatchObject({ stopRiskPct: .1, notionalPct: 26 });
     trader.handleEvent({ ...e, type: 'CLOSE', price: 2610, reason: 'exit evidence' });

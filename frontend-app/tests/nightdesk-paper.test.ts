@@ -11,7 +11,7 @@ function fixture() {
   const trader = new PaperTrader(risk, bus, 12345, () => now);
   trader.markToMarket(2600, 40);
   const event: AgentEvent = { type: 'SIGNAL_LONG', price: 2600, suggestedSize: .01,
-    confidence: .8, stopLoss: 2590, strategyKey: 'test-trend', reason: 'confirmed breakout', ts: now };
+    confidence: .8, stopLoss: 2590, takeProfit: 2620, strategyKey: 'test-trend', reason: 'confirmed breakout', ts: now };
   return { bus, risk, trader, event, advance: () => { now += 60_000; },
     dispose: () => { trader.dispose(); risk.dispose(); bus.dispose(); } };
 }
@@ -55,7 +55,7 @@ test('daily risk counters survive log eviction, deduplicate vetoes and roll over
   const trader = new PaperTrader(risk, bus);
   try {
     const event: AgentEvent = { type: 'SIGNAL_LONG', ts: now, strategyKey: 'missing-volatility',
-      price: 2600, suggestedSize: .01, stopLoss: 2590, confidence: .8, reason: 'test' };
+      price: 2600, suggestedSize: .01, stopLoss: 2590, takeProfit: 2620, confidence: .8, reason: 'test' };
     risk.evaluate(event, trader.getState());
     risk.evaluate(event, trader.getState());
     for (let i = 0; i < 350; i++) bus.log('noise', 'retained window');
