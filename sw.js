@@ -26,7 +26,7 @@ function hasFingerprint(pathname) {
   // Recognize a build hash as a filename token of at least eight characters
   // containing digits or uppercase letters (e.g. app-DlK7b6PQ.js).
   return /(?:^|[._-])(?=[A-Za-z0-9_-]{8,}(?:[._-]|$))(?=[A-Za-z0-9_-]*[0-9]|[A-Za-z0-9_-]*[A-Z])[A-Za-z0-9_-]{8,}(?=[._-]|$)/.test(
-    pathname.slice(pathname.lastIndexOf("./") + 1),
+    pathname.slice(pathname.lastIndexOf("/") + 1),
   );
 }
 
